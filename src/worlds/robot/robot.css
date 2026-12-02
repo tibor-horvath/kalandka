@@ -590,6 +590,7 @@
 .scale-pan { cursor: default; }
 .scale-pan:has(> rect[fill="transparent"]) { cursor: pointer; }
 .scale-weight { cursor: pointer; }
+.scale-weight__mark { fill: #FFE08A; stroke: #E0A21A; stroke-width: 4; }
 .scale-prop { fill: #f2b33d; stroke: #c98a1a; stroke-width: 4; transition: transform 0.4s ease-in, opacity 0.4s ease-in; }
 .scale-prop.is-off { transform: translateY(60px); opacity: 0; }
 .scale-gap { fill: #fff4d1; stroke: #c98a1a; stroke-width: 4; stroke-dasharray: 9 7; }
@@ -638,6 +639,7 @@
 .scale-tray__btn svg { display: block; }
 .scale-tray__btn--off { background: #e3ebf4; border-color: #e3ebf4; font-size: 22px; }
 .scale-tray__sign { font-size: 40px; line-height: 1; }
+.scale-tray__btn--done { background: var(--leaf); border-color: var(--leaf); color: var(--paper); box-shadow: 0 7px 0 var(--leaf-deep); }
 
 /* Choose: the missing or hidden weight. */
 .scale-choices { display: flex; gap: 22px; justify-content: center; }

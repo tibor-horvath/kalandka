@@ -569,7 +569,7 @@ export function Dice({ n }: { n: number }) {
   );
 }
 
-/** Any Kódzár sign in a 100 × 100 box: a lamp, a picture, a die face or a numeral. */
+/** Any Kódzár sign in a 100 × 100 box: a lamp, a picture, a die face, a numeral or a letter on a tile. */
 export function CodeSign({ sign, textured = false }: { sign: Sign; textured?: boolean }) {
   switch (sign.kind) {
     case 'lamp':
@@ -583,6 +583,15 @@ export function CodeSign({ sign, textured = false }: { sign: Sign; textured?: bo
         <text x="50" y="82" textAnchor="middle" fontFamily="'Baloo 2', 'Trebuchet MS', sans-serif" fontSize="92" fontWeight="800" fill="#0C5F5C">
           {sign.n}
         </text>
+      );
+    case 'letter':
+      return (
+        <g>
+          <rect x="8" y="8" width="84" height="84" rx="16" fill="#FFFFFF" stroke="#3E5872" strokeWidth="5" />
+          <text x="50" y="80" textAnchor="middle" fontFamily="'Baloo 2', 'Trebuchet MS', sans-serif" fontSize="66" fontWeight="800" fill="#0C5F5C">
+            {sign.ch}
+          </text>
+        </g>
       );
   }
 }

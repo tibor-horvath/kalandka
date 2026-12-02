@@ -7,16 +7,22 @@ import { COLORS, COLOR_NAMES, type Color } from './sort';
 // keypad to fill its slots in order. First the lamps are copied (for 5-year-olds), then a code key
 // says what each lamp means, then dice dots stand for numerals, then a picture message is turned into
 // lamps for Kutyabot (the key read backwards), and last one row of the key is covered and has to be
-// worked out from a note. Nothing fails: a wrong button sits in the slot a moment and pops back out,
+// worked out from a note; then, for readers, the signs stand for letters and the code spells a short word.
+// Nothing fails: a wrong button sits in the slot a moment and pops back out,
 // Csavar says what to look at, and after a second miss the right button lights up.
 
 /** The workshop pictures a lamp can stand for, each with its own outline. */
 export type Pic = 'gear' | 'battery' | 'spanner' | 'magnet';
 export const PICS: Pic[] = ['gear', 'battery', 'spanner', 'magnet'];
 
-export type Sign = { kind: 'lamp'; color: Color } | { kind: 'pic'; pic: Pic } | { kind: 'dots'; n: number } | { kind: 'digit'; n: number };
+export type Sign =
+  | { kind: 'lamp'; color: Color }
+  | { kind: 'pic'; pic: Pic }
+  | { kind: 'dots'; n: number }
+  | { kind: 'digit'; n: number }
+  | { kind: 'letter'; ch: string };
 
-export type CodeKind = 'copy' | 'long' | 'key' | 'newkey' | 'dots' | 'send' | 'missing';
+export type CodeKind = 'copy' | 'long' | 'key' | 'newkey' | 'dots' | 'send' | 'missing' | 'letters';
 
 export interface CodeLevel {
   /** Shown to parents. */
@@ -29,8 +35,8 @@ export interface CodeLevel {
 export const CODE_ROUNDS_PER_LEVEL = 5;
 
 /**
- * Seven levels: copying two lamps (5), longer codes, a code key, a key mixed up every task (6), dice
- * dots, sending a message (6–7), and the covered key row (7).
+ * Eight levels: copying two lamps (5), longer codes, a code key, a key mixed up every task (6), dice
+ * dots, sending a message (6–7), the covered key row (7), and a secret word in letters (7, for readers).
  */
 export const CODE_LEVELS: CodeLevel[] = [
   { name: 'Színzár', kind: 'copy', tasks: 3 },
@@ -39,8 +45,19 @@ export const CODE_LEVELS: CodeLevel[] = [
   { name: 'Új kódtábla', kind: 'newkey', tasks: 3 },
   { name: 'Pöttykód', kind: 'dots', tasks: 3 },
   { name: 'Üzenet', kind: 'send', tasks: 3 },
-  { name: 'Hiányzó jel', kind: 'missing', tasks: 2 }
+  { name: 'Hiányzó jel', kind: 'missing', tasks: 2 },
+  { name: 'Betűkód', kind: 'letters', tasks: 3 }
 ];
+
+/**
+ * Betűkód's words: things a child knows, in capitals, three letters for the first task of a round and four
+ * after. No two-letter Hungarian letters (cs, sz, gy …), so every sign is one letter, and at most four
+ * different letters, so the key and the keypad stay at four.
+ */
+export const SHORT_WORDS = ['HAL', 'NAP', 'TEA', 'VAJ', 'BOT', 'ÓRA', 'HÁZ', 'KÉZ', 'SÜN', 'FÜL', 'MÉZ', 'VÍZ'];
+export const LONG_WORDS = ['ALMA', 'CICA', 'MACI', 'KAPU', 'TOLL', 'LIBA', 'FOKA', 'RÓKA', 'LUFI', 'BÉKA', 'HOLD', 'MOZI'];
+/** The fourth button when a word has only three letters: a letter that is not in it. */
+const SPARE_LETTERS = ['A', 'E', 'I', 'O', 'U', 'M', 'L', 'T', 'K', 'S', 'R', 'B', 'P', 'N'];
 
 /** One row of the code key: a sign and what it means. */
 export interface KeyRow {
@@ -73,6 +90,7 @@ export function sameSign(a: Sign, b: Sign): boolean {
   if (a.kind === 'lamp' && b.kind === 'lamp') return a.color === b.color;
   if (a.kind === 'pic' && b.kind === 'pic') return a.pic === b.pic;
   if ((a.kind === 'dots' && b.kind === 'dots') || (a.kind === 'digit' && b.kind === 'digit')) return a.n === b.n;
+  if (a.kind === 'letter' && b.kind === 'letter') return a.ch === b.ch;
   return false;
 }
 
@@ -185,6 +203,30 @@ function missingTask(key: KeyRow[], rand: () => number): CodeTask {
   };
 }
 
+export const letter = (ch: string): Sign => ({ kind: 'letter', ch });
+
+/** The word a letter code spells (empty for other codes). */
+export function wordOf(task: CodeTask): string {
+  return task.answer.map((s) => (s.kind === 'letter' ? s.ch : '')).join('');
+}
+
+/**
+ * A secret word: every letter in it gets its own sign (a lamp or a picture), and a three-letter word a
+ * spare letter that no sign in the code stands for, so the keypad always has four letters.
+ */
+function letterTask(words: string[], rand: () => number): CodeTask {
+  const chars = [...pickOne(words, rand)];
+  const letters = chars.filter((c, i) => chars.indexOf(c) === i);
+  if (letters.length < 4) letters.push(pickOne(SPARE_LETTERS.filter((c) => !letters.includes(c)), rand));
+  const signs = shuffle([...COLORS.map(lamp), ...PICS.map(pic)], rand).slice(0, letters.length);
+  const key = shuffle(
+    letters.map((c, i) => ({ sign: signs[i], meaning: letter(c) })),
+    rand
+  );
+  const code = chars.map((c) => key.find((r) => sameSign(r.meaning, letter(c)))!.sign);
+  return { code, answer: chars.map(letter), keypad: shuffle(letters.map(letter), rand), key };
+}
+
 function buildTask(level: CodeLevel, round: number, t: number, key: KeyRow[], rand: () => number): CodeTask {
   // Codes start short and grow through the round.
   const short = t === 0;
@@ -203,6 +245,8 @@ function buildTask(level: CodeLevel, round: number, t: number, key: KeyRow[], ra
       return sendTask(key, short ? 2 : 3, rand);
     case 'missing':
       return missingTask(key, rand);
+    case 'letters':
+      return letterTask(short ? SHORT_WORDS : LONG_WORDS, rand);
   }
 }
 
@@ -217,7 +261,9 @@ export function buildCodeRound(levelIndex: number, round: number): CodeRound {
   const tasks: CodeTask[] = [];
   for (let t = 0; t < level.tasks; t++) {
     let task = buildTask(level, round, t, key, rand);
-    while (tasks.length && sameCode(task.code, tasks[tasks.length - 1].code)) task = buildTask(level, round, t, key, rand);
+    // Betűkód draws new signs for every word, so there the words are compared too.
+    const again = (x: CodeTask) => tasks.some((p, i) => (i === tasks.length - 1 && sameCode(x.code, p.code)) || (level.kind === 'letters' && sameCode(x.answer, p.answer)));
+    while (again(task)) task = buildTask(level, round, t, key, rand);
     tasks.push(task);
   }
   return { level, tasks };
@@ -228,6 +274,8 @@ export function buildCodeRound(levelIndex: number, round: number): CodeRound {
 export const PIC_NAMES: Record<Pic, string> = { gear: 'fogaskerék', battery: 'elem', spanner: 'villáskulcs', magnet: 'mágnes' };
 const DIGIT_NAMES = ['nullás', 'egyes', 'kettes', 'hármas', 'négyes', 'ötös', 'hatos'];
 const ORDINALS = ['első', 'második', 'harmadik', 'negyedik'];
+/** Letters whose name starts with a vowel sound: "az M betű", "az F betű", but "a B betű". */
+const VOWEL_SOUND = /^[AÁEÉIÍOÓÖŐUÚÜŰFLMNRSX]/;
 
 /** "piros lámpa", "fogaskerék", "három pötty", "hármas". */
 export function signName(s: Sign): string {
@@ -240,12 +288,15 @@ export function signName(s: Sign): string {
       return `${numberCount(s.n)} pötty`;
     case 'digit':
       return DIGIT_NAMES[s.n];
+    case 'letter':
+      return `${s.ch} betű`;
   }
 }
 
 /** "a piros lámpa", "az elem", "a hármas". */
 export function theSign(s: Sign): string {
   const name = signName(s);
+  if (s.kind === 'letter') return `${VOWEL_SOUND.test(s.ch) ? 'az' : 'a'} ${name}`;
   return `${/^[aáeéiíoóöőuúüű]/i.test(name) ? 'az' : 'a'} ${name}`;
 }
 
@@ -285,6 +336,11 @@ export function startFeedback(level: CodeLevel, task: CodeTask, first: boolean):
         `Küldjük el Kutyabotnak! Melyik lámpa jelenti ${theSignAcc(task.code[0])}?`,
         'Küldjünk üzenetet Kutyabotnak! Keresd meg a képet a kódtáblán, és nyomd meg a lámpát mellette!'
       );
+    case 'letters':
+      return plain(
+        `Titkos szó! Melyik betű áll ${theSign(task.code[0])} mellett?`,
+        `${hello}Ez a zár egy titkos szót rejt. A kódtáblán látod, melyik jel melyik betű. Nyomd meg a betűket sorban, és kiderül a szó!`
+      );
     case 'missing': {
       const covered = task.hidden ? theSign(task.key[task.hidden.row].sign) : '';
       return plain(`Mit jelent ${covered}? Nézd meg a cetlit!`, `Valaki letakarta a kódtábla egyik sorát! Mit jelent ${covered}? A cetlin megtalálod.`);
@@ -298,6 +354,7 @@ const PIC_ACC: Record<Pic, string> = { gear: 'a fogaskereket', battery: 'az elem
 export function theSignAcc(s: Sign): string {
   if (s.kind === 'pic') return PIC_ACC[s.pic];
   if (s.kind === 'lamp') return `a ${COLOR_NAMES[s.color]} lámpát`;
+  if (s.kind === 'letter') return `${theSign(s)}t`;
   return theSign(s);
 }
 
@@ -379,11 +436,16 @@ export function openFeedback(level: CodeLevel, task: CodeTask, n: number): CodeF
     const text = `Elküldve! Kutyabot hozza ${theSignAcc(task.code[0])}.`;
     return { text, speech: text, mood: 'cheer', tone: 'good' };
   }
+  if (level.kind === 'letters') {
+    const word = wordOf(task);
+    return { text: `Kinyílt! A titkos szó: ${word}.`, speech: `Kinyílt! A titkos szó: ${word.toLowerCase()}.`, mood: 'cheer', tone: 'good' };
+  }
   const text = OPENED[n % OPENED.length];
   return { text, speech: text, mood: 'cheer', tone: 'good' };
 }
 
 export function solvedFeedback(level: CodeLevel): CodeFeedback {
-  const text = level.kind === 'send' ? 'Ügyes vagy! Kutyabot minden üzenetet megkapott!' : 'Ügyes vagy! Minden ládát kinyitottál!';
+  const text =
+    level.kind === 'send' ? 'Ügyes vagy! Kutyabot minden üzenetet megkapott!' : level.kind === 'letters' ? 'Ügyes vagy! Minden titkos szót megfejtettél!' : 'Ügyes vagy! Minden ládát kinyitottál!';
   return { text, speech: text, mood: 'cheer', tone: 'good' };
 }

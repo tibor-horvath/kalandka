@@ -15,6 +15,12 @@ import {
   startFeedback,
   theSignAcc,
   wrongFeedback,
+  LONG_WORDS,
+  SHORT_WORDS,
+  letter,
+  openFeedback,
+  theSign,
+  wordOf,
   type CodeKind,
   type CodeTask,
   type Sign
@@ -27,9 +33,9 @@ const distinct = (signs: Sign[]) => signs.filter((s, i) => signs.findIndex((t) =
 const inPad = (t: CodeTask) => t.answer.every((a) => t.keypad.some((k) => sameSign(a, k)));
 
 describe('Kódzár levels', () => {
-  it('has seven levels, the last with two tasks a round', () => {
-    expect(CODE_LEVELS).toHaveLength(7);
-    expect(CODE_LEVELS.map((l) => l.tasks)).toEqual([3, 3, 3, 3, 3, 3, 2]);
+  it('has eight levels, Hiányzó jel with two tasks a round', () => {
+    expect(CODE_LEVELS).toHaveLength(8);
+    expect(CODE_LEVELS.map((l) => l.tasks)).toEqual([3, 3, 3, 3, 3, 3, 2, 3]);
   });
 
   it('builds the same round every time, and another for the next round', () => {
@@ -41,7 +47,7 @@ describe('Kódzár levels', () => {
 
   it('keeps out-of-range levels on the first and last', () => {
     expect(buildCodeRound(-2, 0).level).toBe(CODE_LEVELS[0]);
-    expect(buildCodeRound(99, 0).level).toBe(CODE_LEVELS[6]);
+    expect(buildCodeRound(99, 0).level).toBe(CODE_LEVELS[7]);
   });
 
   it('never gives the same code twice in a row', () => {
@@ -189,5 +195,46 @@ describe('Csavar', () => {
     expect(startFeedback(r.level, t, false).text).toContain('cetlit');
     const taken = t.hidden!.choices.find((c) => rowOfMeaning(t.key, c) >= 0 && rowOfMeaning(t.key, c) !== t.hidden!.row)!;
     expect(hiddenWrongFeedback(t, taken).text).toContain('már');
+  });
+});
+
+describe('Betűkód', () => {
+  const level = CODE_LEVELS[levelOf('letters')];
+
+  it('spells a word from the list: three letters first, then four, never the same word twice in a round', () => {
+    for (const r of rounds('letters')) {
+      expect(SHORT_WORDS).toContain(wordOf(r.tasks[0]));
+      for (const t of r.tasks.slice(1)) expect(LONG_WORDS).toContain(wordOf(t));
+      expect(new Set(r.tasks.map(wordOf)).size).toBe(r.tasks.length);
+    }
+  });
+
+  it('gives every letter one sign, a lamp or a picture, and four letters on the keypad', () => {
+    for (const t of tasks('letters')) {
+      expect(t.key.every((r) => (r.sign.kind === 'lamp' || r.sign.kind === 'pic') && r.meaning.kind === 'letter')).toBe(true);
+      expect(distinct(t.key.map((r) => r.sign))).toBe(t.key.length);
+      expect(distinct(t.key.map((r) => r.meaning))).toBe(t.key.length);
+      expect(t.keypad).toHaveLength(4);
+      expect(t.key).toHaveLength(4);
+      t.code.forEach((s, i) => expect(t.answer[i]).toEqual(t.key[rowOfSign(t.key, s)].meaning));
+    }
+  });
+
+  it('keeps the word lists to one-sign letters and at most four different letters', () => {
+    for (const w of [...SHORT_WORDS, ...LONG_WORDS]) {
+      expect(new Set(w).size).toBeLessThanOrEqual(4);
+      expect(w).not.toMatch(/CS|DZ|GY|LY|NY|SZ|TY|ZS/);
+    }
+  });
+
+  it('names letters with the right article and reads the word when the lock opens', () => {
+    expect(theSign(letter('M'))).toBe('az M betű');
+    expect(theSign(letter('B'))).toBe('a B betű');
+    expect(theSign(letter('Ó'))).toBe('az Ó betű');
+    expect(theSignAcc(letter('K'))).toBe('a K betűt');
+    const t = rounds('letters')[0].tasks[1];
+    const f = openFeedback(level, t, 0);
+    expect(f.text).toContain(wordOf(t));
+    expect(f.speech).toContain(wordOf(t).toLowerCase());
   });
 });

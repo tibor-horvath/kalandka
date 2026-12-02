@@ -23,22 +23,26 @@ function CodeLock({ task, answers }: { task: CodeTask; answers: boolean }) {
   const hidden = task.hidden;
   // Pöttykód's key would give every answer away on paper: there the child counts.
   const key = task.code[0].kind === 'dots' ? [] : task.key;
-  const keyW = key.length ? KEY_W : 0;
+  // Betűkód's four rows stand two by two, so the lock stays wide and low like the others.
+  const keyCols = key.length > 3 ? 2 : 1;
+  const keyRows = Math.ceil(key.length / keyCols);
+  const keyW = key.length ? keyCols * KEY_W : 0;
   const n = task.code.length;
   const codeW = n * SIGN_STEP;
   const noteX = keyW + codeW + 40;
   const w = hidden ? noteX + 2 * SIGN_STEP + 20 : keyW + codeW;
-  const h = Math.max(270, key.length * SIGN_STEP);
+  const h = Math.max(270, keyRows * SIGN_STEP);
   return (
     <Pic w={w} h={h}>
       {key.length > 0 && (
         <g>
-          <rect x="0" y="0" width={KEY_W - 30} height={key.length * SIGN_STEP} rx="18" fill="#F4F7FA" stroke={FAINT} strokeWidth="3" />
+          <rect x="0" y="0" width={keyW - 30} height={keyRows * SIGN_STEP} rx="18" fill="#F4F7FA" stroke={FAINT} strokeWidth="3" />
           {key.map((row, r) => {
-            const y = r * SIGN_STEP + 6;
+            const y = (r % keyRows) * SIGN_STEP + 6;
+            const x = Math.floor(r / keyRows) * KEY_W;
             const covered = hidden?.row === r;
             return (
-              <g key={r}>
+              <g key={r} transform={`translate(${x} 0)`}>
                 <SignAt sign={row.sign} x={8} y={y} s={0.8} />
                 <path d={`M112 ${y + 50} H150 M138 ${y + 38} L150 ${y + 50} L138 ${y + 62}`} stroke={INK} strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
                 {covered ? (
@@ -107,7 +111,7 @@ function PicLegend() {
 
 export const code = spec<CodeTask>({
   id: 'code',
-  rev: 1,
+  rev: 2,
   // Lamps are on every sheet but the dice one, in the code or in the answer.
   colorKey: (level) => CODE_LEVELS[level].kind !== 'dots',
   levels: CODE_LEVELS.map((l) => l.name),
@@ -126,6 +130,8 @@ export const code = spec<CodeTask>({
         return 'Számold meg a pöttyöket, és írd a dobozba a számot!';
       case 'send':
         return 'Küldj üzenetet! Keresd meg a képet a kódtáblán, és színezd a dobozt a lámpa színére!';
+      case 'letters':
+        return 'Fejtsd meg a titkos szót! Keresd meg a jeleket a kódtáblán, és írd a betűket a dobozokba!';
       case 'missing':
         return 'Az egyik sort letakarták. Nézd meg a cetlit, rajzold be a hiányzó jelet, aztán fejtsd meg a kódot!';
       default:
@@ -141,6 +147,8 @@ export const code = spec<CodeTask>({
         return 'Ujjal érintsék meg a pöttyöket, miközben számolnak.';
       case 'send':
         return 'Itt fordítva olvassák a kódtáblát: a képtől a lámpáig. Segíthet, ha ujjal követik a sort.';
+      case 'letters':
+        return 'Jelenként keressék meg a sort a kódtáblán, és írják be a betűt. Ha minden doboz kész, olvassák fel együtt a szót.';
       case 'missing':
         return 'A cetlin az egyik lámpa a letakart sorból van: abból derül ki, mit jelent.';
       default:

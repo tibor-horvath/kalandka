@@ -12,13 +12,16 @@ import {
   chooseTotals,
   compareMissFeedback,
   compareRightFeedback,
+  differenceMissFeedback,
+  differenceRightFeedback,
   heavier,
   panSlots,
   scaleLevelIndex,
   startFeedback,
   tilt,
   total,
-  type ChooseTask
+  type ChooseTask,
+  type DifferenceTask
 } from './scale';
 
 const ROUNDS = 60;
@@ -113,9 +116,10 @@ describe('Mérleg', () => {
     expect(miss.speech).toContain('négy');
     expect(miss.speech).toContain('kettő');
     expect(compareRightFeedback({ kind: 'compare', left: [1, 1, 1], right: [1, 1, 1], answer: 'equal' }).tone).toBe('good');
-    expect(balanceFeedback(5, 6, false)?.tone).toBe('oops');
-    expect(balanceFeedback(5, 4, false)).toBeNull();
-    expect(balanceFeedback(5, 5, false)?.tone).toBe('good');
+    expect(balanceFeedback(5, 6, false, 1).text).toContain('túl sok');
+    expect(balanceFeedback(5, 4, false, 1).text).toContain('kevés');
+    expect(balanceFeedback(5, 4, false, 2).speech).toContain('öt');
+    expect(balanceFeedback(5, 5, false).tone).toBe('good');
   });
 
   it('says which way a wrong weight tips, then counts what is missing', () => {
@@ -127,6 +131,34 @@ describe('Mérleg', () => {
     const crate: ChooseTask = { kind: 'choose', left: [], right: [1, 1, 1], unknown: 'left', secret: true, answer: 3, choices: [2, 3, 4] };
     expect(chooseRightFeedback(crate).text).toContain('A doboz súlya 3');
     expect(chooseMissFeedback(crate, 4, 1).text).toContain('sok');
+  });
+
+  it('Mennyivel több?: unequal sides up to 12, one to five apart, the answer among three choices', () => {
+    const level = SCALE_LEVELS.findIndex((l) => l.mode === 'difference');
+    expect(level).toBe(SCALE_LEVELS.length - 1);
+    for (let round = 0; round < ROUNDS; round++) {
+      for (const t of buildScaleRound(level, round).tasks) {
+        if (t.kind !== 'difference') throw new Error('expected difference');
+        const [l, r] = [total(t.left), total(t.right)];
+        expect(Math.max(l, r)).toBeLessThanOrEqual(12);
+        expect(Math.min(l, r)).toBeGreaterThanOrEqual(1);
+        expect(Math.abs(l - r)).toBe(t.answer);
+        expect(t.answer).toBeGreaterThanOrEqual(1);
+        expect(t.answer).toBeLessThanOrEqual(5);
+        expect(heavier(l, r)).toBe(t.heavy);
+        expect(t.choices).toContain(t.answer);
+        expect(t.choices).toHaveLength(3);
+        expect(t.choices.every((c) => c >= 1)).toBe(true);
+      }
+    }
+  });
+
+  it('Mennyivel több?: counts both sides first, then points at the weights with no pair', () => {
+    const t: DifferenceTask = { kind: 'difference', left: [1, 1, 1, 1, 1, 1, 1, 1], right: [1, 1, 1, 1, 1], heavy: 'left', answer: 3, choices: [2, 3, 4] };
+    expect(differenceMissFeedback(t, 4, 1).text).toContain('sok');
+    expect(differenceMissFeedback(t, 2, 1).speech).toContain('nyolc');
+    expect(differenceMissFeedback(t, 2, 2).text).toContain('párjuk');
+    expect(differenceRightFeedback(t).text).toContain('8 − 5 = 3');
   });
 
   it('has an opening line for every level', () => {

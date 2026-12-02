@@ -1,11 +1,13 @@
-import { numberCount } from '../../../lib/numbers';
+import { capitalize, numberCount } from '../../../lib/numbers';
 import type { Mood, Tone } from '../../../lib/types';
 import { rng } from '../../../lib/rng';
 
 // Mérleg: a balance scale with weights on its two pans.
 // First the beam is held level and the child says which side will go down (later: or are they the same);
-// then the child puts weights on the right pan until the beam levels out, first with ones, then with
-// twos as well; last, a weight is missing or hidden in a crate, and the child picks how much it weighs.
+// then the child puts weights on the right pan while the props hold the beam, and presses Kész to see
+// whether it levels out, first with ones, then with twos as well (the beam never moves while weights go on,
+// so pressing +1 until it levels is no way through); then a weight is missing or hidden in a crate, and the child picks how much it weighs;
+// last, the beam is down on one side and the child picks how many more weights that side has.
 // Nothing fails: a wrong pick has Csavar count the two sides, or the scale shows what that weight would do.
 
 /** A single weight is 1, the wide one is 2. */
@@ -15,8 +17,11 @@ export type Side = 'left' | 'right' | 'equal';
 export interface ScaleLevel {
   /** Shown to parents. */
   name: string;
-  /** compare: say which side is heavier; balance: add weights until level; choose: pick the missing or hidden weight. */
-  mode: 'compare' | 'balance' | 'choose';
+  /**
+   * compare: say which side is heavier; balance: add weights until level; choose: pick the missing or hidden weight;
+   * difference: pick how many more weights the heavier side has.
+   */
+  mode: 'compare' | 'balance' | 'choose' | 'difference';
   /** Tasks in one round (one bolt per round). */
   tasks: number;
   /** Compare: "the same" is one of the answers. */
@@ -33,7 +38,7 @@ export const SCALE_ROUNDS_PER_LEVEL = 5;
 
 /**
  * Seven levels: which side is heavier, up to 5 (4+); heavier or the same, up to 8; make it level up to 7
- * and up to 10 (5+); with twos (6+); the missing weight; the weight of the closed crate (7).
+ * and up to 10 (5+); with twos (6+); the missing weight; the weight of the closed crate; how many more, up to 12 (7).
  */
 export const SCALE_LEVELS: ScaleLevel[] = [
   { name: 'Melyik a nehezebb?', mode: 'compare', tasks: 3, range: [3, 5] },
@@ -42,7 +47,8 @@ export const SCALE_LEVELS: ScaleLevel[] = [
   { name: 'Egyensúly tízig', mode: 'balance', tasks: 2, range: [6, 10] },
   { name: 'Kettes súlyok', mode: 'balance', tasks: 2, twos: true, range: [5, 10] },
   { name: 'Hiányzó súly', mode: 'choose', tasks: 3, range: [4, 10] },
-  { name: 'Titkos doboz', mode: 'choose', tasks: 3, secret: true, range: [4, 10] }
+  { name: 'Titkos doboz', mode: 'choose', tasks: 3, secret: true, range: [4, 10] },
+  { name: 'Mennyivel több?', mode: 'difference', tasks: 3, range: [5, 12] }
 ];
 
 /** Five solved rounds per level, then the next level. */
@@ -79,7 +85,19 @@ export interface ChooseTask {
   choices: number[];
 }
 
-export type ScaleTask = CompareTask | BalanceTask | ChooseTask;
+export interface DifferenceTask {
+  kind: 'difference';
+  left: Weight[];
+  right: Weight[];
+  /** The side that goes down. */
+  heavy: 'left' | 'right';
+  /** How many more weights it has. */
+  answer: number;
+  /** Three answers, ascending, one of them right. */
+  choices: number[];
+}
+
+export type ScaleTask = CompareTask | BalanceTask | ChooseTask | DifferenceTask;
 
 export interface ScaleRound {
   level: ScaleLevel;
@@ -166,6 +184,16 @@ function chooseTask(level: ScaleLevel, rand: () => number): ChooseTask {
   return { kind: 'choose', left: ones(n), right: ones(rest), unknown: 'right', secret: false, answer, choices: choicesFor(answer, rand) };
 }
 
+/** Two unequal sides of ones: the heavier has 1–5 more, so the difference stays one countable block. */
+function differenceTask(level: ScaleLevel, rand: () => number): DifferenceTask {
+  const [min, max] = level.range;
+  const big = int(rand, min, max);
+  const answer = int(rand, 1, Math.min(5, big - 1));
+  const heavy = rand() < 0.5 ? 'left' : 'right';
+  const [l, r] = heavy === 'left' ? [big, big - answer] : [big - answer, big];
+  return { kind: 'difference', left: ones(l), right: ones(r), heavy, answer, choices: choicesFor(answer, rand) };
+}
+
 /** The same round every time for a level and round number. */
 export function buildScaleRound(levelIndex: number, round: number): ScaleRound {
   const level = SCALE_LEVELS[Math.max(0, Math.min(SCALE_LEVELS.length - 1, levelIndex))];
@@ -175,6 +203,7 @@ export function buildScaleRound(levelIndex: number, round: number): ScaleRound {
   const tasks = Array.from({ length: level.tasks }, (_, i): ScaleTask => {
     if (level.mode === 'compare') return compareTask(level, i === sameAt, rand);
     if (level.mode === 'balance') return balanceTask(level, rand);
+    if (level.mode === 'difference') return differenceTask(level, rand);
     return chooseTask(level, rand);
   });
   return { level, tasks };
@@ -217,8 +246,22 @@ export function startFeedback(level: ScaleLevel, task: ScaleTask): ScaleFeedback
     return say('Melyik oldal nehezebb? Koppints rá!', 'Fogom a mérleget. Melyik oldala megy le, ha elengedem? Számold meg a súlyokat, és koppints a nehezebb oldalra!');
   }
   if (task.kind === 'balance') {
-    if (level.twos) return say('A széles súly kettőt ér! Tedd egyensúlyba a mérleget!', 'Nézd, a széles súly kettőt ér, mint két kicsi együtt! Tegyél súlyokat a jobb oldalra, hogy egyensúlyban legyen a mérleg!');
-    return say('Tegyél súlyokat a jobb oldalra, hogy egyensúlyban legyen!', 'Tegyél súlyokat a jobb oldalra, amíg a mérleg egyensúlyba nem kerül! Ha túl sok lesz, a Levesz gombbal leveszek egyet.');
+    if (level.twos) {
+      return say(
+        'A széles súly kettőt ér! Tegyél a jobb oldalra annyit, hogy egyensúlyban legyen, aztán Kész!',
+        'Nézd, a széles súly kettőt ér, mint két kicsi együtt! Én fogom a mérleget. Tegyél a jobb oldalra annyi súlyt, hogy egyensúlyban legyen, aztán nyomd meg a Kész gombot, és elengedem!'
+      );
+    }
+    return say(
+      'Tegyél a jobb oldalra annyi súlyt, hogy egyensúlyban legyen, aztán Kész!',
+      'Én fogom a mérleget. Számold meg a bal oldalt, tegyél ugyanannyit a jobb oldalra, aztán nyomd meg a Kész gombot, és elengedem!'
+    );
+  }
+  if (task.kind === 'difference') {
+    return say(
+      `A ${SIDE_NAME[task.heavy]} oldal nehezebb. Mennyivel több súly van rajta?`,
+      `Nézd, a ${SIDE_NAME[task.heavy]} oldal lement, mert ott több súly van. De mennyivel több? Válassz egy számot!`
+    );
   }
   if (task.secret) return say('A mérleg egyensúlyban van. Mennyit nyom a titkos doboz?', 'Nézd, a mérleg egyensúlyban van. Vajon mennyit nyom a titkos doboz? Válassz egy számot!');
   return say('Melyik súly hiányzik, hogy egyensúlyban legyen?', 'A jobb oldalról hiányzik egy súly. Mennyi kell, hogy a mérleg egyensúlyban legyen? Válassz egy számot!');
@@ -240,13 +283,23 @@ export function compareRightFeedback(t: CompareTask): ScaleFeedback {
   return say(text, `${text} Ott ${numberCount(n)} súly van.`, 'cheer', 'good');
 }
 
-export function balanceFeedback(left: number, right: number, twos: boolean): ScaleFeedback | null {
-  if (right > left) return say('Hoppá, most a jobb oldal nehezebb! Vegyél le egy súlyt!', 'Hoppá, most a jobb oldal lett nehezebb! Nyomd meg a Levesz gombot!', 'oops', 'oops');
+/**
+ * Kész on a balancing task: level is right; otherwise say which way it tipped, and from the second miss count
+ * both sides with the child.
+ */
+export function balanceFeedback(left: number, right: number, twos: boolean, misses = 0): ScaleFeedback {
   if (right === left) {
     const both = twos ? `Mindkét oldal súlya ${numberCount(left)}.` : `Mindkét oldalon ${numberCount(left)} súly van.`;
     return say(`Egyensúlyban! Mindkét oldal ${left}.`, `Egyensúlyban van! ${both}`, 'cheer', 'good');
   }
-  return null;
+  const over = right > left;
+  if (misses >= 2) {
+    const counted = twos ? `A bal oldal súlya ${numberCount(left)}, a jobb oldalé ${numberCount(right)}.` : `A bal oldalon ${numberCount(left)} súly van, a jobb oldalon ${numberCount(right)}.`;
+    return say(`Számoljuk meg! Bal ${left}, jobb ${right}. ${over ? 'Vegyél le!' : 'Tegyél még!'}`, `Számoljuk meg együtt! ${counted} ${over ? 'Mennyit kell levenni?' : 'Mennyi kell még?'}`, 'think', 'oops');
+  }
+  return over
+    ? say('Hoppá, a jobb oldal lement: ez túl sok!', 'Hoppá, a jobb oldal lement, ez túl sok! Vegyél le, aztán nyomd meg újra a Kész gombot!', 'oops', 'oops')
+    : say('Hoppá, a bal oldal még nehezebb: ez kevés!', 'Hoppá, a bal oldal még mindig nehezebb, ez kevés! Tegyél még, aztán nyomd meg újra a Kész gombot!', 'oops', 'oops');
 }
 
 export const FULL_FEEDBACK = say('Ennél több nem fér a tányérra.', 'Ennél több nem fér a tányérra. Vegyél le egyet!', 'think');
@@ -282,6 +335,38 @@ export function chooseRightFeedback(t: ChooseTask): ScaleFeedback {
   const head = t.secret ? `Ez az! A doboz súlya ${t.answer}.` : 'Ez az! Egyensúlyban van!';
   const spoken = known ? `${numberCount(t.answer)} meg ${numberCount(known)} az ${numberCount(other)}.` : '';
   return say(`${head} ${sum}`, `${head} ${spoken}`.trim(), 'cheer', 'good');
+}
+
+/** A difference answer that was not right: first count both sides, from the second miss look at the weights left without a pair. */
+export function differenceMissFeedback(t: DifferenceTask, x: number, misses: number): ScaleFeedback {
+  const l = total(t.left);
+  const r = total(t.right);
+  const amount = x > t.answer ? 'sok' : 'kevés';
+  if (misses >= 2) {
+    return say(
+      'Nézd a sárga keretes súlyokat! Ezeknek nincs párjuk a másik oldalon.',
+      'Nézd a sárga keretes súlyokat! Ezeknek nincs párjuk a másik oldalon. Hány sárga keretes súly van?',
+      'think',
+      'oops'
+    );
+  }
+  return say(
+    `Hoppá, ${x} ${amount}. Itt ${l}, ott ${r}.`,
+    `Hoppá, ez ${amount}. Számoljuk meg! A bal oldalon ${numberCount(l)} súly van, a jobb oldalon ${numberCount(r)}.`,
+    'oops',
+    'oops'
+  );
+}
+
+export function differenceRightFeedback(t: DifferenceTask): ScaleFeedback {
+  const big = total(t.heavy === 'left' ? t.left : t.right);
+  const small = big - t.answer;
+  return say(
+    `Úgy van! ${t.answer} súllyal több. ${big} − ${small} = ${t.answer}`,
+    `Úgy van! A ${SIDE_NAME[t.heavy]} oldalon ${numberCount(t.answer)} súllyal több van. ${capitalize(numberCount(big))} és ${numberCount(small)} között ${numberCount(t.answer)} a különbség.`,
+    'cheer',
+    'good'
+  );
 }
 
 export function solvedFeedback(): ScaleFeedback {

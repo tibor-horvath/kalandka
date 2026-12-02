@@ -15,6 +15,8 @@ import {
   chooseTotals,
   compareMissFeedback,
   compareRightFeedback,
+  differenceMissFeedback,
+  differenceRightFeedback,
   panSlots,
   solvedFeedback,
   startFeedback,
@@ -23,6 +25,7 @@ import {
   type BalanceTask,
   type ChooseTask,
   type CompareTask,
+  type DifferenceTask,
   type ScaleFeedback,
   type ScaleLevel,
   type Side,
@@ -84,6 +87,7 @@ function Pan({
   extra,
   angle,
   count,
+  marked = null,
   onTap,
   onTapWeight
 }: {
@@ -93,6 +97,8 @@ function Pan({
   extra: Extra | null;
   angle: number;
   count: number | null;
+  /** Weights from this one on are marked (Mennyivel több?: the ones with no pair on the other pan). */
+  marked?: number | null;
   onTap?: () => void;
   onTapWeight?: (i: number) => void;
 }) {
@@ -125,6 +131,7 @@ function Pan({
               : undefined
           }
         >
+          {marked !== null && i >= marked && <rect x="-3" y="-3" width={sl.w === 2 ? 106 : 54} height="54" rx="12" className="scale-weight__mark" />}
           <WeightBlock w={sl.w} />
         </g>
       ))}
@@ -216,6 +223,7 @@ function Board({
   angle,
   held = false,
   counts = null,
+  marked = null,
   onPan,
   onTapRight,
   label,
@@ -227,6 +235,8 @@ function Board({
   angle: number;
   held?: boolean;
   counts?: { left: number; right: number } | null;
+  /** Mark the weights on one pan from the given one on. */
+  marked?: { side: 'left' | 'right'; from: number } | null;
   onPan?: (side: 'left' | 'right') => void;
   onTapRight?: (i: number) => void;
   label: string;
@@ -248,8 +258,8 @@ function Board({
             <rect x={PIVOT_X - ARM - 12} y={PIVOT_Y - 9} width={2 * ARM + 24} height="18" rx="9" className="scale-beam__bar" />
             <path d={`M${PIVOT_X - 8} ${PIVOT_Y - 9} L${PIVOT_X} ${PIVOT_Y - 30} L${PIVOT_X + 8} ${PIVOT_Y - 9} Z`} fill={angle === 0 ? '#138A86' : '#9FB3C8'} />
           </g>
-          <Pan geo={geo} side="left" weights={left} extra={extra} angle={angle} count={counts?.left ?? null} onTap={onPan && (() => onPan('left'))} />
-          <Pan geo={geo} side="right" weights={right} extra={extra} angle={angle} count={counts?.right ?? null} onTap={onPan && (() => onPan('right'))} onTapWeight={onTapRight} />
+          <Pan geo={geo} side="left" weights={left} extra={extra} angle={angle} count={counts?.left ?? null} marked={marked?.side === 'left' ? marked.from : null} onTap={onPan && (() => onPan('left'))} />
+          <Pan geo={geo} side="right" weights={right} extra={extra} angle={angle} count={counts?.right ?? null} marked={marked?.side === 'right' ? marked.from : null} onTap={onPan && (() => onPan('right'))} onTapWeight={onTapRight} />
           <circle cx={PIVOT_X} cy={PIVOT_Y} r="14" fill="#F2B33D" stroke="#7A5300" strokeWidth="4" />
         </svg>
         {verdict && <Stamp key={verdict.id} verdict={verdict} />}
@@ -328,30 +338,43 @@ function CompareTaskView({ level, task, say, onDone }: TaskProps<CompareTask>) {
   );
 }
 
-/** Put weights on the right pan until the beam levels out. */
-function BalanceTaskView({ level, task, say, onDone }: TaskProps<BalanceTask>) {
+/**
+ * Put weights on the right pan while the props hold the beam level, then press Kész: the beam is let go and
+ * shows whether it balances. A miss tips it for a moment, then the props take it again.
+ */
+function BalanceTaskView({ level, task, say, onDone, later }: TaskProps<BalanceTask>) {
   const [right, setRight] = useState<Weight[]>(task.right);
   const [done, setDone] = useState(false);
+  /** Let go after Kész: the beam shows the tilt; the id lets a later change take it back. */
+  const [released, setReleased] = useState<number | null>(null);
+  const [misses, setMisses] = useState(0);
   const [verdict, stamp] = useVerdict();
   const l = total(task.left);
   const r = total(right);
+  const held = !done && released === null;
 
   const change = (next: Weight[]) => {
     setRight(next);
-    const nr = total(next);
-    const f = balanceFeedback(l, nr, !!level.twos);
-    if (nr === l) {
+    setReleased(null);
+  };
+  const check = () => {
+    if (done || released !== null) return;
+    if (r === l) {
       setDone(true);
       stamp('right', 'Egyensúly!');
-      onDone(f!);
-    } else if (f) {
-      // Only when it first tips too far, not on every weight added after that.
-      if (r <= l) stamp('oops', 'Túl sok!');
-      say(f);
-    } else if (r > l) {
-      // Back below from too heavy: the opening line again.
-      say(startFeedback(level, task));
+      onDone(balanceFeedback(l, r, !!level.twos));
+      return;
     }
+    const m = misses + 1;
+    const id = m;
+    setMisses(m);
+    setReleased(id);
+    thud();
+    buzz(30);
+    stamp('oops', r > l ? 'Túl sok!' : 'Kevés!');
+    say(balanceFeedback(l, r, !!level.twos, m));
+    // The props take the beam again, unless the child has already changed the pan.
+    later(() => setReleased((cur) => (cur === id ? null : cur)), PREVIEW_MS);
   };
   const add = (w: Weight) => {
     if (done) return;
@@ -370,7 +393,16 @@ function BalanceTaskView({ level, task, say, onDone }: TaskProps<BalanceTask>) {
 
   return (
     <>
-      <Board left={task.left} right={right} angle={tilt(l, r)} counts={done ? { left: l, right: r } : null} onTapRight={removeAt} label={sideLabel(l, r)} verdict={verdict} />
+      <Board
+        left={task.left}
+        right={right}
+        angle={held ? 0 : tilt(l, r)}
+        held={held}
+        counts={done || misses >= 2 ? { left: l, right: r } : null}
+        onTapRight={removeAt}
+        label={sideLabel(l, r)}
+        verdict={verdict}
+      />
       <div className="scale-tray">
         {/* Taking a weight off, drawn: a minus and a weight lifting up off the pan. The word stays for screen readers. */}
         <button type="button" className="scale-tray__btn scale-tray__btn--off" onClick={() => removeAt(right.length - 1)} disabled={done || right.length === 0} aria-label="Levesz egy súlyt a jobb oldalról">
@@ -391,6 +423,9 @@ function BalanceTaskView({ level, task, say, onDone }: TaskProps<BalanceTask>) {
             +{w}
           </button>
         ))}
+        <button type="button" className="scale-tray__btn scale-tray__btn--done" onClick={check} disabled={done || released !== null || right.length === 0}>
+          Kész
+        </button>
       </div>
     </>
   );
@@ -465,6 +500,64 @@ function ChooseTaskView({ task, say, onDone, later }: TaskProps<ChooseTask>) {
   );
 }
 
+/** The beam is down on one side: how many more weights are on it? */
+function DifferenceTaskView({ task, say, onDone }: TaskProps<DifferenceTask>) {
+  const [done, setDone] = useState(false);
+  const [misses, setMisses] = useState(0);
+  const [wrong, setWrong] = useState<{ n: number; id: number } | null>(null);
+  const [verdict, stamp] = useVerdict();
+  const l = total(task.left);
+  const r = total(task.right);
+  const small = Math.min(l, r);
+
+  const pick = (x: number) => {
+    if (done) return;
+    if (x === task.answer) {
+      setDone(true);
+      setWrong(null);
+      stamp('right', 'Úgy van!');
+      onDone(differenceRightFeedback(task));
+      return;
+    }
+    const m = misses + 1;
+    setMisses(m);
+    setWrong((w) => ({ n: x, id: (w?.id ?? 0) + 1 }));
+    buzz(30);
+    stamp('oops', x > task.answer ? 'Túl sok!' : 'Kevés!');
+    say(differenceMissFeedback(task, x, m));
+  };
+  const glow = misses >= SHOW_ANSWER_AFTER && !done ? task.answer : null;
+
+  return (
+    <>
+      <Board
+        left={task.left}
+        right={task.right}
+        angle={tilt(l, r)}
+        counts={misses > 0 || done ? { left: l, right: r } : null}
+        marked={misses >= 2 || done ? { side: task.heavy, from: small } : null}
+        label={`${sideLabel(l, r)} A ${task.heavy === 'left' ? 'bal' : 'jobb'} oldal lement.`}
+        verdict={verdict}
+      />
+      <div className="scale-choices">
+        {task.choices.map((c) => {
+          const state = done && c === task.answer ? ' is-right' : glow === c ? ' is-glow' : wrong?.n === c ? ' is-wrong' : '';
+          return (
+            <button key={`${c}${wrong?.n === c ? `-${wrong.id}` : ''}`} type="button" className={`choice choice--short scale-choice${state}`} onClick={() => pick(c)} disabled={done} aria-label={`${c} súllyal több`}>
+              <span className="scale-choice__num">{c}</span>
+              <span className="scale-choice__dots" aria-hidden="true">
+                {Array.from({ length: c }, (_, i) => (
+                  <span key={i} />
+                ))}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
 /** Mérleg: weigh, compare and balance on Csavar's scale. */
 export function Scale({ onBack }: { onBack: () => void }) {
   const { progress } = useProgress();
@@ -523,6 +616,7 @@ export function Scale({ onBack }: { onBack: () => void }) {
         {task.kind === 'compare' && <CompareTaskView task={task} {...props} />}
         {task.kind === 'balance' && <BalanceTaskView task={task} {...props} />}
         {task.kind === 'choose' && <ChooseTaskView task={task} {...props} />}
+        {task.kind === 'difference' && <DifferenceTaskView task={task} {...props} />}
       </div>
 
       {solved && (

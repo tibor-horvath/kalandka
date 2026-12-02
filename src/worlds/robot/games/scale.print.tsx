@@ -10,7 +10,7 @@ const PAN_L = 190;
 const PAN_R = 570;
 const PAN_Y = 205;
 
-function Weights({ ws, cx, from = 0, ghost = false }: { ws: Weight[]; cx: number; from?: number; ghost?: boolean }) {
+function Weights({ ws, cx, from = 0, ghost = false, markFrom = null }: { ws: Weight[]; cx: number; from?: number; ghost?: boolean; markFrom?: number | null }) {
   return (
     <>
       {panSlots(ws)
@@ -18,6 +18,7 @@ function Weights({ ws, cx, from = 0, ghost = false }: { ws: Weight[]; cx: number
         .map((s, i) => (
           <g key={i} opacity={ghost ? 0.55 : 1}>
             <At x={cx - 125 + s.col * 50} y={PAN_Y - (s.row + 1) * 48}>
+              {markFrom !== null && from + i >= markFrom && <rect x="-1" y="-1" width={s.w === 2 ? 102 : 50} height="50" rx="11" fill="#FFE08A" />}
               <WeightBlock w={s.w} />
             </At>
           </g>
@@ -47,6 +48,8 @@ function ScaleBoard({ t, equal, answers }: { t: ScaleTask; equal: boolean; answe
   const pick = t.kind === 'compare' ? ['left', 'equal', 'right'].indexOf(t.answer) : -1;
   // The weights a child draws on the balancing tasks, shown faintly on the tablet.
   const missing = t.kind === 'balance' ? total(t.left) - total(t.right) : 0;
+  // Mennyivel több?: with the answers, the weights with no pair on the other pan are marked.
+  const diffMark = (side: 'left' | 'right') => (t.kind === 'difference' && answers && t.heavy === side ? Math.min(total(t.left), total(t.right)) : null);
   return (
     <Pic x={30} y={56} w={700} h={364}>
       <path d="M380 230 L330 336 H430 Z" fill="#5E7184" />
@@ -61,8 +64,8 @@ function ScaleBoard({ t, equal, answers }: { t: ScaleTask; equal: boolean; answe
         </>
       )}
       <rect x="40" y="336" width="680" height="10" rx="5" fill={LINE} />
-      <Weights ws={t.left} cx={secret ? PAN_L + 50 : PAN_L} />
-      <Weights ws={t.right} cx={PAN_R} />
+      <Weights ws={t.left} cx={secret ? PAN_L + 50 : PAN_L} markFrom={diffMark('left')} />
+      <Weights ws={t.right} cx={PAN_R} markFrom={diffMark('right')} />
       {t.kind === 'balance' && answers && missing > 0 && <Weights ws={[...t.right, ...Array.from({ length: missing }, () => 1 as Weight)]} cx={PAN_R} from={t.right.length} ghost />}
       {secret && <SecretCrate />}
       {t.kind === 'choose' && !t.secret && (
@@ -82,7 +85,7 @@ function ScaleBoard({ t, equal, answers }: { t: ScaleTask; equal: boolean; answe
           ]}
         </Choices>
       )}
-      {t.kind === 'choose' && (
+      {(t.kind === 'choose' || t.kind === 'difference') && (
         <Choices x={380 - (3 * 110 + 2 * 20) / 2} y={352} w={110} h={64} gap={20} pick={t.choices.indexOf(t.answer)} answers={answers}>
           {t.choices.map((n) => (
             <Num key={n} x={55} y={32} n={n} size={52} />
@@ -95,7 +98,7 @@ function ScaleBoard({ t, equal, answers }: { t: ScaleTask; equal: boolean; answe
 
 export const scale = spec<{ t: ScaleTask; equal: boolean }>({
   id: 'scale',
-  rev: 1,
+  rev: 2,
   levels: SCALE_LEVELS.map((l) => l.name),
   current: (p) => ladderOf(p, 'scale').level,
   grid: (_, d) => pickGrid(d, [2, 3], [2, 4], [3, 5]),
@@ -103,12 +106,14 @@ export const scale = spec<{ t: ScaleTask; equal: boolean }>({
     const l = SCALE_LEVELS[level];
     if (l.mode === 'compare') return l.equal ? 'Melyik oldal megy le? Karikázd be a nyilat, vagy az egyenlőségjelet, ha egyformák!' : 'Melyik oldal megy le? Karikázd be a nyilat!';
     if (l.mode === 'balance') return 'Rajzolj súlyokat a jobb tányérra, hogy egyensúlyban legyen!';
+    if (l.mode === 'difference') return 'Mennyivel több súly van az egyik tányéron, mint a másikon? Karikázd be!';
     return l.secret ? 'Mennyit nyom a láda? Karikázd be!' : 'Hány súly hiányzik a jobb tányérról? Karikázd be!';
   },
   tip: (level) => {
     const l = SCALE_LEVELS[level];
     if (l.mode === 'compare') return 'Számolják meg a súlyokat mindkét oldalon: amelyik oldalon több van, az megy le.';
     if (l.mode === 'balance') return l.twos ? 'Számolják meg a bal oldalt; a széles súly kettőnek számít. A jobb oldalon is ugyanannyi legyen.' : 'Számolják meg a bal oldalt: a jobb oldalon is ugyanannyi legyen.';
+    if (l.mode === 'difference') return 'Kössenek össze vonallal egy-egy súlyt a két tányéron: ami pár nélkül marad, annyival több van azon az oldalon.';
     return l.secret ? 'A láda a mellette álló súlyokkal együtt annyit nyom, mint a jobb oldal. Ami a bal oldalon a súlyokból hiányzik, annyit nyom a láda.' : 'Számolják meg mindkét oldalt: mennyivel van több a bal oldalon?';
   },
   others: (level) => {
