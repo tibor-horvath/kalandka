@@ -142,6 +142,15 @@ export function secondsToEveningRest(p: Progress, now = new Date()): number {
   return seconds > 0 ? seconds : Infinity;
 }
 
+/**
+ * Which quiet time the rest screen speaks of. Evening rest always does ("Jó éjszakát!"), whether or not the child
+ * still had time today. The wait for the play start only does while time is left: with today's time used up or
+ * "Pihenő most" pressed, "15 órakor újra várlak" would promise play that is not coming.
+ */
+export function restQuiet(quiet: 'night' | 'early' | null, remaining: number): 'night' | 'early' | null {
+  return quiet === 'night' || remaining > 0 ? quiet : null;
+}
+
 /** Evening rest or before the play start: no play now. */
 export function isEveningRest(p: Progress, now = new Date()): boolean {
   return quietTime(p, now) !== null;
