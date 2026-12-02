@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.21.0](https://github.com/tibor-horvath/kalandka/compare/v1.20.0...v1.21.0) (2026-12-02)
+
+
+### Added
+
+* **screen-time:** implement daily screen time limits and play start hour ([bc501c2](https://github.com/tibor-horvath/kalandka/commit/bc501c2f6b856db9607008fc7dfae417eb2089cb))
+
 ## [1.20.0](https://github.com/tibor-horvath/kalandka/compare/v1.19.0...v1.20.0) (2026-12-02)
 
 
