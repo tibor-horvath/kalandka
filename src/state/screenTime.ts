@@ -131,6 +131,17 @@ export function quietTime(p: Progress, now = new Date()): 'night' | 'early' | nu
   return p.eveningRest && h < MORNING_HOUR ? 'night' : 'early';
 }
 
+/**
+ * Seconds until evening rest starts today; Infinity when it is off or has already started. The play clock warns
+ * against the nearer of this and the day's time left, so evening rest never ends play without the two-minute warning.
+ */
+export function secondsToEveningRest(p: Progress, now = new Date()): number {
+  if (!p.eveningRest || quietTime(p, now) !== null) return Infinity;
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), p.eveningFrom);
+  const seconds = Math.ceil((start.getTime() - now.getTime()) / 1000);
+  return seconds > 0 ? seconds : Infinity;
+}
+
 /** Evening rest or before the play start: no play now. */
 export function isEveningRest(p: Progress, now = new Date()): boolean {
   return quietTime(p, now) !== null;

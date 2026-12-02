@@ -8,6 +8,7 @@ import { LockIcon, SpeakerIcon } from '../components/ui';
 import { popBubble } from '../lib/sound';
 import { NightMoon } from '../components/NightMoon';
 import { speak, type Speaker } from '../lib/speech';
+import { isDark } from '../lib/sun';
 import type { Mood } from '../lib/types';
 import { kidName, progressOf, useProfiles, type Kid } from '../state/profiles';
 import { useProgress } from '../state/progress';
@@ -133,7 +134,7 @@ function ReplayButton({ onClick }: { onClick: () => void }) {
 
 /**
  * Shown when today's play time is used up, during evening rest (`quiet` 'night'), or in the daytime before the hour
- * parents set for play to open (`quiet` 'early'). The guide of the world played last rests here,
+ * parents set for play to open (`quiet` 'early'). After dusk (lib/sun.ts) every one of them shows the night sky. The guide of the world played last rests here,
  * next to what the child did today and a picture of "sleep, then play again". Only the parents' gate leads on;
  * on a shared device a sibling whose own time is left can take over (onSwitchTo), after one more tap on their own page.
  * `onScan`: "Kész lap" beside "Szülőknek" opens the same gate set to Lap beolvasása, so a grown-up can count a
@@ -169,20 +170,24 @@ export function Rest({
   };
   const day = today();
   const guide = GUIDES[currentWorld(progress)];
-  const evening = quiet === 'night';
+  const now = new Date();
+  // The night sky shows during evening rest, and on any rest screen once it is dark outside (see lib/sun.ts).
+  const evening = quiet === 'night' || isDark(now);
   const noPlayToday = isNoPlayDay(progress, day);
   // A day with no play outranks the wait for the play start: "15 órakor" would promise play today.
-  const why = evening ? 'night' : quiet === 'early' && !noPlayToday ? 'early' : 'done';
+  const why = quiet === 'night' ? 'night' : quiet === 'early' && !noPlayToday ? 'early' : 'done';
   const back = comeBack(progress, why);
   const again = `${back.words} újra várlak!`;
+  // After dark in the evening the guide is asleep ("Este van, Csepi is alszik."); before dawn it only rests.
+  const rests = evening && now.getHours() >= 12 ? guide.evening : guide.day;
   const copy =
     why === 'night'
       ? { title: 'Jó éjszakát!', text: `${guide.evening} ${again}`, speech: `${guide.evening} Jó éjszakát! ${again}` }
       : why === 'early'
         ? { title: 'Még nem játszunk!', text: `${guide.day} ${again}`, speech: `Most még nem játszunk. ${guide.day} ${again}` }
         : noPlayToday
-          ? { title: 'Ma pihenőnap van!', text: `${guide.day} ${again}`, speech: `Ma pihenőnap van, most nem játszunk. ${guide.day} ${again}` }
-          : { title: 'Mára elég volt!', text: `${guide.day} ${again}`, speech: `Mára elég volt a játékból. ${guide.day} ${again}` };
+          ? { title: 'Ma pihenőnap van!', text: `${rests} ${again}`, speech: `Ma pihenőnap van, most nem játszunk. ${rests} ${again}` }
+          : { title: 'Mára elég volt!', text: `${rests} ${again}`, speech: `Mára elég volt a játékból. ${rests} ${again}` };
   const say = () => speak(copy.speech, { as: guide.speaker });
 
   useEffect(() => {

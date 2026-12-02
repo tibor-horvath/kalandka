@@ -73,6 +73,7 @@ worlds/tower/             Óratorony, Kakukk's world
 lib/numbers.ts            Hungarian number words 1–100 ("két csepp" vs. counting "kettő", articles)
 lib/time.ts               Hungarian clock times ("fél három", "negyed nyolc"), digital readings, hand angles, time gone by
 lib/rng.ts                the seeded random every game draws its rounds from
+lib/sun.ts                dusk and dawn for a city from the time zone, offline, so the rest screen knows when it is dark outside
 lib/moon.ts               tonight's moon phase for the rest screen's night sky (no location needed)
 lib/speech.ts             the guides' voices via browser hu-HU text-to-speech (placeholder for recorded audio)
 lib/sound.ts              synthesised pops and chimes (Web Audio) and light vibration

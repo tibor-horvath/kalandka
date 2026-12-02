@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { speak } from '../lib/speech';
 import { useProgress } from '../state/progress';
-import { GRACE_SECONDS, TICK_SECONDS, WARN_SECONDS, addPlay, playedIn, quietTime, remainingSeconds, today } from '../state/screenTime';
+import { GRACE_SECONDS, TICK_SECONDS, WARN_SECONDS, addPlay, playedIn, quietTime, remainingSeconds, secondsToEveningRest, today } from '../state/screenTime';
 
 interface Where {
   /** The screen on show; moving to another one checks again whether it may stay open. */
@@ -37,6 +37,9 @@ export function useScreenTime({ screen, round, atHome, atHub, away, paused, play
   const quiet = quietTime(progress, new Date(clock));
   const evening = quiet !== null;
   const timeUp = remaining <= 0 || evening;
+  // Play ends at whichever comes first: the day's time running out or evening rest starting.
+  const untilEvening = secondsToEveningRest(progress, new Date(clock));
+  const left = Math.min(remaining, untilEvening);
   const resting = timeUp && atHub && !away;
 
   useEffect(() => {
@@ -73,14 +76,16 @@ export function useScreenTime({ screen, round, atHome, atHub, away, paused, play
     };
   }, [playing, away, paused, update]);
 
-  // A gentle spoken warning once per day and child, two minutes before the end (parents can switch it off).
+  // A gentle spoken warning two minutes before the end (parents can switch it off): once per day and child for the
+  // day's time, and once more before evening rest if that comes first.
+  const endsWithEvening = untilEvening < remaining;
   useEffect(() => {
-    const key = `${activeKid} ${day}`;
-    if (progress.warnBefore && remaining > 0 && remaining <= WARN_SECONDS && warned.current !== key) {
+    const key = `${activeKid} ${day} ${endsWithEvening ? 'evening' : 'limit'}`;
+    if (progress.warnBefore && left > 0 && left <= WARN_SECONDS && warned.current !== key) {
       warned.current = key;
-      speak('Mindjárt pihenünk. Még két perc játék!', { queue: true });
+      speak(endsWithEvening ? 'Mindjárt este van, pihenünk. Még két perc játék!' : 'Mindjárt pihenünk. Még két perc játék!', { queue: true });
     }
-  }, [remaining, day, progress.warnBefore, activeKid]);
+  }, [left, endsWithEvening, day, progress.warnBefore, activeKid]);
 
   // Time is up in the middle of a task: finish it if parents allow, then home to rest.
   // The grace ends at a wall-clock deadline, checked every second and on return to the screen,
@@ -116,5 +121,5 @@ export function useScreenTime({ screen, round, atHome, atHub, away, paused, play
   // eslint-disable-next-line react-hooks/exhaustive-deps -- sendHome only calls stable setters; the round is the trigger.
   }, [timeUp, round, paused]);
 
-  return { remaining, evening, quiet, timeUp, resting };
+  return { remaining, left, evening, quiet, timeUp, resting };
 }

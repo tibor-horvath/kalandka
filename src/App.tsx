@@ -172,7 +172,7 @@ function Game() {
   const speaking = worldOfScreen(screen, world, albumWorld);
   useAudioSettings(progress, speaking ? worldInfo(speaking).speaker : 'csepi');
   useUpdateWhenIdle(isHub(screen) && !inParents);
-  const { remaining, evening, quiet, timeUp, resting } = useScreenTime(
+  const { remaining, left, evening, quiet, timeUp, resting } = useScreenTime(
     {
       screen,
       round: isGameId(screen) ? roundOf(progress, screen) : null,
@@ -312,7 +312,7 @@ function Game() {
       </PageMotion>
       {/* Their chunk (see screens/play.ts) is usually in long before the play clock runs out. */}
       <Suspense fallback={null}>
-        {!resting && !inParents && progress.warnBefore && remaining <= WARN_SECONDS && <TimeBanner remaining={remaining} />}
+        {!resting && !inParents && progress.warnBefore && left <= WARN_SECONDS && <TimeBanner remaining={left} />}
         {!resting && !inParents && timeUp && !progress.warnBefore && <TimeBanner remaining={0} />}
         {resting && !inParents && (
           <Rest quiet={remaining > 0 ? quiet : null} onParents={() => openGate()} onScan={openScan} onSwitchTo={profiles.kids.length > 1 && !evening ? pick : undefined} />
