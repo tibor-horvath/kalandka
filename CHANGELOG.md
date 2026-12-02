@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.20.0](https://github.com/tibor-horvath/kalandka/compare/v1.19.0...v1.20.0) (2026-12-02)
+
+
+### Added
+
+* **scale:** add 'difference' mode for comparing weights ([1fcb5da](https://github.com/tibor-horvath/kalandka/commit/1fcb5da607f62f47f75a20cb45bc37c382982ee2))
+
 ## [1.19.0](https://github.com/tibor-horvath/kalandka/compare/v1.18.0...v1.19.0) (2026-11-22)
 
 
