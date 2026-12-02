@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PROGRESS } from './progress';
-import { BONUS_SECONDS, NO_PLAY_DAY, isNoPlayDay, addBonus, addPlay, formatMinutes, isEveningRest, lastSevenDays, limitFor, playedIn, playedToday, quietTime, remainingSeconds, restNow, setDayLimit, splitByDay, today } from './screenTime';
+import { BONUS_SECONDS, NO_PLAY_DAY, comeBack, isNoPlayDay, addBonus, addPlay, formatMinutes, isEveningRest, lastSevenDays, limitFor, playedIn, playedToday, quietTime, remainingSeconds, restNow, setDayLimit, splitByDay, today } from './screenTime';
 
 const DAY = '2026-10-12';
 const NEXT = '2026-10-13';
@@ -111,6 +111,27 @@ describe('screen time', () => {
     expect(quietTime(both, new Date(2026, 9, 13, 6, 0))).toBe('night');
     expect(quietTime(both, new Date(2026, 9, 13, 9, 0))).toBe('early');
     expect(isEveningRest(both, new Date(2026, 9, 13, 16, 0))).toBe(false);
+  });
+
+  it('names the next day with play on the rest screen, skipping days set to 0 perc', () => {
+    // 2026-10-12 is a Monday.
+    let p = splitByDay({ ...DEFAULT_PROGRESS, screenLimitMin: 15 }, true);
+    const monEvening = new Date(2026, 9, 12, 20, 0);
+    expect(comeBack(p, 'done', monEvening)).toEqual({ words: 'Holnap', nextMorning: true });
+    expect(comeBack(p, 'night', monEvening)).toEqual({ words: 'Reggel', nextMorning: true });
+    expect(comeBack(p, 'night', new Date(2026, 9, 13, 5, 0))).toEqual({ words: 'Reggel', nextMorning: true });
+    p = setDayLimit(p, 2, NO_PLAY_DAY);
+    expect(comeBack(p, 'done', monEvening)).toEqual({ words: 'Holnapután', nextMorning: false });
+    expect(comeBack(p, 'night', monEvening)).toEqual({ words: 'Holnapután', nextMorning: false });
+    p = setDayLimit(p, 3, NO_PLAY_DAY);
+    expect(comeBack(p, 'done', monEvening).words).toBe('Csütörtökön');
+    // Another day never gets an hour.
+    expect(comeBack({ ...p, playFrom: 8 }, 'done', monEvening).words).toBe('Csütörtökön');
+    expect(comeBack({ ...p, playFrom: 8 }, 'night', new Date(2026, 9, 11, 22, 0)).words).toBe('Reggel');
+    expect(comeBack({ ...p, playFrom: 15 }, 'early', new Date(2026, 9, 12, 9, 0))).toEqual({ words: '15 órakor', nextMorning: false });
+    expect(comeBack({ ...p, playFrom: 15 }, 'night', new Date(2026, 9, 11, 22, 0)).words).toBe('Holnap');
+    const never = { ...p, dayLimits: Array.from({ length: 7 }, () => NO_PLAY_DAY) };
+    expect(comeBack(never, 'done', monEvening).words).toBe('Máskor');
   });
 
   it('shows whole minutes', () => {

@@ -1,16 +1,18 @@
-import { useEffect, useState, type CSSProperties, type ComponentType } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ComponentType } from 'react';
 import { AVATARS, Avatar } from '../components/avatars';
 import { Csepi } from '../components/Csepi';
 import { useModal } from '../components/Modal';
 import { ScanButton } from '../components/hub';
 import { StickerDisc } from '../components/stickers';
 import { LockIcon, SpeakerIcon } from '../components/ui';
+import { popBubble } from '../lib/sound';
+import { litPath, moonPhase } from '../lib/moon';
 import { speak, type Speaker } from '../lib/speech';
 import type { Mood } from '../lib/types';
 import { kidName, progressOf, useProfiles, type Kid } from '../state/profiles';
 import { useProgress } from '../state/progress';
-import { todaysStickers } from '../state/stickers';
-import { formatMinutes, isNoPlayDay, remainingSeconds, today } from '../state/screenTime';
+import { gameOf, todaysStickers, type Sticker } from '../state/stickers';
+import { comeBack, formatMinutes, isNoPlayDay, remainingSeconds, today } from '../state/screenTime';
 import { tasksOn } from '../state/taskLog';
 import { currentWorld, type WorldId } from '../state/worlds';
 import { CsepiResting } from '../worlds/garden/art';
@@ -103,12 +105,18 @@ function ClockIcon() {
   );
 }
 
-/** The sky behind both pages: the sun by day, the moon and a few stars in the evening. Still, like the rest of the screen. */
+/** Where the moon sits in the night sky's 420 × 300 picture. */
+const MOON = { cx: 112, cy: 92, r: 62 };
+
+/** The sky behind both pages: the sun by day, tonight's moon (its real phase) and a few stars in the evening. Still, like the rest of the screen. */
 function Sky({ night }: { night: boolean }) {
   if (!night) return <span className="rest__sun" aria-hidden="true" />;
+  const lit = litPath(moonPhase(), MOON.cx, MOON.cy, MOON.r);
   return (
     <svg className="rest__moon" aria-hidden="true" viewBox="0 0 420 300">
-      <path d="M118 30 A62 62 0 1 0 170 120 A48 48 0 1 1 118 30 Z" fill="#FFE08A" />
+      {/* Tonight's real moon: a faint outline of the whole disc, so a new moon still reads as night, and the lit part over it. */}
+      <circle cx={MOON.cx} cy={MOON.cy} r={MOON.r} fill="#FFE08A" fillOpacity="0.1" stroke="#FFE08A" strokeOpacity="0.45" strokeWidth="3" />
+      {lit && <path d={lit} fill="#FFE08A" />}
       <circle cx="260" cy="40" r="4" fill="#FFFFFF" />
       <circle cx="340" cy="110" r="3" fill="#FFFFFF" />
       <circle cx="30" cy="200" r="3" fill="#FFFFFF" />
@@ -133,6 +141,7 @@ function ReplayButton({ onClick }: { onClick: () => void }) {
  * on a shared device a sibling whose own time is left can take over (onSwitchTo), after one more tap on their own page.
  * `onScan`: "Kész lap" beside "Szülőknek" opens the same gate set to Lap beolvasása, so a grown-up can count a
  * sheet finished on paper during the rest. It adds no play time; a sticker the sheet earns shows under "Ma ezt csináltad".
+ * A tap on one of today's stickers shows it big, with its name and the guide's praise; the album itself stays closed.
  */
 export function Rest({
   quiet = null,
@@ -147,22 +156,36 @@ export function Rest({
 }) {
   const { progress } = useProgress();
   const { profiles } = useProfiles();
-  const modal = useModal<HTMLDivElement>();
   const [next, setNext] = useState<Kid | null>(null);
+  const [big, setBig] = useState<Sticker | null>(null);
+  /** The sticker shown big, so the small one it came from gets the focus back. */
+  const bigFrom = useRef<string | null>(null);
+  const closeBig = () => {
+    setBig(null);
+    requestAnimationFrame(() => modal.current?.querySelector<HTMLElement>(`[data-sticker="${bigFrom.current}"]`)?.focus({ preventScroll: true }));
+  };
+  const modal = useModal<HTMLDivElement>(closeBig);
+  const openBig = (s: Sticker) => {
+    popBubble(2);
+    bigFrom.current = s.id;
+    setBig(s);
+  };
   const day = today();
   const guide = GUIDES[currentWorld(progress)];
   const evening = quiet === 'night';
-  const copy = evening
-    ? { title: 'Jó éjszakát!', text: `${guide.evening} Reggel újra várlak!`, speech: `${guide.evening} Jó éjszakát! Reggel újra várlak.` }
-    : quiet === 'early'
-      ? {
-          title: 'Még nem játszunk!',
-          text: `${guide.day} ${progress.playFrom} órakor újra várlak!`,
-          speech: `Most még nem játszunk. ${guide.day} ${progress.playFrom} órakor újra várlak!`
-        }
-      : isNoPlayDay(progress, day)
-        ? { title: 'Ma pihenőnap van!', text: `${guide.day} Holnap újra várlak!`, speech: `Ma pihenőnap van, most nem játszunk. ${guide.day} Holnap újra várlak!` }
-        : { title: 'Mára elég volt!', text: `${guide.day} Holnap újra várlak!`, speech: `Mára elég volt a játékból. ${guide.day} Holnap újra várlak!` };
+  const noPlayToday = isNoPlayDay(progress, day);
+  // A day with no play outranks the wait for the play start: "15 órakor" would promise play today.
+  const why = evening ? 'night' : quiet === 'early' && !noPlayToday ? 'early' : 'done';
+  const back = comeBack(progress, why);
+  const again = `${back.words} újra várlak!`;
+  const copy =
+    why === 'night'
+      ? { title: 'Jó éjszakát!', text: `${guide.evening} ${again}`, speech: `${guide.evening} Jó éjszakát! ${again}` }
+      : why === 'early'
+        ? { title: 'Még nem játszunk!', text: `${guide.day} ${again}`, speech: `Most még nem játszunk. ${guide.day} ${again}` }
+        : noPlayToday
+          ? { title: 'Ma pihenőnap van!', text: `${guide.day} ${again}`, speech: `Ma pihenőnap van, most nem játszunk. ${guide.day} ${again}` }
+          : { title: 'Mára elég volt!', text: `${guide.day} ${again}`, speech: `Mára elég volt a játékból. ${guide.day} ${again}` };
   const say = () => speak(copy.speech, { as: guide.speaker });
 
   useEffect(() => {
@@ -184,6 +207,8 @@ export function Rest({
         <Sky night={evening} />
         {next && onSwitchTo ? (
           <Handoff kid={next} left={nextLeft} onStart={() => onSwitchTo(next.id)} onCancel={() => setNext(null)} />
+        ) : big ? (
+          <StickerBig sticker={big} guide={guide} onClose={closeBig} />
         ) : (
           <>
             <div className="rest__art">
@@ -208,10 +233,16 @@ export function Rest({
                   </h2>
                   <div className="rest-today__row">
                     {stickers.length > 0 && (
-                      <span className="rest-today__new" role="img" aria-label={`Új matrica: ${stickers[0].label}`}>
+                      <button
+                        type="button"
+                        className="rest-today__new"
+                        data-sticker={stickers[0].id}
+                        aria-label={`Új matrica: ${stickers[0].label}`}
+                        onClick={() => openBig(stickers[0])}
+                      >
                         <StickerDisc sticker={stickers[0]} />
                         <span className="rest-today__badge">Új!</span>
-                      </span>
+                      </button>
                     )}
                     <div className="rest-today__more">
                       {tasks > 0 && (
@@ -226,9 +257,11 @@ export function Rest({
                         </span>
                       )}
                       {stickers.length > 1 && (
-                        <span className="rest-today__stickers" role="img" aria-label={`Még ${stickers.length - 1} matrica ma`}>
+                        <span className="rest-today__stickers" role="group" aria-label={`Még ${stickers.length - 1} matrica ma`}>
                           {stickers.slice(1, 1 + MORE_STICKERS).map((s) => (
-                            <StickerDisc key={s.id} sticker={s} />
+                            <button key={s.id} type="button" className="rest-today__sticker" data-sticker={s.id} aria-label={s.label} onClick={() => openBig(s)}>
+                              <StickerDisc sticker={s} />
+                            </button>
                           ))}
                         </span>
                       )}
@@ -237,29 +270,30 @@ export function Rest({
                 </section>
               )}
 
-              {quiet !== 'early' && (
-              <div className="rest-next" role="img" aria-label="Most alvás, reggel újra játszunk">
-                <span className="rest-next__step">
-                  <span className="rest-next__dot rest-next__dot--night">
-                    <MoonIcon />
+              {/* "Alvás → Reggel → Játék" only when play really is back after one night. */}
+              {back.nextMorning && (
+                <div className="rest-next" role="img" aria-label="Most alvás, reggel újra játszunk">
+                  <span className="rest-next__step">
+                    <span className="rest-next__dot rest-next__dot--night">
+                      <MoonIcon />
+                    </span>
+                    Alvás
                   </span>
-                  Alvás
-                </span>
-                <ArrowIcon />
-                <span className="rest-next__step">
-                  <span className="rest-next__dot rest-next__dot--sun">
-                    <SunIcon />
+                  <ArrowIcon />
+                  <span className="rest-next__step">
+                    <span className="rest-next__dot rest-next__dot--sun">
+                      <SunIcon />
+                    </span>
+                    Reggel
                   </span>
-                  Reggel
-                </span>
-                <ArrowIcon />
-                <span className="rest-next__step">
-                  <span className="rest-next__dot rest-next__dot--play">
-                    <guide.Figure width={26} className="rest-next__guide" />
+                  <ArrowIcon />
+                  <span className="rest-next__step">
+                    <span className="rest-next__dot rest-next__dot--play">
+                      <guide.Figure width={26} className="rest-next__guide" />
+                    </span>
+                    Játék
                   </span>
-                  Játék
-                </span>
-              </div>
+                </div>
               )}
 
               {showSiblings && (
@@ -298,6 +332,35 @@ export function Rest({
             <span className="parents-btn__label">Szülőknek</span>
           </button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** One of today's stickers, tapped: big in the middle, with its game and name, and the guide says its praise. */
+function StickerBig({ sticker, guide, onClose }: { sticker: Sticker; guide: RestGuide; onClose: () => void }) {
+  const say = () => speak(sticker.praise, { as: guide.speaker });
+
+  useEffect(() => {
+    speak(sticker.praise, { as: guide.speaker });
+  }, [sticker.praise, guide.speaker]);
+
+  return (
+    <div className="rest-big" style={accentStyle(guide)}>
+      {/* The sticker itself closes too: a child taps what they look at. */}
+      <button type="button" className="rest-big__sticker" aria-label={`${sticker.label}. Vissza`} onClick={onClose}>
+        <StickerDisc sticker={sticker} />
+      </button>
+      <p className="rest-big__game">{gameOf(sticker).name}</p>
+      <h2 className="rest-big__label">{sticker.label}</h2>
+      <div className="rest-big__actions">
+        <ReplayButton onClick={say} />
+        <button type="button" className="rest-big__back" onClick={onClose} autoFocus>
+          <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M20 12H5M11 5l-7 7 7 7" />
+          </svg>
+          Vissza
+        </button>
       </div>
     </div>
   );

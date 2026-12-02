@@ -534,6 +534,14 @@
 .is-phone .rest-sib .avatar { width: 42px; height: 42px; }
 .is-phone .rest-sib__name { font-size: 17px; }
 .is-phone .rest-sib__note { font-size: 12px; }
+.is-phone .rest-big { gap: 10px; padding-top: 48px; }
+.is-phone .rest-big__sticker { margin-bottom: 8px; }
+.is-phone .rest-big__sticker .sticker { width: 200px; height: 200px; border-width: 9px; }
+.is-phone .rest-big__sticker .sticker__mark { font-size: 60px; }
+.is-phone .rest-big__game { font-size: 17px; }
+.is-phone .rest-big__label { font-size: 30px; }
+.is-phone .rest-big__actions { gap: 14px; margin-top: 6px; }
+.is-phone .rest-big__back { height: 60px; padding: 0 26px 0 20px; font-size: 24px; }
 .is-phone .rest-handoff__art { width: 300px; height: 210px; }
 .is-phone .rest-handoff__kid { box-shadow: 0 0 0 7px var(--paper), 0 0 0 10px var(--ring); }
 .is-phone .rest-handoff__kid .avatar { width: 150px; height: 150px; }
@@ -558,6 +566,15 @@
 .stage--landscape .rest-today__new .sticker { width: 64px; height: 64px; }
 .stage--landscape .rest-today__new .sticker__mark { font-size: 19px; }
 .stage--landscape .rest-next, .stage--landscape .rest-today__stickers { display: none; }
+/* A tapped sticker, sideways: the sticker on the left, its name and the buttons beside it. */
+.stage--landscape .rest-big { display: grid; grid-template-columns: auto minmax(0, 360px); grid-template-rows: auto auto auto; column-gap: 32px; row-gap: 8px; align-items: center; justify-items: start; text-align: left; }
+.stage--landscape .rest-big__sticker { grid-row: 1 / -1; margin: 0; }
+.stage--landscape .rest-big__sticker .sticker { width: 170px; height: 170px; border-width: 8px; }
+.stage--landscape .rest-big__sticker .sticker__mark { font-size: 50px; }
+.stage--landscape .rest-big__game { font-size: 15px; align-self: end; }
+.stage--landscape .rest-big__label { font-size: 28px; }
+.stage--landscape .rest-big__actions { margin: 0; align-self: start; }
+.stage--landscape .rest-big__back { height: 52px; padding: 0 22px 0 16px; font-size: 22px; }
 .stage--landscape .rest-sibs { padding-top: 8px; }
 .stage--landscape .rest-sib { height: 50px; }
 .stage--landscape .rest-sib .avatar { width: 38px; height: 38px; }
