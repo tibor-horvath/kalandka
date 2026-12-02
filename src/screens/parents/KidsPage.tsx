@@ -17,7 +17,7 @@ import {
   type Kid,
   type Profiles
 } from '../../state/profiles';
-import { lastPlayed, playedToday, today } from '../../state/screenTime';
+import { lastPlayed, limitFor, playedToday, today } from '../../state/screenTime';
 import { WORLDS } from '../../state/worlds';
 import type { ParentPage } from './ParentArea';
 
@@ -63,7 +63,7 @@ export function KidsPage({ startAdding = false, onView }: { startAdding?: boolea
         {profiles.kids.map((k) => {
           const p = progressOf(profiles, k.id);
           const minutes = Math.floor(playedToday(p, day) / 60);
-          const limit = p.screenLimitMin;
+          const limit = limitFor(p, day);
           const last = lastPlayed(p);
           return (
             <li key={k.id} className="pa-kid">
@@ -80,7 +80,7 @@ export function KidsPage({ startAdding = false, onView }: { startAdding?: boolea
                 </div>
               </div>
               <div className="pa-kid__time">
-                <span>{limit ? `Ma: ${minutes} / ${limit} perc` : `Ma: ${minutes} perc`}</span>
+                <span>{limit < 0 ? `Ma: ${minutes} perc · ma nincs játék` : limit ? `Ma: ${minutes} / ${limit} perc` : `Ma: ${minutes} perc`}</span>
                 {limit > 0 && (
                   <div className="pa-meter">
                     <div style={{ width: `${Math.min(100, (minutes / limit) * 100)}%` }} />

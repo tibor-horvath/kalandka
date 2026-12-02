@@ -96,7 +96,7 @@ state/garden/visitors.ts  visitors and the way to the next one, gifts, decoratio
 state/robotParts.ts       Robotépítő parts, buying and wearing them, robot friends and the way to the next one, battery and oil
 state/town.ts             the Kisváros: buildings, bells, the square's time of day
 state/stickers.ts         the album: sticker rows and level stickers (from the game definitions), worksheet pages, which stickers are new
-state/screenTime.ts       daily limit, play clock and 14-day history, bonus, rest now, evening rest
+state/screenTime.ts       daily limit (per weekday too), play clock and 14-day history, bonus, rest now, play start, evening rest
 state/taskLog.ts          the last few solved tasks per game, for the parents' notes
 state/insights.ts         plain-language notes for parents; the multiplication gate
 state/levels.ts           per-game level settings for the parents' corner (read current, apply new start)

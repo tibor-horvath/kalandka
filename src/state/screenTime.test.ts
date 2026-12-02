@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PROGRESS } from './progress';
-import { BONUS_SECONDS, addBonus, addPlay, formatMinutes, isEveningRest, lastSevenDays, playedIn, playedToday, remainingSeconds, restNow, today } from './screenTime';
+import { BONUS_SECONDS, NO_PLAY_DAY, isNoPlayDay, addBonus, addPlay, formatMinutes, isEveningRest, lastSevenDays, limitFor, playedIn, playedToday, quietTime, remainingSeconds, restNow, setDayLimit, splitByDay, today } from './screenTime';
 
 const DAY = '2026-10-12';
 const NEXT = '2026-10-13';
@@ -77,6 +77,40 @@ describe('screen time', () => {
     expect(isEveningRest(p, new Date(2026, 9, 13, 6, 30))).toBe(true);
     expect(isEveningRest(p, new Date(2026, 9, 13, 7, 0))).toBe(false);
     expect(isEveningRest({ ...p, eveningRest: false }, new Date(2026, 9, 12, 21, 0))).toBe(false);
+  });
+
+  it('splits the limit by weekday, starting from the everyday one', () => {
+    // 2026-10-12 is a Monday, 2026-10-17 a Saturday.
+    let p = splitByDay({ ...DEFAULT_PROGRESS, screenLimitMin: 15 }, true);
+    expect(p.dayLimits).toEqual([15, 15, 15, 15, 15, 15, 15]);
+    p = setDayLimit(p, 6, 45);
+    expect(limitFor(p, DAY)).toBe(15);
+    expect(limitFor(p, '2026-10-17')).toBe(45);
+    expect(remainingSeconds(addPlay(p, 900, '2026-10-17'), '2026-10-17')).toBe(30 * 60);
+    p = setDayLimit(p, 1, 0);
+    expect(remainingSeconds(p, DAY)).toBe(Infinity);
+    // "0 perc": no play that day, though extra time from a parent still counts.
+    p = setDayLimit(p, 1, NO_PLAY_DAY);
+    expect(isNoPlayDay(p, DAY)).toBe(true);
+    expect(remainingSeconds(p, DAY)).toBe(0);
+    expect(remainingSeconds(addBonus(p, DAY, 300), DAY)).toBe(300);
+    p = splitByDay(p, false);
+    expect(p.dayLimits).toBeNull();
+    expect(limitFor(p, '2026-10-17')).toBe(15);
+  });
+
+  it('keeps play closed before the hour parents chose', () => {
+    const p = { ...DEFAULT_PROGRESS, playFrom: 15 };
+    expect(quietTime(p, new Date(2026, 9, 12, 14, 59))).toBe('early');
+    expect(quietTime(p, new Date(2026, 9, 12, 15, 0))).toBeNull();
+    expect(quietTime(p, new Date(2026, 9, 12, 23, 0))).toBeNull();
+    expect(quietTime({ ...DEFAULT_PROGRESS, playFrom: 0 }, new Date(2026, 9, 12, 5, 0))).toBeNull();
+    // With evening rest the night runs on to the morning, then it is the daytime wait.
+    const both = { ...p, eveningRest: true, eveningFrom: 19 };
+    expect(quietTime(both, new Date(2026, 9, 12, 20, 0))).toBe('night');
+    expect(quietTime(both, new Date(2026, 9, 13, 6, 0))).toBe('night');
+    expect(quietTime(both, new Date(2026, 9, 13, 9, 0))).toBe('early');
+    expect(isEveningRest(both, new Date(2026, 9, 13, 16, 0))).toBe(false);
   });
 
   it('shows whole minutes', () => {

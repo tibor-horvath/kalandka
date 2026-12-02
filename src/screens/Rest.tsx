@@ -10,7 +10,7 @@ import type { Mood } from '../lib/types';
 import { kidName, progressOf, useProfiles, type Kid } from '../state/profiles';
 import { useProgress } from '../state/progress';
 import { todaysStickers } from '../state/stickers';
-import { formatMinutes, remainingSeconds, today } from '../state/screenTime';
+import { formatMinutes, isNoPlayDay, remainingSeconds, today } from '../state/screenTime';
 import { tasksOn } from '../state/taskLog';
 import { currentWorld, type WorldId } from '../state/worlds';
 import { CsepiResting } from '../worlds/garden/art';
@@ -127,19 +127,20 @@ function ReplayButton({ onClick }: { onClick: () => void }) {
 }
 
 /**
- * Shown when today's play time is used up, or during evening rest. The guide of the world played last rests here,
+ * Shown when today's play time is used up, during evening rest (`quiet` 'night'), or in the daytime before the hour
+ * parents set for play to open (`quiet` 'early'). The guide of the world played last rests here,
  * next to what the child did today and a picture of "sleep, then play again". Only the parents' gate leads on;
  * on a shared device a sibling whose own time is left can take over (onSwitchTo), after one more tap on their own page.
  * `onScan`: "Kész lap" beside "Szülőknek" opens the same gate set to Lap beolvasása, so a grown-up can count a
  * sheet finished on paper during the rest. It adds no play time; a sticker the sheet earns shows under "Ma ezt csináltad".
  */
 export function Rest({
-  evening = false,
+  quiet = null,
   onParents,
   onScan,
   onSwitchTo
 }: {
-  evening?: boolean;
+  quiet?: 'night' | 'early' | null;
   onParents: () => void;
   onScan?: () => void;
   onSwitchTo?: (id: string) => void;
@@ -150,9 +151,18 @@ export function Rest({
   const [next, setNext] = useState<Kid | null>(null);
   const day = today();
   const guide = GUIDES[currentWorld(progress)];
+  const evening = quiet === 'night';
   const copy = evening
     ? { title: 'Jó éjszakát!', text: `${guide.evening} Reggel újra várlak!`, speech: `${guide.evening} Jó éjszakát! Reggel újra várlak.` }
-    : { title: 'Mára elég volt!', text: `${guide.day} Holnap újra várlak!`, speech: `Mára elég volt a játékból. ${guide.day} Holnap újra várlak!` };
+    : quiet === 'early'
+      ? {
+          title: 'Még nem játszunk!',
+          text: `${guide.day} ${progress.playFrom} órakor újra várlak!`,
+          speech: `Most még nem játszunk. ${guide.day} ${progress.playFrom} órakor újra várlak!`
+        }
+      : isNoPlayDay(progress, day)
+        ? { title: 'Ma pihenőnap van!', text: `${guide.day} Holnap újra várlak!`, speech: `Ma pihenőnap van, most nem játszunk. ${guide.day} Holnap újra várlak!` }
+        : { title: 'Mára elég volt!', text: `${guide.day} Holnap újra várlak!`, speech: `Mára elég volt a játékból. ${guide.day} Holnap újra várlak!` };
   const say = () => speak(copy.speech, { as: guide.speaker });
 
   useEffect(() => {
@@ -227,6 +237,7 @@ export function Rest({
                 </section>
               )}
 
+              {quiet !== 'early' && (
               <div className="rest-next" role="img" aria-label="Most alvás, reggel újra játszunk">
                 <span className="rest-next__step">
                   <span className="rest-next__dot rest-next__dot--night">
@@ -249,6 +260,7 @@ export function Rest({
                   Játék
                 </span>
               </div>
+              )}
 
               {showSiblings && (
                 <div className="rest-sibs">

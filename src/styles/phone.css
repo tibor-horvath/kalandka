@@ -685,6 +685,8 @@
   .pa-seg--pill .pa-seg__btn { min-width: 0; flex: 1; }
   .pa-seg--8 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .pa-inline-field { padding-left: 0; flex-wrap: wrap; }
+  .pa-days { grid-template-columns: minmax(0, 1fr); }
+  .pa-day { flex-wrap: nowrap; }
   .pa-confirm span { min-width: 0; }
   .pa-kid { flex-wrap: wrap; gap: 10px 14px; padding: 14px 16px; }
   .pa-kid > svg { width: 48px; height: 48px; }

@@ -3,7 +3,7 @@ import { GAME_IDS, GAMES, solvedOf, type GameId } from '../../state/games';
 import { LADDER_LEVELS, LADDER_RULES, ladderOf, upNeed, type LadderGame } from '../../state/ladder';
 import { LEVEL_SETTINGS } from '../../state/levels';
 import { useProgress } from '../../state/progress';
-import { BONUS_OPTIONS, addBonus, lastSevenDays, playedToday, remainingSeconds, restNow, today } from '../../state/screenTime';
+import { BONUS_OPTIONS, NO_PLAY_DAY, addBonus, lastSevenDays, limitFor, playedToday, remainingSeconds, restNow, today } from '../../state/screenTime';
 import { LEARN_MAX } from '../../worlds/garden/games/learn/logic';
 import { GAME_DEFS } from '../../worlds/defs';
 import { WORLDS, type WorldId } from '../../state/worlds';
@@ -48,7 +48,7 @@ export function Overview({ onGo }: { onGo: (page: ParentPage) => void }) {
   const now = new Date();
   const day = today(now);
   const played = Math.floor(playedToday(progress, day) / 60);
-  const limit = progress.screenLimitMin;
+  const limit = limitFor(progress, day);
   const resting = progress.restDay === day;
   const left = remainingSeconds(progress, day);
   const week = lastSevenDays(progress, now);
@@ -94,12 +94,12 @@ export function Overview({ onGo }: { onGo: (page: ParentPage) => void }) {
 
       <div className="pa-sum">
         <section className="pa-card pa-today" aria-labelledby="ov-today">
-          <TodayRing played={played} limit={limit} />
+          <TodayRing played={played} limit={Math.max(0, limit)} />
           <div className="pa-today__text">
             <h2 id="ov-today" className="pa-eyebrow">
               Mai játékidő
             </h2>
-            <div className="pa-big">{!limit ? 'Nincs napi korlát' : left > 0 ? `Még ${Math.max(1, Math.ceil(left / 60))} perc` : 'Lejárt'}</div>
+            <div className="pa-big">{limit === NO_PLAY_DAY && left <= 0 ? 'Ma nincs játék' : !limit ? 'Nincs napi korlát' : left > 0 ? `Még ${Math.max(1, Math.ceil(left / 60))} perc` : 'Lejárt'}</div>
             <div className="pa-muted">{limit ? 'A pihenő előtt Csepi szól.' : 'Napi keretet a Képernyőidő oldalon adhatsz meg.'}</div>
           </div>
         </section>
@@ -122,7 +122,7 @@ export function Overview({ onGo }: { onGo: (page: ParentPage) => void }) {
             {week.map((d, i) => (
               <div key={d.day} className="pa-bars__col">
                 <div
-                  className={`pa-bars__bar${limit && d.minutes > limit ? ' is-over' : ''}${i === 6 ? ' is-today' : ''}`}
+                  className={`pa-bars__bar${limitFor(progress, d.day) !== 0 && d.minutes > Math.max(0, limitFor(progress, d.day)) ? ' is-over' : ''}${i === 6 ? ' is-today' : ''}`}
                   style={{ height: Math.max(3, (d.minutes / scaleMax) * 100) }}
                 />
                 <span className="pa-bars__label">{d.label}</span>
@@ -131,7 +131,7 @@ export function Overview({ onGo }: { onGo: (page: ParentPage) => void }) {
           </div>
           {limit > 0 && (
             <div className="pa-muted pa-legend">
-              <span className="pa-legend__dash" /> napi keret: {limit} perc
+              <span className="pa-legend__dash" /> {progress.dayLimits ? 'mai keret' : 'napi keret'}: {limit} perc
             </div>
           )}
         </section>

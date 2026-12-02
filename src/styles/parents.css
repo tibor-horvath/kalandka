@@ -123,6 +123,11 @@
 .pa-inline-field { display: flex; align-items: center; gap: 12px; padding-left: 40px; font-size: 16px; font-weight: 700; }
 .pa-inline-field select { height: 44px; min-width: 120px; border-radius: 12px; border: 2px solid var(--pa-line); padding: 0 10px; font-family: var(--body); font-size: 16px; font-weight: 700; color: var(--pa-ink); background: #ffffff; }
 .pa-inline-field select:disabled { opacity: 0.5; }
+.pa-inline-field--flush { padding-left: 0; }
+/* "Napokra bontva": one row per weekday, two columns on a tablet; today's row is marked. */
+.pa-days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; }
+.pa-day { padding-left: 0; justify-content: space-between; border-radius: 12px; padding: 4px 4px 4px 12px; }
+.pa-day.is-today { background: var(--pa-bg); }
 .pa-more { border-top: 1px solid var(--pa-line); padding-top: 6px; }
 .pa-more summary { cursor: pointer; padding: 8px 0; font-size: 16px; font-weight: 800; color: var(--pa-accent); }
 .pa-more > :not(summary) { margin-top: 12px; }

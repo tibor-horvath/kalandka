@@ -23,6 +23,7 @@ export function SettingsPage({ onLegal }: { onLegal: () => void }) {
       robotVoice: p.robotVoice,
       unlockAll: p.unlockAll,
       screenLimitMin: p.screenLimitMin,
+      dayLimits: p.dayLimits,
       playDate: p.playDate,
       playSeconds: p.playSeconds,
       bonusSeconds: p.bonusSeconds,
@@ -30,6 +31,7 @@ export function SettingsPage({ onLegal }: { onLegal: () => void }) {
       restDay: p.restDay,
       eveningRest: p.eveningRest,
       eveningFrom: p.eveningFrom,
+      playFrom: p.playFrom,
       warnBefore: p.warnBefore,
       graceToFinish: p.graceToFinish,
       welcomed: p.welcomed

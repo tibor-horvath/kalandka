@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { speak } from '../lib/speech';
 import { useProgress } from '../state/progress';
-import { GRACE_SECONDS, TICK_SECONDS, WARN_SECONDS, addPlay, isEveningRest, playedIn, remainingSeconds, today } from '../state/screenTime';
+import { GRACE_SECONDS, TICK_SECONDS, WARN_SECONDS, addPlay, playedIn, quietTime, remainingSeconds, today } from '../state/screenTime';
 
 interface Where {
   /** The screen on show; moving to another one checks again whether it may stay open. */
@@ -21,19 +21,21 @@ interface Where {
 }
 
 /**
- * The parents' daily limit and evening rest: the play clock, the spoken warning, and the end of play.
+ * The parents' daily limit, the play start and evening rest: the play clock, the spoken warning, and the end of play.
  * When time is up in a task, the child may finish it (if parents allow) and is then sent home by `sendHome`.
  */
 export function useScreenTime({ screen, round, atHome, atHub, away, paused, playing }: Where, activeKid: string, sendHome: () => void) {
   const { progress, update } = useProgress();
-  // Re-check the evening rest every minute even when nothing else changes.
+  // Re-check the evening rest and the play start every minute even when nothing else changes.
   const [clock, setClock] = useState(() => Date.now());
   const warned = useRef<string | null>(null);
   const graceRound = useRef<number | null>(null);
 
   const day = today();
   const remaining = remainingSeconds(progress, day);
-  const evening = isEveningRest(progress, new Date(clock));
+  // Evening rest, or before the hour play opens: the same for every child on the device.
+  const quiet = quietTime(progress, new Date(clock));
+  const evening = quiet !== null;
   const timeUp = remaining <= 0 || evening;
   const resting = timeUp && atHub && !away;
 
@@ -114,5 +116,5 @@ export function useScreenTime({ screen, round, atHome, atHub, away, paused, play
   // eslint-disable-next-line react-hooks/exhaustive-deps -- sendHome only calls stable setters; the round is the trigger.
   }, [timeUp, round, paused]);
 
-  return { remaining, evening, timeUp, resting };
+  return { remaining, evening, quiet, timeUp, resting };
 }

@@ -95,6 +95,8 @@ export interface Progress {
   unlockAll: boolean;
   /** Daily play limit in minutes; 0 = no limit. */
   screenLimitMin: number;
+  /** A limit per weekday (index = Date.getDay(), 0 is Sunday) when parents split it by day; null = screenLimitMin every day. */
+  dayLimits: number[] | null;
   /** Day the counters below belong to (local YYYY-MM-DD). */
   playDate: string;
   playSeconds: number;
@@ -105,8 +107,10 @@ export interface Progress {
   /** "Pihenő most" was pressed on this day: no more play until tomorrow. */
   restDay: string;
   eveningRest: boolean;
-  /** Hour the evening rest starts (until 7:00). */
+  /** Hour the evening rest starts (until the play start, or 7:00). */
   eveningFrom: number;
+  /** Hour play opens each day ("Ettől lehet játszani"); 0 = any time. Shared by every child on the device. */
+  playFrom: number;
   /** Csepi warns two minutes before the limit. */
   warnBefore: boolean;
   /** A task in progress may be finished after the limit (up to 2 minutes). */
@@ -196,6 +200,7 @@ export const DEFAULT_PROGRESS: Progress = {
   sounds: true,
   unlockAll: false,
   screenLimitMin: 15,
+  dayLimits: null,
   playDate: '',
   playSeconds: 0,
   bonusSeconds: 0,
@@ -203,6 +208,7 @@ export const DEFAULT_PROGRESS: Progress = {
   restDay: '',
   eveningRest: false,
   eveningFrom: 19,
+  playFrom: 0,
   warnBefore: true,
   graceToFinish: true,
   voiceRate: 'slow',

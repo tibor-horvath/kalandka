@@ -5,9 +5,15 @@ import type { Progress } from './progress';
 
 /** Minutes per day; 0 means no limit. */
 export const LIMIT_OPTIONS = [0, 5, 10, 15, 20, 30, 45, 60];
-/** Evening rest can start at these hours; it lasts until MORNING_HOUR. */
-export const EVENING_OPTIONS = [18, 19, 20];
+/** A weekday's limit in "Napokra bontva" meaning 0 minutes: no play that day (0 itself means no limit). */
+export const NO_PLAY_DAY = -1;
+/** The choices for one weekday: no limit, no play, then the minutes. */
+export const DAY_LIMIT_OPTIONS = [0, NO_PLAY_DAY, ...LIMIT_OPTIONS.slice(1)];
+/** Evening rest can start at these hours; it lasts until the play start, or MORNING_HOUR when there is none. */
+export const EVENING_OPTIONS = [17, 18, 19, 20, 21];
 export const MORNING_HOUR = 7;
+/** "Ettől lehet játszani": the hour play opens each day; 0 means any time. */
+export const PLAY_FROM_OPTIONS = [0, 6, 7, 8, 9, 10, 12, 14, 15, 16];
 /** Show the "2 more minutes" warning from this many seconds left. */
 export const WARN_SECONDS = 120;
 /** After the limit, a child in the middle of a task gets this long to finish it. */
@@ -72,11 +78,39 @@ export function playedToday(p: Progress, day: string): number {
   return p.playDate === day ? p.playSeconds : 0;
 }
 
+/** Parents set no play for this weekday ("0 perc"). */
+export function isNoPlayDay(p: Progress, day: string): boolean {
+  return limitFor(p, day) === NO_PLAY_DAY;
+}
+
+/** Weekday of a local day key, as Date.getDay() counts it: 0 is Sunday. */
+export function weekdayOf(day: string): number {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(y, m - 1, d).getDay();
+}
+
+/** The day's limit in minutes (0 = no limit, NO_PLAY_DAY = no play): the weekday's own when parents set one per day, else the everyday one. */
+export function limitFor(p: Progress, day: string): number {
+  return p.dayLimits?.[weekdayOf(day)] ?? p.screenLimitMin;
+}
+
+/** "Napokra bontva" on: every weekday starts from the everyday limit. Off: back to one limit for all days. */
+export function splitByDay(p: Progress, on: boolean): Progress {
+  return { ...p, dayLimits: on ? Array.from({ length: 7 }, () => p.screenLimitMin) : null };
+}
+
+export function setDayLimit(p: Progress, weekday: number, minutes: number): Progress {
+  const days = p.dayLimits ?? Array.from({ length: 7 }, () => p.screenLimitMin);
+  return { ...p, dayLimits: days.map((m, i) => (i === weekday ? minutes : m)) };
+}
+
 /** Today's whole play time in seconds, the limit plus any bonus; Infinity when there is no limit. */
 export function allowanceSeconds(p: Progress, day: string): number {
-  if (!p.screenLimitMin) return Infinity;
+  const limit = limitFor(p, day);
+  if (!limit) return Infinity;
   const bonus = p.playDate === day ? p.bonusSeconds : 0;
-  return p.screenLimitMin * 60 + bonus;
+  // A day without play still takes the extra time a parent grants.
+  return Math.max(0, limit) * 60 + bonus;
 }
 
 /** Seconds of play left today; Infinity when there is no limit. "Pihenő most" makes it 0. */
@@ -85,11 +119,21 @@ export function remainingSeconds(p: Progress, day: string): number {
   return Math.max(0, allowanceSeconds(p, day) - playedToday(p, day));
 }
 
-/** Evening rest: from the chosen hour until 7 in the morning. */
-export function isEveningRest(p: Progress, now = new Date()): boolean {
-  if (!p.eveningRest) return false;
+/**
+ * Outside the hours play is allowed: 'night' during evening rest (from its hour until morning, or until the play
+ * start when that is later), 'early' in the daytime before the play start; null when play is allowed.
+ */
+export function quietTime(p: Progress, now = new Date()): 'night' | 'early' | null {
   const h = now.getHours();
-  return h >= p.eveningFrom || h < MORNING_HOUR;
+  if (p.eveningRest && h >= p.eveningFrom) return 'night';
+  const opens = p.playFrom || (p.eveningRest ? MORNING_HOUR : 0);
+  if (h >= opens) return null;
+  return p.eveningRest && h < MORNING_HOUR ? 'night' : 'early';
+}
+
+/** Evening rest or before the play start: no play now. */
+export function isEveningRest(p: Progress, now = new Date()): boolean {
+  return quietTime(p, now) !== null;
 }
 
 export interface DayPlay {
@@ -100,6 +144,16 @@ export interface DayPlay {
 }
 
 const WEEKDAYS = ['V', 'H', 'K', 'Sze', 'Cs', 'P', 'Szo'];
+/** Full Hungarian weekday names, Monday first as Hungarian calendars show them, with Date.getDay() numbers. */
+export const WEEK: readonly { day: number; name: string }[] = [
+  { day: 1, name: 'Hétfő' },
+  { day: 2, name: 'Kedd' },
+  { day: 3, name: 'Szerda' },
+  { day: 4, name: 'Csütörtök' },
+  { day: 5, name: 'Péntek' },
+  { day: 6, name: 'Szombat' },
+  { day: 0, name: 'Vasárnap' }
+];
 
 /** The last seven days, oldest first, today last. */
 export function lastSevenDays(p: Progress, now = new Date()): DayPlay[] {
