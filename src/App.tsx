@@ -22,7 +22,7 @@ import { GAME_SCREENS, WORLD_SCREENS } from './worlds/screens';
 import { GAMES, isGameId, nextRound, roundOf, solvedOf, type GameId } from './state/games';
 import { ProfilesProvider, editKid, firstKid, hasSave, progressOf, setActive, useProfiles } from './state/profiles';
 import { useProgress } from './state/progress';
-import { WARN_SECONDS } from './state/screenTime';
+import { WARN_SECONDS, restQuiet } from './state/screenTime';
 import { WORLDS, currentWorld, worldInfo, type WorldId } from './state/worlds';
 
 /**
@@ -172,7 +172,7 @@ function Game() {
   const speaking = worldOfScreen(screen, world, albumWorld);
   useAudioSettings(progress, speaking ? worldInfo(speaking).speaker : 'csepi');
   useUpdateWhenIdle(isHub(screen) && !inParents);
-  const { remaining, evening, quiet, timeUp, resting } = useScreenTime(
+  const { remaining, left, evening, quiet, timeUp, resting } = useScreenTime(
     {
       screen,
       round: isGameId(screen) ? roundOf(progress, screen) : null,
@@ -312,10 +312,10 @@ function Game() {
       </PageMotion>
       {/* Their chunk (see screens/play.ts) is usually in long before the play clock runs out. */}
       <Suspense fallback={null}>
-        {!resting && !inParents && progress.warnBefore && remaining <= WARN_SECONDS && <TimeBanner remaining={remaining} />}
+        {!resting && !inParents && progress.warnBefore && left <= WARN_SECONDS && <TimeBanner remaining={left} />}
         {!resting && !inParents && timeUp && !progress.warnBefore && <TimeBanner remaining={0} />}
         {resting && !inParents && (
-          <Rest quiet={remaining > 0 ? quiet : null} onParents={() => openGate()} onScan={openScan} onSwitchTo={profiles.kids.length > 1 && !evening ? pick : undefined} />
+          <Rest quiet={restQuiet(quiet, remaining)} onParents={() => openGate()} onScan={openScan} onSwitchTo={profiles.kids.length > 1 && !evening ? pick : undefined} />
         )}
       </Suspense>
       {parents === 'gate' && (

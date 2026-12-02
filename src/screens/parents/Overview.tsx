@@ -53,7 +53,10 @@ export function Overview({ onGo }: { onGo: (page: ParentPage) => void }) {
   const left = remainingSeconds(progress, day);
   const week = lastSevenDays(progress, now);
   const avg = Math.round(week.reduce((s, d) => s + d.minutes, 0) / 7);
-  const scaleMax = Math.max(limit, ...week.map((d) => d.minutes), 10);
+  // Each day measured against its own limit: with "Napokra bontva" the days differ, and a day set to 0 perc has none.
+  const perDay = progress.dayLimits !== null;
+  const days = week.map((d) => ({ ...d, limit: limitFor(progress, d.day) }));
+  const scaleMax = Math.max(limit, ...days.map((d) => Math.max(d.minutes, d.limit)), 10);
   const notes = insights(progress, day);
   const noteFor = new Map(gameNotes(progress, day).map((n) => [n.game, n]));
   const worldName = (id: WorldId) => WORLDS.find((w) => w.id === id)!.name;
@@ -100,7 +103,7 @@ export function Overview({ onGo }: { onGo: (page: ParentPage) => void }) {
               Mai játékidő
             </h2>
             <div className="pa-big">{limit === NO_PLAY_DAY && left <= 0 ? 'Ma nincs játék' : !limit ? 'Nincs napi korlát' : left > 0 ? `Még ${Math.max(1, Math.ceil(left / 60))} perc` : 'Lejárt'}</div>
-            <div className="pa-muted">{limit ? 'A pihenő előtt Csepi szól.' : 'Napi keretet a Képernyőidő oldalon adhatsz meg.'}</div>
+            <div className="pa-muted">{limit < 0 ? 'Mára 0 percet állítottál be.' : limit ? 'A pihenő előtt Csepi szól.' : 'Napi keretet a Képernyőidő oldalon adhatsz meg.'}</div>
           </div>
         </section>
 
@@ -116,23 +119,32 @@ export function Overview({ onGo }: { onGo: (page: ParentPage) => void }) {
           <div
             className="pa-bars"
             role="img"
-            aria-label={`Napi játékidő: ${week.map((d) => `${d.label} ${d.minutes} perc`).join(', ')}${limit ? `; napi keret ${limit} perc` : ''}`}
+            aria-label={`Napi játékidő: ${days
+              .map((d) => `${d.label} ${d.minutes} perc${perDay ? (d.limit > 0 ? ` (keret ${d.limit})` : d.limit < 0 ? ' (nem játszik)' : '') : ''}`)
+              .join(', ')}${!perDay && limit ? `; napi keret ${limit} perc` : ''}`}
           >
-            {limit > 0 && <div className="pa-bars__limit" style={{ bottom: 24 + (limit / scaleMax) * 100 }} />}
-            {week.map((d, i) => (
+            {!perDay && limit > 0 && <div className="pa-bars__limit" style={{ bottom: 24 + (limit / scaleMax) * 100 }} />}
+            {days.map((d, i) => (
               <div key={d.day} className="pa-bars__col">
+                {perDay && d.limit > 0 && <div className="pa-bars__tick" style={{ bottom: 24 + (Math.max(0, d.limit) / scaleMax) * 100 }} />}
                 <div
-                  className={`pa-bars__bar${limitFor(progress, d.day) !== 0 && d.minutes > Math.max(0, limitFor(progress, d.day)) ? ' is-over' : ''}${i === 6 ? ' is-today' : ''}`}
+                  className={`pa-bars__bar${d.limit !== 0 && d.minutes > Math.max(0, d.limit) ? ' is-over' : ''}${i === 6 ? ' is-today' : ''}`}
                   style={{ height: Math.max(3, (d.minutes / scaleMax) * 100) }}
                 />
                 <span className="pa-bars__label">{d.label}</span>
               </div>
             ))}
           </div>
-          {limit > 0 && (
+          {perDay ? (
             <div className="pa-muted pa-legend">
-              <span className="pa-legend__dash" /> {progress.dayLimits ? 'mai keret' : 'napi keret'}: {limit} perc
+              <span className="pa-legend__dash" /> minden nap a saját kerete
             </div>
+          ) : (
+            limit > 0 && (
+              <div className="pa-muted pa-legend">
+                <span className="pa-legend__dash" /> napi keret: {limit} perc
+              </div>
+            )
           )}
         </section>
 

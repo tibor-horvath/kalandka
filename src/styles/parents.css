@@ -157,7 +157,9 @@
 .pa-ring__num { font-family: var(--display); font-weight: 800; font-size: 34px; fill: var(--pa-ink); }
 .pa-ring__unit { font-family: var(--body); font-weight: 700; font-size: 14px; fill: var(--pa-muted); }
 .pa-bars { position: relative; height: 128px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px; align-items: end; }
-.pa-bars__col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pa-bars__col { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+/* "Napokra bontva": each day's own limit, a short dash across its bar. */
+.pa-bars__tick { position: absolute; left: 50%; width: 100%; max-width: 46px; transform: translateX(-50%); border-top: 2px dashed #f2a65a; }
 .pa-bars__bar { width: 100%; max-width: 34px; border-radius: 8px 8px 4px 4px; background: #9cc6ef; }
 .pa-bars__bar.is-today { background: #2e86de; }
 .pa-bars__bar.is-over { background: #f2a65a; }

@@ -131,6 +131,26 @@ export function quietTime(p: Progress, now = new Date()): 'night' | 'early' | nu
   return p.eveningRest && h < MORNING_HOUR ? 'night' : 'early';
 }
 
+/**
+ * Seconds until evening rest starts today; Infinity when it is off or has already started. The play clock warns
+ * against the nearer of this and the day's time left, so evening rest never ends play without the two-minute warning.
+ */
+export function secondsToEveningRest(p: Progress, now = new Date()): number {
+  if (!p.eveningRest || quietTime(p, now) !== null) return Infinity;
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), p.eveningFrom);
+  const seconds = Math.ceil((start.getTime() - now.getTime()) / 1000);
+  return seconds > 0 ? seconds : Infinity;
+}
+
+/**
+ * Which quiet time the rest screen speaks of. Evening rest always does ("Jó éjszakát!"), whether or not the child
+ * still had time today. The wait for the play start only does while time is left: with today's time used up or
+ * "Pihenő most" pressed, "15 órakor újra várlak" would promise play that is not coming.
+ */
+export function restQuiet(quiet: 'night' | 'early' | null, remaining: number): 'night' | 'early' | null {
+  return quiet === 'night' || remaining > 0 ? quiet : null;
+}
+
 /** Evening rest or before the play start: no play now. */
 export function isEveningRest(p: Progress, now = new Date()): boolean {
   return quietTime(p, now) !== null;

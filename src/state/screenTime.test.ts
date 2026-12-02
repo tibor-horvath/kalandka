@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PROGRESS } from './progress';
-import { BONUS_SECONDS, NO_PLAY_DAY, comeBack, isNoPlayDay, addBonus, addPlay, formatMinutes, isEveningRest, lastSevenDays, limitFor, playedIn, playedToday, quietTime, remainingSeconds, restNow, setDayLimit, splitByDay, today } from './screenTime';
+import { BONUS_SECONDS, NO_PLAY_DAY, comeBack, isNoPlayDay, restQuiet, secondsToEveningRest, addBonus, addPlay, formatMinutes, isEveningRest, lastSevenDays, limitFor, playedIn, playedToday, quietTime, remainingSeconds, restNow, setDayLimit, splitByDay, today } from './screenTime';
 
 const DAY = '2026-10-12';
 const NEXT = '2026-10-13';
@@ -132,6 +132,24 @@ describe('screen time', () => {
     expect(comeBack({ ...p, playFrom: 15 }, 'night', new Date(2026, 9, 11, 22, 0)).words).toBe('Holnap');
     const never = { ...p, dayLimits: Array.from({ length: 7 }, () => NO_PLAY_DAY) };
     expect(comeBack(never, 'done', monEvening).words).toBe('Máskor');
+  });
+
+  it('counts down to evening rest so play never ends without the warning', () => {
+    const p = { ...DEFAULT_PROGRESS, eveningRest: true, eveningFrom: 19 };
+    expect(secondsToEveningRest(p, new Date(2026, 9, 12, 18, 58, 0))).toBe(120);
+    expect(secondsToEveningRest(p, new Date(2026, 9, 12, 12, 0))).toBe(7 * 3600);
+    expect(secondsToEveningRest(p, new Date(2026, 9, 12, 19, 30))).toBe(Infinity);
+    expect(secondsToEveningRest({ ...p, eveningRest: false }, new Date(2026, 9, 12, 18, 58))).toBe(Infinity);
+    // Before the play start it is already quiet: nothing to count down to.
+    expect(secondsToEveningRest({ ...p, playFrom: 15 }, new Date(2026, 9, 12, 9, 0))).toBe(Infinity);
+  });
+
+  it("says good night in evening rest even when the day's time is used up", () => {
+    expect(restQuiet('night', 0)).toBe('night');
+    expect(restQuiet('night', 300)).toBe('night');
+    expect(restQuiet('early', 300)).toBe('early');
+    expect(restQuiet('early', 0)).toBeNull();
+    expect(restQuiet(null, 0)).toBeNull();
   });
 
   it('shows whole minutes', () => {

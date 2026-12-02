@@ -692,7 +692,8 @@
   .pa-facts dd + dt { margin-top: 8px; }
   .pa-today { gap: 16px; }
   .pa-today svg { flex: none; width: 104px; height: 104px; }
-  .pa-bars { height: 100px; gap: 8px; }
+  /* The bars are drawn on a 100 px scale above a 24 px label row: the chart stays 128 px tall so the top bar and limit fit. */
+  .pa-bars { height: 128px; gap: 8px; }
   .pa-games__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .pa-world { padding: 12px; border-radius: 18px; }
   .pa-worlds > .pa-world { flex-basis: 100%; }
