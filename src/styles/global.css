@@ -569,7 +569,8 @@ h1, h2, p { margin: 0; }
 .rest-today { display: flex; flex-direction: column; gap: 14px; padding: 18px 22px 20px; border-radius: 28px; background: var(--rest-card); box-shadow: 0 6px 0 var(--rest-card-shadow); }
 .rest-today__title { margin: 0; font-size: 24px; font-weight: 800; line-height: 1; }
 .rest-today__row { display: flex; align-items: center; gap: 22px; }
-.rest-today__new { position: relative; flex: none; display: grid; }
+.rest-today__new { position: relative; flex: none; display: grid; padding: 0; border: none; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.rest-today__new:active .sticker, .rest-today__sticker:active .sticker { transform: rotate(var(--tilt)) scale(0.94); }
 .rest-today__new .sticker { width: 112px; height: 112px; }
 .rest-today__new .sticker__mark { font-size: 32px; }
 .rest-today__badge { position: absolute; top: -6px; right: -12px; padding: 0 12px; border-radius: 14px; background: var(--sun); color: var(--ink); font-size: 18px; font-weight: 800; line-height: 26px; }
@@ -577,6 +578,7 @@ h1, h2, p { margin: 0; }
 .rest-today__ticks { display: flex; flex-wrap: wrap; gap: 7px; max-width: 290px; }
 .rest-today__tick { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #ffffff; display: grid; place-items: center; }
 .rest-today__stickers { display: flex; gap: 10px; }
+.rest-today__sticker { display: grid; padding: 0; border: none; border-radius: 50%; background: none; cursor: pointer; }
 .rest-today__stickers .sticker { width: 52px; height: 52px; border-width: 3px; box-shadow: 0 0 0 1px #ead9a8, 0 3px 0 #ead9a8; }
 .rest-today__stickers .sticker__mark { font-size: 15px; }
 /* Sleep, morning, play: what comes next, read without words. */
@@ -609,6 +611,18 @@ h1, h2, p { margin: 0; }
 .rest-handoff__start { margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 14px; height: 84px; border-radius: 42px; border: none; background: var(--accent); color: #ffffff; font-size: 34px; font-weight: 800; cursor: pointer; box-shadow: 0 7px 0 var(--accent-deep); }
 .rest-handoff__start:active { transform: translateY(4px); box-shadow: 0 3px 0 var(--accent-deep); }
 .rest-handoff__cancel { align-self: center; min-height: 48px; padding: 0 22px; border: none; background: transparent; color: var(--rest-sub); font-family: var(--body); font-size: 18px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+/* One of today's stickers, tapped: big in the middle of the rest screen. It grows in once, then stays still. */
+.rest-big { grid-column: 1 / -1; justify-self: center; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; animation: rest-big-in 0.3s ease-out both; }
+.rest-big__sticker { display: grid; margin-bottom: 14px; padding: 0; border: none; border-radius: 50%; background: none; cursor: pointer; }
+.rest-big__sticker .sticker { width: 280px; height: 280px; border-width: 12px; box-shadow: 0 0 0 3px #ead9a8, 0 10px 0 #ead9a8; }
+.rest-big__sticker .sticker__mark { font-size: 84px; }
+.rest-big__game { margin: 0; font-family: var(--body); font-size: 22px; font-weight: 800; color: var(--rest-sub); }
+.rest-big__label { margin: 0; max-width: 640px; font-size: 44px; font-weight: 800; line-height: 1.1; }
+.rest-big__actions { display: flex; align-items: center; gap: 18px; margin-top: 10px; }
+.rest-big__back { display: flex; align-items: center; gap: 12px; height: 72px; padding: 0 32px 0 24px; border-radius: 36px; border: none; background: var(--accent); color: #ffffff; font-size: 30px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 var(--accent-deep); }
+.rest-big__back:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--accent-deep); }
+@keyframes rest-big-in { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rest-big { animation: none; } }
 .screentime { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid #e3eaef; padding-top: 18px; }
 .screentime h3 { margin: 0; font-family: var(--display); font-size: 26px; font-weight: 800; }
 .screentime__today { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; background: #f3f7f9; border-radius: 14px; padding: 10px 14px; }

@@ -145,15 +145,42 @@ export interface DayPlay {
 
 const WEEKDAYS = ['V', 'H', 'K', 'Sze', 'Cs', 'P', 'Szo'];
 /** Full Hungarian weekday names, Monday first as Hungarian calendars show them, with Date.getDay() numbers. */
-export const WEEK: readonly { day: number; name: string }[] = [
-  { day: 1, name: 'Hétfő' },
-  { day: 2, name: 'Kedd' },
-  { day: 3, name: 'Szerda' },
-  { day: 4, name: 'Csütörtök' },
-  { day: 5, name: 'Péntek' },
-  { day: 6, name: 'Szombat' },
-  { day: 0, name: 'Vasárnap' }
+export const WEEK: readonly { day: number; name: string; on: string }[] = [
+  { day: 1, name: 'Hétfő', on: 'Hétfőn' },
+  { day: 2, name: 'Kedd', on: 'Kedden' },
+  { day: 3, name: 'Szerda', on: 'Szerdán' },
+  { day: 4, name: 'Csütörtök', on: 'Csütörtökön' },
+  { day: 5, name: 'Péntek', on: 'Pénteken' },
+  { day: 6, name: 'Szombat', on: 'Szombaton' },
+  { day: 0, name: 'Vasárnap', on: 'Vasárnap' }
 ];
+
+/** The day key `n` days after `day`. */
+export function addDays(day: string, n: number): string {
+  const [y, m, d] = day.split('-').map(Number);
+  return today(new Date(y, m - 1, d + n));
+}
+
+/**
+ * When the rest screen says play comes back ("… újra várlak!"), so it never promises a day parents set to "0 perc".
+ * `why`: 'early' before today's play start, 'night' in evening rest, 'done' when today's time is used up or today has
+ * no play. `words` is e.g. "Reggel", "Holnap", "Pénteken", or "15 órakor" for later today; another day never gets an
+ * hour ("Holnap 8 órakor" is not said). `nextMorning` is true
+ * when play really is back after one night's sleep (the "Alvás → Reggel → Játék" picture).
+ */
+export function comeBack(p: Progress, why: 'early' | 'night' | 'done', now = new Date()): { words: string; nextMorning: boolean } {
+  const day = today(now);
+  const first = why === 'early' || (why === 'night' && now.getHours() < 12) ? day : addDays(day, 1);
+  const ahead = Array.from({ length: 7 }, (_, i) => i).find((i) => !isNoPlayDay(p, addDays(first, i)));
+  if (ahead === undefined) return { words: 'Máskor', nextMorning: false };
+  const target = addDays(first, ahead);
+  const nextMorning = why !== 'early' && ahead === 0;
+  if (why === 'night' && nextMorning && p.playFrom < 12) return { words: 'Reggel', nextMorning };
+  const days = Array.from({ length: 8 }, (_, i) => i).find((i) => addDays(day, i) === target) ?? 0;
+  if (days === 0) return { words: why === 'early' && p.playFrom ? `${p.playFrom} órakor` : 'Később', nextMorning };
+  const when = days === 1 ? 'Holnap' : days === 2 ? 'Holnapután' : (WEEK.find((w) => w.day === weekdayOf(target))?.on ?? 'Később');
+  return { words: when, nextMorning };
+}
 
 /** The last seven days, oldest first, today last. */
 export function lastSevenDays(p: Progress, now = new Date()): DayPlay[] {
