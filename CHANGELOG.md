@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.21.1](https://github.com/tibor-horvath/kalandka/compare/v1.21.0...v1.21.1) (2026-12-02)
+
+
+### Fixed
+
+* Redesign rest screen ([#105](https://github.com/tibor-horvath/kalandka/issues/105)) ([4b17093](https://github.com/tibor-horvath/kalandka/commit/4b17093594cca82f809d0a8f34a38320509716ae))
+
 ## [1.21.0](https://github.com/tibor-horvath/kalandka/compare/v1.20.0...v1.21.0) (2026-12-02)
 
 
