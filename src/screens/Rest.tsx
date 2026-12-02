@@ -6,7 +6,7 @@ import { ScanButton } from '../components/hub';
 import { StickerDisc } from '../components/stickers';
 import { LockIcon, SpeakerIcon } from '../components/ui';
 import { popBubble } from '../lib/sound';
-import { litPath, moonPhase } from '../lib/moon';
+import { NightMoon } from '../components/NightMoon';
 import { speak, type Speaker } from '../lib/speech';
 import type { Mood } from '../lib/types';
 import { kidName, progressOf, useProfiles, type Kid } from '../state/profiles';
@@ -108,15 +108,12 @@ function ClockIcon() {
 /** Where the moon sits in the night sky's 420 × 300 picture. */
 const MOON = { cx: 112, cy: 92, r: 62 };
 
-/** The sky behind both pages: the sun by day, tonight's moon (its real phase) and a few stars in the evening. Still, like the rest of the screen. */
+/** The sky behind both pages: the sun by day, tonight's moon (its real phase, see NightMoon) and a few stars in the evening. Still, like the rest of the screen. */
 function Sky({ night }: { night: boolean }) {
   if (!night) return <span className="rest__sun" aria-hidden="true" />;
-  const lit = litPath(moonPhase(), MOON.cx, MOON.cy, MOON.r);
   return (
     <svg className="rest__moon" aria-hidden="true" viewBox="0 0 420 300">
-      {/* Tonight's real moon: a faint outline of the whole disc, so a new moon still reads as night, and the lit part over it. */}
-      <circle cx={MOON.cx} cy={MOON.cy} r={MOON.r} fill="#FFE08A" fillOpacity="0.1" stroke="#FFE08A" strokeOpacity="0.45" strokeWidth="3" />
-      {lit && <path d={lit} fill="#FFE08A" />}
+      <NightMoon cx={MOON.cx} cy={MOON.cy} r={MOON.r} />
       <circle cx="260" cy="40" r="4" fill="#FFFFFF" />
       <circle cx="340" cy="110" r="3" fill="#FFFFFF" />
       <circle cx="30" cy="200" r="3" fill="#FFFFFF" />
