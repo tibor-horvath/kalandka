@@ -637,214 +637,320 @@ export function BasketIcon({ size = 30 }: { size?: number }) {
   );
 }
 
+// Each visitor is drawn after the species a child could meet in a Hungarian garden, in the flat style.
+
+/** European hedgehog: brown spines with cream tips, pointed snout. */
 function Hedgehog() {
   return (
-    <g transform="translate(4 30) scale(0.34)">
-      <g className="vis-part vis-hedgehog">
-      <path d="M20 160C20 70 80 20 150 20s120 50 120 140z" fill="#6E4529" />
-      <path d="M40 60l-20-24 34 6M80 30l-8-30 26 18M130 18l6-30 16 26M180 24l20-26 6 32M224 48l28-18-6 32M256 90l30-6-16 28M30 100l-28-6 22 26" fill="#6E4529" stroke="#6E4529" strokeWidth="6" strokeLinejoin="round" />
-      <path d="M200 160c0-50 30-80 70-80 30 0 52 22 70 50 6 10 4 26-10 30z" fill="#E9C79A" />
-      <circle cx="338" cy="148" r="11" fill="#10233A" />
-      <path d="M262 112c4-6 12-6 16 0" stroke="#10233A" strokeWidth="5" fill="none" strokeLinecap="round" />
-      <circle cx="252" cy="134" r="10" fill="#F4A3C4" opacity="0.7" />
-      <rect x="70" y="150" width="34" height="22" rx="11" fill="#6E4529" />
-      <rect x="190" y="150" width="34" height="22" rx="11" fill="#6E4529" />
-      </g>
+    <g className="vis-part vis-hedgehog">
+      <rect x="38" y="78" width="10" height="10" rx="4" fill="#4A3524" />
+      <rect x="72" y="78" width="10" height="10" rx="4" fill="#4A3524" />
+      <path d="M70 52 Q86 46 100 60 Q108 66 113 70 Q111 77 102 79 Q88 85 70 83 Z" fill="#C4A57E" />
+      <circle cx="113" cy="70.5" r="4" fill="#1E1A18" />
+      <circle cx="92" cy="61" r="3.2" fill="#1E1A18" />
+      <circle cx="93" cy="60" r="1" fill="#FFFFFF" />
+      <path d="M10 84 L6 74 L12 70 L5 60 L14 56 L9 46 L19 44 L16 34 L27 35 L28 25 L39 29 L42 19 L51 26 L57 16 L63 26 L71 20 L74 30 L82 28 L83 38 L91 40 L87 48 L95 52 L85 55 L80 64 L74 84 Z" fill="#5B4332" />
+      <path d="M12 70l-6-2M14 56l-7-4M19 44l-6-6M27 35l-3-8M39 29l-1-8M51 26l3-8M63 26l5-7M74 30l6-5M83 38l7-2M87 48l7 2" stroke="#E2CDA8" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M24 50l-6-6M34 42l-3-8M48 38l0-8M61 40l4-7M71 46l7-4M28 64l-8-3M42 56l-4-7M56 54l3-7M66 62l7-3M40 72l-6-2M54 68l2-7" stroke="#8C6D50" strokeWidth="1.8" strokeLinecap="round" />
+      <ellipse cx="80" cy="53" rx="4" ry="3.5" fill="#8F7356" />
     </g>
   );
 }
 
+/** Seven-spot ladybird, seen from above, head up: seven spots, white patches on the black head shield. */
 function Ladybug() {
   return (
-    <g transform="translate(60 56)">
-      <g className="vis-part vis-ladybug">
-      <path className="vis-part vis-legs" d="M-30 6h-12M30 6h12M-26 22l-12 8M26 22l12 8M-26-10l-12-8M26-10l12-8" stroke="#10233A" strokeWidth="4" strokeLinecap="round" />
-      <circle cx="0" cy="-28" r="16" fill="#10233A" />
-      <circle cx="-6" cy="-32" r="3.5" fill="#FFFFFF" />
-      <circle cx="6" cy="-32" r="3.5" fill="#FFFFFF" />
-      <circle cx="0" cy="6" r="34" fill="#E0533A" />
-      <path d="M0-28V40" stroke="#10233A" strokeWidth="3" />
-      <g fill="#10233A">
-        <circle cx="-16" cy="-6" r="7" />
-        <circle cx="16" cy="-6" r="7" />
-        <circle cx="-14" cy="20" r="6" />
-        <circle cx="14" cy="20" r="6" />
+    <g className="vis-part vis-ladybug">
+      <path className="vis-part vis-legs" d="M34 44l-9-5M31 58l-10 0M34 72l-8 7M86 44l9-5M89 58l10 0M86 72l8 7" stroke="#1A1A1A" strokeWidth="3" strokeLinecap="round" />
+      <path d="M56 19l-5-7M64 19l5-7" stroke="#1A1A1A" strokeWidth="2" strokeLinecap="round" />
+      <ellipse cx="60" cy="22" rx="8" ry="6" fill="#1A1A1A" />
+      <ellipse cx="60" cy="59" rx="29" ry="30" fill="#D7261E" />
+      <path d="M60 32 V89" stroke="#1A1A1A" strokeWidth="1.6" />
+      <g fill="#1A1A1A">
+        <circle cx="60" cy="36" r="6" />
+        <circle cx="45" cy="46" r="6" />
+        <circle cx="39" cy="62" r="7" />
+        <circle cx="48" cy="77" r="5.5" />
+        <circle cx="75" cy="46" r="6" />
+        <circle cx="81" cy="62" r="7" />
+        <circle cx="72" cy="77" r="5.5" />
       </g>
-      </g>
+      <path d="M42 32 C50 26 70 26 78 32 C76 38 44 38 42 32 Z" fill="#1A1A1A" />
+      <ellipse cx="49" cy="32" rx="4.5" ry="2.8" fill="#FFFFFF" />
+      <ellipse cx="71" cy="32" rx="4.5" ry="2.8" fill="#FFFFFF" />
+      <ellipse cx="47" cy="44" rx="5" ry="2.5" fill="#FFFFFF" opacity="0.3" transform="rotate(-30 47 44)" />
     </g>
   );
 }
 
+/** Peacock butterfly: rust-red wings with dark edges and an eyespot on each wing. */
 function Butterfly() {
   return (
-    <g transform="translate(60 52)">
-      <g className="vis-part vis-butterfly">
-        <g className="vis-part vis-wing vis-wing--l">
-          <ellipse cx="-24" cy="-14" rx="24" ry="28" fill="#F4A3C4" transform="rotate(-20 -24 -14)" />
-          <ellipse cx="-20" cy="22" rx="16" ry="18" fill="#9FCDF3" />
-          <circle cx="-26" cy="-16" r="7" fill="#FFC93C" />
-        </g>
-        <g className="vis-part vis-wing vis-wing--r">
-          <ellipse cx="24" cy="-14" rx="24" ry="28" fill="#F4A3C4" transform="rotate(20 24 -14)" />
-          <ellipse cx="20" cy="22" rx="16" ry="18" fill="#9FCDF3" />
-          <circle cx="26" cy="-16" r="7" fill="#FFC93C" />
-        </g>
-        <rect x="-5" y="-30" width="10" height="64" rx="5" fill="#10233A" />
-        <path d="M-2-30c-4-10-10-14-14-14M2-30c4-10 10-14 14-14" stroke="#10233A" strokeWidth="3" fill="none" strokeLinecap="round" />
+    <g className="vis-part vis-butterfly">
+      <g className="vis-part vis-wing vis-wing--l">
+        <path d="M58 30 C40 10 14 8 8 20 C4 30 10 44 18 50 C30 54 46 52 58 48 Z" fill="#B0322A" stroke="#3D2E2A" strokeWidth="3" strokeLinejoin="round" />
+        <path d="M58 50 C44 52 26 56 20 70 C18 82 30 90 42 86 C52 82 56 70 58 60 Z" fill="#A82E28" stroke="#3D2E2A" strokeWidth="3" strokeLinejoin="round" />
+        <ellipse cx="22" cy="24" rx="9" ry="7" fill="#E9C25A" />
+        <ellipse cx="22" cy="24" rx="6" ry="4.5" fill="#2D2A3A" />
+        <circle cx="19.5" cy="23" r="1.8" fill="#7DB3E8" />
+        <circle cx="24.5" cy="25.5" r="1.4" fill="#7DB3E8" />
+        <path d="M32 15 l8 2" stroke="#E8D8B0" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="37" cy="74" r="9" fill="#8D8D96" />
+        <circle cx="37" cy="74" r="7" fill="#1E1B22" />
+        <circle cx="34.5" cy="72" r="2" fill="#7DB3E8" />
+        <circle cx="39.5" cy="76.5" r="1.6" fill="#7DB3E8" />
       </g>
+      <g className="vis-part vis-wing vis-wing--r">
+        <path d="M62 30 C80 10 106 8 112 20 C116 30 110 44 102 50 C90 54 74 52 62 48 Z" fill="#B0322A" stroke="#3D2E2A" strokeWidth="3" strokeLinejoin="round" />
+        <path d="M62 50 C76 52 94 56 100 70 C102 82 90 90 78 86 C68 82 64 70 62 60 Z" fill="#A82E28" stroke="#3D2E2A" strokeWidth="3" strokeLinejoin="round" />
+        <ellipse cx="98" cy="24" rx="9" ry="7" fill="#E9C25A" />
+        <ellipse cx="98" cy="24" rx="6" ry="4.5" fill="#2D2A3A" />
+        <circle cx="100.5" cy="23" r="1.8" fill="#7DB3E8" />
+        <circle cx="95.5" cy="25.5" r="1.4" fill="#7DB3E8" />
+        <path d="M88 15 l-8 2" stroke="#E8D8B0" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="83" cy="74" r="9" fill="#8D8D96" />
+        <circle cx="83" cy="74" r="7" fill="#1E1B22" />
+        <circle cx="85.5" cy="72" r="2" fill="#7DB3E8" />
+        <circle cx="80.5" cy="76.5" r="1.6" fill="#7DB3E8" />
+      </g>
+      <ellipse cx="60" cy="54" rx="3.5" ry="22" fill="#2B211E" />
+      <circle cx="60" cy="30" r="4.5" fill="#2B211E" />
+      <path d="M58 27 Q52 14 48 10 M62 27 Q68 14 72 10" stroke="#2B211E" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+      <circle cx="48" cy="10" r="2" fill="#2B211E" />
+      <circle cx="72" cy="10" r="2" fill="#2B211E" />
     </g>
   );
 }
 
+/** Male blackbird: all black, orange-yellow beak, yellow ring round a dark eye. */
 function Blackbird() {
   return (
-    <g transform="translate(8 14)">
-      <g className="vis-part vis-blackbird">
-        <path d="M8 58c10-6 24-4 30 2L18 76z" fill="#26313B" />
-        <ellipse cx="54" cy="56" rx="36" ry="26" fill="#2F3B46" />
-        <g className="vis-part vis-head">
-          <circle cx="84" cy="34" r="20" fill="#2F3B46" />
-          <path d="M100 30l16 6-16 6z" fill="#F2A33A" />
-          <circle cx="90" cy="30" r="6" fill="#F2A33A" />
-          <circle cx="90" cy="30" r="3" fill="#10233A" />
-        </g>
-        <path d="M44 80v10M60 80v10" stroke="#F2A33A" strokeWidth="4" strokeLinecap="round" />
-        <path d="M36 52c10 8 24 10 38 4" stroke="#4A5966" strokeWidth="4" fill="none" strokeLinecap="round" />
+    <g className="vis-part vis-blackbird">
+      <path d="M54 75 L52 90 M66 75 L68 90 M47 90 h10 M63 90 h10" stroke="#4A3A30" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M36 60 L4 78 L9 85 L42 70 Z" fill="#1C1C1F" />
+      <path d="M30 58 C34 42 52 36 70 38 C80 40 86 46 88 52 C88 64 76 74 60 76 C46 76 34 70 30 58 Z" fill="#1C1C1F" />
+      <ellipse cx="78" cy="43" rx="12" ry="12" fill="#1C1C1F" />
+      <path d="M40 52 C52 44 70 46 76 54 C66 64 50 66 38 62 Z" fill="#2A2B30" />
+      <path d="M46 56 C54 54 62 55 68 58 M44 60 C52 59 60 60 64 62" stroke="#3E4047" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+      <g className="vis-part vis-head">
+        <circle cx="84" cy="34" r="13" fill="#1C1C1F" />
+        <path d="M95 30 L111 35 L95 39 Z" fill="#F2A516" />
+        <circle cx="88" cy="31" r="4.2" fill="#F2C230" />
+        <circle cx="88" cy="31" r="2.6" fill="#120E0C" />
+        <circle cx="88.8" cy="30.2" r="0.8" fill="#FFFFFF" />
       </g>
     </g>
   );
 }
 
+/** European tree frog: bright green, dark side stripe, golden eye, round toe pads. */
 function Frog() {
   return (
-    <g transform="translate(10 18)">
-      <ellipse cx="50" cy="58" rx="40" ry="24" fill="#5BAA4A" />
-      <ellipse cx="50" cy="66" rx="26" ry="14" fill="#CDE7A6" />
-      <circle cx="30" cy="30" r="14" fill="#5BAA4A" />
-      <circle cx="70" cy="30" r="14" fill="#5BAA4A" />
-      <circle cx="30" cy="28" r="8" fill="#FFFFFF" />
-      <circle cx="70" cy="28" r="8" fill="#FFFFFF" />
-      <circle cx="32" cy="29" r="4" fill="#10233A" />
-      <circle cx="72" cy="29" r="4" fill="#10233A" />
-      <path d="M34 52q16 10 32 0" stroke="#2E6B2A" strokeWidth="4" fill="none" strokeLinecap="round" />
-      <circle cx="24" cy="50" r="5" fill="#F4A3C4" opacity="0.7" />
-      <circle cx="76" cy="50" r="5" fill="#F4A3C4" opacity="0.7" />
-      <path d="M12 76c-6 2-10 6-8 8h20M88 76c6 2 10 6 8 8H76" fill="#3F8F3A" stroke="#3F8F3A" strokeWidth="4" strokeLinejoin="round" />
+    <g>
+      <path d="M24 74 C20 56 34 40 56 38 C72 36 86 40 96 48 C104 54 106 62 100 66 C92 72 76 76 60 78 C44 80 28 80 24 74 Z" fill="#4CAF3A" />
+      <path d="M40 76 C54 72 76 70 99 64 C96 71 84 76 60 79 C50 80 44 79 40 76 Z" fill="#EFE8C8" />
+      <path d="M104 55 L88 51 L72 53 C58 55 44 58 33 66" stroke="#5A3E2A" strokeWidth="3" fill="none" strokeLinecap="round" />
+      <path d="M88 54.5 L72 56.5 C58 58.5 46 61 36 68" stroke="#F4F1E6" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+      <path d="M30 72 C26 62 38 56 50 62 C56 66 52 76 44 78 Z" fill="#45A034" />
+      <path d="M40 79 l-8 6 M44 80 l-2 8 M48 79 l6 7 M80 68 L84 82 M84 82 l-6 5 M84 82 l0 7 M84 82 l6 5" stroke="#45A034" strokeWidth="2.6" strokeLinecap="round" />
+      <g fill="#5CC048">
+        <circle cx="31" cy="86" r="2.3" />
+        <circle cx="42" cy="89" r="2.3" />
+        <circle cx="55" cy="87" r="2.3" />
+        <circle cx="77" cy="88" r="2.3" />
+        <circle cx="84" cy="90" r="2.3" />
+        <circle cx="91" cy="88" r="2.3" />
+      </g>
+      <circle cx="82" cy="42" r="9" fill="#4CAF3A" />
+      <circle cx="82" cy="41" r="6.5" fill="#C9A23A" />
+      <ellipse cx="82" cy="41" rx="4" ry="1.8" fill="#111111" />
+      <circle cx="84" cy="39" r="1.1" fill="#FFFFFF" />
+      <circle cx="100" cy="48" r="1" fill="#2E7A26" />
+      <path d="M101 59 Q90 61 82 57" stroke="#2E7A26" strokeWidth="1.5" fill="none" strokeLinecap="round" />
     </g>
   );
 }
 
+/** Red squirrel: russet with a white belly, ear tufts, bushy tail held up behind. */
 function Squirrel() {
   return (
-    <g transform="translate(6 4)">
-      <path d="M30 86C2 84-4 50 12 30c10-12 30-10 32 6 2 14-14 18-16 30-2 10 6 16 2 20z" fill="#C8642A" />
-      <path d="M18 38c6-8 18-8 20 2" stroke="#E9A06A" strokeWidth="5" fill="none" strokeLinecap="round" />
-      <ellipse cx="62" cy="66" rx="24" ry="22" fill="#D9741A" />
-      <ellipse cx="64" cy="72" rx="12" ry="12" fill="#F3D2A8" />
-      <circle cx="78" cy="38" r="18" fill="#D9741A" />
-      <path d="M68 24l2-14 10 10zM84 22l6-12 4 14z" fill="#B0561A" />
-      <circle cx="84" cy="36" r="4" fill="#10233A" />
-      <circle cx="95" cy="42" r="3.5" fill="#10233A" />
-      <circle cx="80" cy="46" r="4" fill="#F4A3C4" opacity="0.7" />
-      <ellipse cx="66" cy="60" rx="7" ry="8" fill="#8A5A3B" />
-      <path d="M62 52h8" stroke="#5E3A22" strokeWidth="3" strokeLinecap="round" />
-      <rect x="48" y="84" width="14" height="8" rx="4" fill="#B0561A" />
-      <rect x="70" y="84" width="14" height="8" rx="4" fill="#B0561A" />
+    <g>
+      <path d="M44 86 C14 86 4 58 12 38 C18 22 36 12 48 18 C57 22 57 34 48 36 C40 38 34 46 36 58 C38 68 46 74 50 82 Z" fill="#B9541F" />
+      <path d="M18 62 C14 48 18 32 30 24 M24 72 C20 58 24 42 36 34" stroke="#D07A3E" strokeWidth="2" fill="none" strokeLinecap="round" />
+      <path d="M44 86 C40 70 44 56 56 50 C66 46 74 52 76 62 C78 74 74 84 66 88 Z" fill="#C25E24" />
+      <path d="M62 54 C70 56 74 66 72 76 C70 84 64 86 60 84 C60 74 58 62 62 54 Z" fill="#F3E9DA" />
+      <ellipse cx="58" cy="88" rx="10" ry="3.5" fill="#A2481B" />
+      <ellipse cx="72" cy="88" rx="8" ry="3.5" fill="#A2481B" />
+      <path d="M70 31 L67 12 L72 18 L72 10 L77 21 L78 31 Z" fill="#8E3D16" />
+      <path d="M64 42 C64 30 74 26 82 30 C88 32 92 38 94 44 C94 48 90 50 84 50 C74 52 64 50 64 42 Z" fill="#C25E24" />
+      <path d="M78 50 C84 52 90 50 93 47 C88 55 80 56 74 52 Z" fill="#F3E9DA" />
+      <circle cx="82" cy="38" r="4.2" fill="#E8C9A8" />
+      <circle cx="82" cy="38" r="3" fill="#120E0C" />
+      <circle cx="83" cy="37" r="0.9" fill="#FFFFFF" />
+      <circle cx="94" cy="44" r="1.6" fill="#3A2418" />
+      <ellipse cx="86" cy="62" rx="6" ry="5" fill="#A0702F" />
+      <path d="M80 59 C82 55 90 55 92 59 Z" fill="#6E4A1E" />
+      <path d="M70 56 Q78 60 82 61" stroke="#C25E24" strokeWidth="5" fill="none" strokeLinecap="round" />
     </g>
   );
 }
 
+/** Roman snail: one spiral shell, two long eye stalks and two short feelers. */
 function Snail() {
   return (
-    <g transform="translate(6 20)">
-      <path d="M4 72 Q0 56 16 54 L90 54 Q104 56 106 72 Z" fill="#E8C9A0" />
-      <path d="M90 56 L94 30 M100 58 L106 34" stroke="#C49A6C" strokeWidth="4" strokeLinecap="round" />
-      <circle cx="94" cy="28" r="4.5" fill="#10233A" />
-      <circle cx="106" cy="32" r="4.5" fill="#10233A" />
-      <path d="M96 64q4 3 8 0" stroke="#8A5A3B" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-      <circle cx="48" cy="38" r="32" fill="#D9741A" />
-      <circle cx="48" cy="38" r="21" fill="#F2994A" />
-      <circle cx="48" cy="38" r="10" fill="#D9741A" />
+    <g>
+      <path d="M8 86 C10 80 20 78 34 78 L84 78 C92 74 96 64 98 56 C100 50 106 50 108 56 C110 66 106 80 96 86 Z" fill="#BFAF95" />
+      <path d="M30 82 l4 -2 M44 82 l4 -2 M58 82 l4 -2 M72 82 l4 -2 M100 62 l4 1 M98 70 l5 0" stroke="#A6957A" strokeWidth="1.4" strokeLinecap="round" />
+      <path d="M100 54 L95 28 M105 54 L111 30" stroke="#BFAF95" strokeWidth="4" strokeLinecap="round" />
+      <circle cx="95" cy="27" r="2.6" fill="#3C3226" />
+      <circle cx="111" cy="29" r="2.6" fill="#3C3226" />
+      <path d="M106 64 L114 61 M106 68 L114 68" stroke="#BFAF95" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="52" cy="50" r="28" fill="#C9A070" stroke="#8A6440" strokeWidth="2" />
+      <path d="M52 50 a3 3 0 0 1 6 0 a6 6 0 0 1 -12 0 a9 9 0 0 1 18 0 a12 12 0 0 1 -24 0 a15 15 0 0 1 30 0 a18 18 0 0 1 -36 0 a21 21 0 0 1 42 0 a24 24 0 0 1 -48 0" stroke="#8A6440" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+      <path d="M36 32 a22 22 0 0 1 18 -8" stroke="#FFFFFF" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.35" />
     </g>
   );
 }
 
+/** Honeybee: amber and brown bands, furry thorax, four clear wings, pollen on the hind leg. */
 function Bee() {
   return (
-    <g transform="translate(10 10)">
-      <ellipse cx="36" cy="22" rx="18" ry="14" fill="#E3F1FC" stroke="#9FB7C7" strokeWidth="1.5" />
-      <ellipse cx="60" cy="20" rx="18" ry="14" fill="#E3F1FC" stroke="#9FB7C7" strokeWidth="1.5" />
-      <ellipse cx="48" cy="54" rx="36" ry="26" fill="#F7C948" />
-      <path d="M34 30v48M52 28v52M70 34v40" stroke="#10233A" strokeWidth="8" />
-      <circle cx="86" cy="50" r="15" fill="#10233A" />
-      <circle cx="90" cy="46" r="3.5" fill="#FFFFFF" />
-      <path d="M84 36 Q82 26 76 24 M92 38 Q96 28 102 28" stroke="#10233A" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-      <path d="M12 54 L2 54" stroke="#10233A" strokeWidth="4" strokeLinecap="round" />
+    <g>
+      <path d="M70 64 L66 80 L62 84 M78 64 L80 80 M84 62 L92 76" stroke="#2A2420" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <ellipse cx="66" cy="77" rx="4" ry="5" fill="#E8892B" />
+      <ellipse cx="44" cy="58" rx="26" ry="16" fill="#D9A441" />
+      <path d="M22 49.5 Q17 52 18 58 Q17 64 22 66.5 Z M27 45.9 L33 43.5 L33 72.5 L27 70.1 Z M39 42.3 L45 42 L45 74 L39 73.7 Z M51 42.6 L56 43.8 L56 72.2 L51 73.4 Z" fill="#3B2A1C" />
+      <circle cx="76" cy="54" r="14" fill="#9C7440" />
+      <path d="M68 44l-2-3M74 41l0-4M81 42l2-3M86 48l3-2M70 62l-2 3M82 64l2 3" stroke="#C9A266" strokeWidth="1.8" strokeLinecap="round" />
+      <ellipse cx="96" cy="57" rx="10" ry="11" fill="#2A2420" />
+      <ellipse cx="98" cy="53" rx="5" ry="7" fill="#4A3C34" />
+      <circle cx="99" cy="50" r="1.3" fill="#FFFFFF" />
+      <path d="M100 47 L104 37 L112 33" stroke="#2A2420" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M74 42 C68 18 46 10 38 16 C34 22 50 34 72 44 Z" fill="#DDEBF5" opacity="0.75" stroke="#8BA3B5" strokeWidth="1" />
+      <path d="M70 44 C58 32 44 30 42 36 C44 42 58 46 70 46 Z" fill="#DDEBF5" opacity="0.75" stroke="#8BA3B5" strokeWidth="1" />
+      <path d="M60 22 C52 22 46 22 42 20" stroke="#8BA3B5" strokeWidth="0.8" fill="none" />
     </g>
   );
 }
 
+/** Wild rabbit: grey-brown, white tail, dark-tipped ears, eye on the side of the head. */
 function Rabbit() {
   return (
-    <g transform="translate(16 2)">
-      <ellipse cx="34" cy="16" rx="8" ry="22" transform="rotate(-10 34 30)" fill="#E9E4DC" />
-      <ellipse cx="56" cy="16" rx="8" ry="22" transform="rotate(10 56 30)" fill="#E9E4DC" />
-      <ellipse cx="34" cy="18" rx="3.5" ry="14" transform="rotate(-10 34 30)" fill="#F4B6C2" />
-      <ellipse cx="56" cy="18" rx="3.5" ry="14" transform="rotate(10 56 30)" fill="#F4B6C2" />
-      <ellipse cx="45" cy="78" rx="32" ry="20" fill="#E9E4DC" />
-      <circle cx="45" cy="52" r="20" fill="#E9E4DC" />
-      <circle cx="38" cy="50" r="3" fill="#10233A" />
-      <circle cx="52" cy="50" r="3" fill="#10233A" />
-      <circle cx="45" cy="58" r="3" fill="#F48FB1" />
-      <path d="M40 62q5 4 10 0" stroke="#10233A" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-      <circle cx="80" cy="80" r="8" fill="#F4F1EC" />
+    <g>
+      <path d="M78 36 C78 18 84 6 90 8 C93 14 89 26 85 38 Z" fill="#8C735A" />
+      <circle cx="18" cy="70" r="6.5" fill="#F2EEE6" />
+      <path d="M20 80 C16 60 30 46 50 46 C66 46 76 56 78 68 C80 80 72 88 60 88 L30 88 C24 88 20 86 20 80 Z" fill="#9A8268" />
+      <path d="M60 60 C70 64 74 76 70 86 C66 80 62 70 60 60 Z" fill="#C8B59D" />
+      <ellipse cx="36" cy="74" rx="16" ry="13" fill="#8C735A" />
+      <ellipse cx="40" cy="89" rx="16" ry="3.5" fill="#7E6650" />
+      <path d="M68 72 L74 87" stroke="#9A8268" strokeWidth="6" strokeLinecap="round" />
+      <ellipse cx="76" cy="88" rx="6" ry="2.5" fill="#B9A288" />
+      <ellipse cx="82" cy="46" rx="16" ry="12.5" transform="rotate(12 82 46)" fill="#9A8268" />
+      <path d="M72 37 C66 19 70 4 76 4 C80 8 80 22 78 37 Z" fill="#9A8268" />
+      <path d="M74 30 C71 18 73 9 76 8 C78 12 78 22 77 30 Z" fill="#D7B9A6" />
+      <path d="M71.5 9 C72 5 74 3.5 76 4 C78 5 79 7 79 10 C77 8 74 8 71.5 9 Z" fill="#3E3128" />
+      <circle cx="86" cy="42" r="5.2" fill="#E5D7C3" />
+      <circle cx="86" cy="42" r="4" fill="#1D1612" />
+      <circle cx="87.2" cy="40.8" r="1.1" fill="#FFFFFF" />
+      <circle cx="97" cy="50" r="1.8" fill="#C99386" />
+      <path d="M95 53 l9 1 M95 54 l8 4" stroke="#D9CDBD" strokeWidth="0.8" strokeLinecap="round" />
     </g>
   );
 }
 
+/** European mole: velvet black, no ears, long pink snout, big pink digging paws. */
 function Mole() {
   return (
-    <g transform="translate(6 16)">
-      <path d="M2 84 Q20 46 56 44 Q94 46 108 84 Z" fill="#8A5A3B" />
-      <ellipse cx="54" cy="54" rx="34" ry="26" fill="#3D3A40" />
-      <circle cx="44" cy="48" r="2.6" fill="#FFFFFF" />
-      <circle cx="64" cy="48" r="2.6" fill="#FFFFFF" />
-      <ellipse cx="54" cy="60" rx="8" ry="6" fill="#F48FB1" />
-      <ellipse cx="22" cy="68" rx="12" ry="7" fill="#F4B6C2" />
-      <ellipse cx="86" cy="68" rx="12" ry="7" fill="#F4B6C2" />
+    <g>
+      <path d="M2 94 Q20 60 60 58 Q100 60 118 94 Z" fill="#7A5537" />
+      <g fill="#6A4830">
+        <circle cx="24" cy="80" r="4" />
+        <circle cx="96" cy="78" r="3.5" />
+        <circle cx="84" cy="88" r="3" />
+        <circle cx="34" cy="90" r="3" />
+      </g>
+      <ellipse cx="60" cy="56" rx="30" ry="25" fill="#2E2C30" />
+      <path d="M42 40 C50 34 64 33 74 38" stroke="#4A474F" strokeWidth="3" fill="none" strokeLinecap="round" />
+      <path d="M53 62 C55 74 58 82 60 85 C62 82 65 74 67 62 Z" fill="#E59AA6" />
+      <ellipse cx="60" cy="85" rx="4.5" ry="2.8" fill="#D07888" />
+      <circle cx="58.5" cy="85" r="0.9" fill="#7A3A46" />
+      <circle cx="61.5" cy="85" r="0.9" fill="#7A3A46" />
+      <path d="M54 68 l-8 -1 M54 71 l-7 2 M66 68 l8 -1 M66 71 l7 2" stroke="#8D8892" strokeWidth="0.9" strokeLinecap="round" />
+      <circle cx="49" cy="54" r="2.2" fill="#45424A" />
+      <circle cx="49" cy="54" r="1.2" fill="#0E0D10" />
+      <circle cx="71" cy="54" r="2.2" fill="#45424A" />
+      <circle cx="71" cy="54" r="1.2" fill="#0E0D10" />
+      <path d="M36 64 C24 60 12 64 9 72 C13 80 26 82 37 76 Z" fill="#F0AEB8" />
+      <path d="M84 64 C96 60 108 64 111 72 C107 80 94 82 83 76 Z" fill="#F0AEB8" />
+      <path d="M9 72 l-5 1 M10 76 l-5 3 M14 79 l-3 5 M20 81 l-1 5 M111 72 l5 1 M110 76 l5 3 M106 79 l3 5 M100 81 l1 5" stroke="#F4EEE4" strokeWidth="2.2" strokeLinecap="round" />
     </g>
   );
 }
 
+/** Sand lizard, seen from above: green sides, brown back with white-centred spots, five-toed legs. */
 function Lizard() {
   return (
-    <g transform="translate(-4 20)">
-      <path d="M8 50 Q32 64 52 50" stroke="#3AA17E" strokeWidth="10" fill="none" strokeLinecap="round" />
-      <ellipse cx="72" cy="46" rx="28" ry="13" fill="#3AA17E" />
-      <ellipse cx="106" cy="42" rx="16" ry="11" fill="#3AA17E" />
-      <circle cx="110" cy="38" r="3.4" fill="#10233A" />
-      <path d="M58 56 l-6 12 M86 56 l6 12 M60 36 l-6 -12 M86 36 l6 -12" stroke="#2C7D61" strokeWidth="5" strokeLinecap="round" />
-      <g fill="#F7C948">
-        <circle cx="64" cy="44" r="3" />
-        <circle cx="76" cy="40" r="3" />
-        <circle cx="84" cy="48" r="3" />
+    <g>
+      <g stroke="#5E8F30" strokeWidth="3.5" fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M88 41 L92 33 L97 31" />
+        <path d="M88 51 L92 59 L97 61" />
+        <path d="M58 44 L52 36 L46 34" />
+        <path d="M58 53 L52 61 L46 63" />
       </g>
+      <path d="M97 31 l4 -3 M97 31 l5 0 M97 31 l3 3 M97 61 l4 3 M97 61 l5 0 M97 61 l3 -3 M46 34 l-4 -3 M46 34 l-5 0 M46 34 l-3 3 M46 63 l-4 3 M46 63 l-5 0 M46 63 l-3 -3" stroke="#5E8F30" strokeWidth="1.3" strokeLinecap="round" />
+      <path d="M100 40 C108 41 112 44 112 47 C112 50 108 53 100 53 C84 55 70 56 58 55 C46 55 34 61 24 68 C16 74 8 76 3 75 C10 72 18 66 26 59 C36 50 48 43 60 41 C72 39 86 39 100 40 Z" fill="#6DAA3A" />
+      <path d="M100 46.5 C84 46 70 46 58 48 C46 50 34 57 22 66" stroke="#8A6A45" strokeWidth="7" fill="none" strokeLinecap="round" />
+      <path d="M22 66 C16 70 10 73 5 74.5" stroke="#8A6A45" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+      <g fill="#3A2A1C">
+        <circle cx="88" cy="46" r="2.4" />
+        <circle cx="76" cy="46" r="2.4" />
+        <circle cx="64" cy="47.3" r="2.4" />
+        <circle cx="52" cy="50.3" r="2.4" />
+        <circle cx="41" cy="55.5" r="2.2" />
+      </g>
+      <g fill="#F4F1E6">
+        <circle cx="88" cy="46" r="0.9" />
+        <circle cx="76" cy="46" r="0.9" />
+        <circle cx="64" cy="47.3" r="0.9" />
+        <circle cx="52" cy="50.3" r="0.9" />
+        <circle cx="41" cy="55.5" r="0.8" />
+      </g>
+      <ellipse cx="106" cy="46.5" rx="10" ry="6.8" fill="#7A6040" />
+      <circle cx="108" cy="42.3" r="1.7" fill="#14100C" />
+      <circle cx="108" cy="50.7" r="1.7" fill="#14100C" />
     </g>
   );
 }
 
+/** Tawny owl: round head with no ear tufts, dark eyes in a pale face disc, streaked breast. */
 function Owl() {
   return (
-    <g transform="translate(22 4)">
-      <path d="M14 30 L22 6 L34 22 Z M76 30 L68 6 L56 22 Z" fill="#8A5A3B" />
-      <ellipse cx="45" cy="56" rx="38" ry="38" fill="#A0673F" />
-      <ellipse cx="45" cy="66" rx="24" ry="24" fill="#E8C9A0" />
-      <circle cx="30" cy="40" r="13" fill="#FFFFFF" />
-      <circle cx="60" cy="40" r="13" fill="#FFFFFF" />
-      <circle cx="30" cy="40" r="6" fill="#10233A" />
-      <circle cx="60" cy="40" r="6" fill="#10233A" />
-      <path d="M40 52 L45 60 L50 52 Z" fill="#F2A33A" />
-      <path d="M30 70q4 4 8 0M44 76q4 4 8 0M52 66q4 4 8 0" stroke="#C49A6C" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+    <g>
+      <path d="M4 91 L116 87" stroke="#6B4A2E" strokeWidth="6" strokeLinecap="round" />
+      <path d="M28 86 C22 64 26 44 40 34 C50 28 70 28 80 34 C94 44 98 64 92 86 Z" fill="#8B5E3C" />
+      <path d="M30 80 C26 64 30 50 38 44 C40 58 40 72 36 84 Z M90 80 C94 64 90 50 82 44 C80 58 80 72 84 84 Z" fill="#74492C" />
+      <g fill="#E8D2B4">
+        <circle cx="34" cy="58" r="1.4" />
+        <circle cx="35" cy="68" r="1.4" />
+        <circle cx="86" cy="58" r="1.4" />
+        <circle cx="85" cy="68" r="1.4" />
+      </g>
+      <ellipse cx="60" cy="70" rx="19" ry="15" fill="#B48A60" />
+      <path d="M52 62v5M60 64v5M68 62v5M48 72v5M56 74v5M64 74v5M72 72v5" stroke="#5E3B22" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="60" cy="38" r="24" fill="#8B5E3C" />
+      <path d="M50 18l3 2M60 15v3M70 18l-3 2M42 24l3 1M78 24l-3 1" stroke="#5E3B22" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M60 30 C52 22 36 26 36 40 C36 52 48 56 60 52 C72 56 84 52 84 40 C84 26 68 22 60 30 Z" fill="#C9A27A" stroke="#5E3B22" strokeWidth="2" />
+      <path d="M51 32 Q60 37 69 32" stroke="#EADBC2" strokeWidth="3" fill="none" strokeLinecap="round" />
+      <circle cx="50" cy="41" r="6" fill="#1B1310" />
+      <circle cx="70" cy="41" r="6" fill="#1B1310" />
+      <circle cx="51.6" cy="39.4" r="1.6" fill="#FFFFFF" />
+      <circle cx="71.6" cy="39.4" r="1.6" fill="#FFFFFF" />
+      <path d="M57 45 L60 52 L63 45 Z" fill="#E2C36A" />
+      <g fill="#C9A27A">
+        <ellipse cx="52" cy="87" rx="5" ry="3" />
+        <ellipse cx="68" cy="87" rx="5" ry="3" />
+      </g>
+      <path d="M48 89 l-1 2 M52 90 v2 M56 89 l1 2 M64 89 l-1 2 M68 90 v2 M72 89 l1 2" stroke="#2A1E16" strokeWidth="1.4" strokeLinecap="round" />
     </g>
   );
 }
@@ -936,6 +1042,16 @@ const WOOD_DARK = '#7E5128';
 const STONE = '#B8C2CC';
 const WATER = '#7FB6EE';
 
+/** The pinecone's scales: rows of small diamonds inside its oval, every other row shifted half a scale. */
+const PINECONE_SCALES: [number, number][] = Array.from({ length: 9 }, (_, r) => {
+  const y = 26 + r * 5.2;
+  const t = (y - 44) / 22;
+  const half = 14 * Math.sqrt(Math.max(0, 1 - t * t));
+  const row: [number, number][] = [];
+  for (let x = 40 - half + 3 + (r % 2 ? 0 : 3.5); x <= 40 + half - 3; x += 7) row.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
+  return row;
+}).flat();
+
 const DECOR: Record<DecorId, () => ReactElement> = {
   mushroom: () => (
     <g>
@@ -955,13 +1071,16 @@ const DECOR: Record<DecorId, () => ReactElement> = {
       <path d="M30 50h20M16 62l20-4M44 62l18-6" stroke="#8A4A1A" strokeWidth="2" strokeLinecap="round" />
     </g>
   ),
+  // A wooden hedgehog house with a sloping roof and a low arched door, heaped with autumn leaves.
   'hedgehog-house': () => (
     <g>
-      <path d="M8 78c0-30 14-46 32-46s32 16 32 46z" fill={WOOD} stroke={WOOD_DARK} strokeWidth="3" />
-      <path d="M14 56h52M10 68h60" stroke={WOOD_DARK} strokeWidth="2.5" />
-      <path d="M28 78V64a12 12 0 0 1 24 0v14z" fill="#4A2F18" />
-      <ellipse cx="22" cy="40" rx="10" ry="5" fill="#C8642A" transform="rotate(-30 22 40)" />
-      <ellipse cx="56" cy="38" rx="10" ry="5" fill="#F2B33D" transform="rotate(26 56 38)" />
+      <rect x="0" y="72" width="80" height="8" fill="#7FB35E" />
+      <rect x="12" y="36" width="56" height="38" fill="#B07A48" />
+      <path d="M12 46 H68 M12 56 H68 M12 66 H68" stroke="#8A5A33" strokeWidth="1.4" />
+      <path d="M18 74 V62 A7 7 0 0 1 32 62 V74 Z" fill="#3A2418" />
+      <path d="M6 38 L74 28 V34 L6 44 Z" fill="#5A4A42" />
+      <g><ellipse cx="22" cy="34" rx="7" ry="3.4" fill="#D9741A" transform="rotate(-15 22 34)" /><ellipse cx="36" cy="31" rx="6" ry="3" fill="#C8553D" transform="rotate(10 36 31)" /><ellipse cx="50" cy="30" rx="7" ry="3.2" fill="#E0A63A" transform="rotate(-8 50 30)" /><ellipse cx="62" cy="27" rx="5.5" ry="2.8" fill="#A0673F" transform="rotate(18 62 27)" /></g>
+      <g><ellipse cx="66" cy="70" rx="7" ry="3.4" fill="#D9741A" transform="rotate(12 66 70)" /><ellipse cx="72" cy="66" rx="5" ry="2.6" fill="#E0A63A" transform="rotate(-20 72 66)" /><ellipse cx="8" cy="70" rx="6" ry="3" fill="#C8553D" transform="rotate(-12 8 70)" /></g>
     </g>
   ),
   'spotted-stone': () => (
@@ -1098,11 +1217,17 @@ const DECOR: Record<DecorId, () => ReactElement> = {
       <path d="M26 70h10" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
     </g>
   ),
+  // A Scots pine cone: woody scales in tight rows, each ending in a small diamond tip.
   pinecone: () => (
     <g>
-      <path d="M40 18v8" stroke="#5E3A22" strokeWidth="3" strokeLinecap="round" />
-      <path d="M40 76c-12 0-18-14-18-28 0-12 8-22 18-22s18 10 18 22c0 14-6 28-18 28z" fill="#8A5A3B" />
-      <path d="M26 42l14 8 14-8M24 54l16 9 16-9M28 66l12 7 12-7" stroke="#5E3A22" strokeWidth="3" fill="none" strokeLinejoin="round" />
+      <path d="M40 22V14" stroke="#5A3A22" strokeWidth="3" strokeLinecap="round" />
+      <ellipse cx="40" cy="44" rx="15" ry="23" fill="#6E4428" />
+      {PINECONE_SCALES.map(([x, y]) => (
+        <g key={`${x}-${y}`}>
+          <path d={`M${x} ${y - 3} l3.4 3 -3.4 3.4 -3.4 -3.4 Z`} fill="#A86E3E" />
+          <path d={`M${x - 1.6} ${y + 0.6} l1.6 1.4 1.6 -1.4`} stroke="#E0B07A" strokeWidth="0.9" fill="none" strokeLinecap="round" />
+        </g>
+      ))}
     </g>
   ),
   stump: () => (
@@ -1149,20 +1274,26 @@ const DECOR: Record<DecorId, () => ReactElement> = {
       ))}
     </g>
   ),
+  // An insect hotel: a roofed wooden frame with rooms of drilled logs, hollow canes, pinecones, straw and a holed brick.
   'bug-hotel': () => (
     <g>
-      <path d="M10 30L40 8l30 22z" fill="#E0533A" />
-      <rect x="14" y="30" width="52" height="48" fill={WOOD} stroke={WOOD_DARK} strokeWidth="2.5" />
-      <path d="M14 46h52M14 62h52M40 30v48" stroke={WOOD_DARK} strokeWidth="2.5" />
-      <g fill="#4A2F18">
-        <circle cx="22" cy="38" r="2.5" />
-        <circle cx="30" cy="40" r="2.5" />
-        <circle cx="50" cy="38" r="2.5" />
-        <circle cx="58" cy="40" r="2.5" />
-        <circle cx="26" cy="54" r="2.5" />
-        <circle cx="54" cy="54" r="2.5" />
-      </g>
-      <path d="M18 66h18M44 66h18M18 72h18M44 72h18" stroke="#E9C08A" strokeWidth="2.5" />
+      <rect x="16" y="72" width="4" height="6" fill="#6E4529" /><rect x="60" y="72" width="4" height="6" fill="#6E4529" />
+      <path d="M6 25 L40 6 L74 25 Z" fill="#C8553D" />
+      <rect x="12" y="23" width="56" height="51" fill="#8A5A3B" />
+      <rect x="16" y="27" width="23" height="18" fill="#6E4529" />
+      <circle cx="27.5" cy="36" r="8" fill="#D9B07A" />
+      <circle cx="27.5" cy="36" r="5" fill="none" stroke="#B08350" strokeWidth="1.2" />
+      <g fill="#3A2418"><circle cx="24" cy="33" r="1.3" /><circle cx="30" cy="34" r="1.3" /><circle cx="27" cy="39" r="1.3" /><circle cx="31" cy="39" r="1" /></g>
+      <rect x="41" y="27" width="23" height="18" fill="#5A3A22" />
+      <g fill="#E2C98A"><circle cx="45.5" cy="31" r="3" /><circle cx="52" cy="31" r="3" /><circle cx="58.5" cy="31" r="3" /><circle cx="48.7" cy="36.5" r="3" /><circle cx="55.3" cy="36.5" r="3" /><circle cx="61" cy="36.5" r="2.6" /><circle cx="45.5" cy="41.5" r="3" /><circle cx="52" cy="41.5" r="3" /><circle cx="58.5" cy="41.5" r="3" /></g>
+      <g fill="#5A3E2A"><circle cx="45.5" cy="31" r="1.3" /><circle cx="52" cy="31" r="1.3" /><circle cx="58.5" cy="31" r="1.3" /><circle cx="48.7" cy="36.5" r="1.3" /><circle cx="55.3" cy="36.5" r="1.3" /><circle cx="45.5" cy="41.5" r="1.3" /><circle cx="52" cy="41.5" r="1.3" /><circle cx="58.5" cy="41.5" r="1.3" /></g>
+      <rect x="16" y="47" width="48" height="11" fill="#6E4529" />
+      <g fill="#A06A3C"><ellipse cx="24" cy="52.5" rx="6" ry="4" /><ellipse cx="38" cy="52.5" rx="6" ry="4" /><ellipse cx="52" cy="52.5" rx="6" ry="4" /></g>
+      <path d="M20 51 l2 1.5 2-1.5 2 1.5 2-1.5 M34 51 l2 1.5 2-1.5 2 1.5 2-1.5 M48 51 l2 1.5 2-1.5 2 1.5 2-1.5" stroke="#6E4529" strokeWidth="1" fill="none" />
+      <rect x="16" y="60" width="23" height="11" fill="#E8C770" />
+      <path d="M18 62 L24 69 M22 61 L30 70 M28 61 L36 70 M33 61 L38 67" stroke="#C9A24A" strokeWidth="1.2" />
+      <rect x="41" y="60" width="23" height="11" fill="#C8553D" />
+      <g fill="#5A2A1E"><circle cx="46" cy="63.5" r="1.3" /><circle cx="52" cy="63.5" r="1.3" /><circle cx="58" cy="63.5" r="1.3" /><circle cx="49" cy="67.5" r="1.3" /><circle cx="55" cy="67.5" r="1.3" /><circle cx="61" cy="67.5" r="1.3" /></g>
     </g>
   ),
   dandelions: () => (
@@ -1265,12 +1396,17 @@ const DECOR: Record<DecorId, () => ReactElement> = {
       <path d="M58 40c-4 7-7 10-7 14a7 7 0 0 0 14 0c0-4-3-7-7-14z" fill={WATER} />
     </g>
   ),
+  // A parasol mushroom: a tall snakeskin stem with a ring and a wide scaly cap.
   toadstool: () => (
     <g>
-      <path d="M38 78V44h4v34z" fill="#F3E6D0" />
-      <path d="M8 46c0-18 14-30 32-30s32 12 32 30z" fill="#F2B33D" />
-      <circle cx="28" cy="34" r="4" fill="#FFFFFF" />
-      <circle cx="50" cy="30" r="4" fill="#FFFFFF" />
+      <ellipse cx="40" cy="75" rx="8" ry="3.5" fill="#E5D8C0" />
+      <path d="M37 75 L38 40 H42 L43 75 Z" fill="#EFE6D6" />
+      <path d="M38 56 l3 -1 M38 62 l3 -1 M38 68 l4 -1 M39 50 l2 -1" stroke="#A88A68" strokeWidth="1.3" strokeLinecap="round" />
+      <path d="M32 45 Q40 49 48 45 L47 50 Q40 53 33 50 Z" fill="#F7F1E6" />
+      <path d="M8 40 Q40 6 72 40 Q40 47 8 40 Z" fill="#E7D6B8" />
+      <path d="M10 40 Q40 46 70 40" stroke="#CDBA98" strokeWidth="1.5" fill="none" />
+      <ellipse cx="40" cy="20" rx="8" ry="4.5" fill="#7A5332" />
+      <g fill="#8A6440"><ellipse cx="28" cy="26" rx="3" ry="1.6" /><ellipse cx="52" cy="26" rx="3" ry="1.6" /><ellipse cx="20" cy="33" rx="2.6" ry="1.4" /><ellipse cx="36" cy="30" rx="2.4" ry="1.3" /><ellipse cx="46" cy="31" rx="2.4" ry="1.3" /><ellipse cx="60" cy="33" rx="2.6" ry="1.4" /><ellipse cx="30" cy="36" rx="2" ry="1.1" /><ellipse cx="52" cy="37" rx="2" ry="1.1" /></g>
     </g>
   ),
   'snail-stairs': () => (
@@ -1281,14 +1417,24 @@ const DECOR: Record<DecorId, () => ReactElement> = {
       <rect x="52" y="22" width="22" height="14" rx="3" />
     </g>
   ),
+  // A painted box beehive: stacked boxes with hand grips, a sloped lid, an entrance slot and a landing board.
   hive: () => (
     <g>
-      <path d="M20 22h40l6 12H14z" fill="#F2C94C" stroke="#C99A12" strokeWidth="2" />
-      <path d="M14 34h52v12H14z" fill="#E0A800" stroke="#C99A12" strokeWidth="2" />
-      <path d="M16 46h48v12H16z" fill="#F2C94C" stroke="#C99A12" strokeWidth="2" />
-      <path d="M18 58h44v14H18z" fill="#E0A800" stroke="#C99A12" strokeWidth="2" />
-      <rect x="34" y="62" width="12" height="10" rx="6" fill="#4A2F18" />
-      <path d="M16 78h48" stroke={WOOD_DARK} strokeWidth="4" strokeLinecap="round" />
+      <rect x="18" y="74" width="4" height="6" fill="#6E4529" /><rect x="58" y="74" width="4" height="6" fill="#6E4529" />
+      <rect x="15" y="70" width="50" height="4" fill="#8A5A3B" />
+      <path d="M14 22 H66 L61 13 H19 Z" fill="#8D99A6" />
+      <rect x="14" y="22" width="52" height="4" fill="#6B7785" />
+      <rect x="18" y="26" width="44" height="18" fill="#F2C75C" />
+      <rect x="34" y="32" width="12" height="4" rx="2" fill="#C99A2E" />
+      <rect x="18" y="44" width="44" height="22" fill="#8FBBE0" />
+      <path d="M18 44 H62" stroke="#5F8DB8" strokeWidth="1.2" />
+      <rect x="34" y="50" width="12" height="4" rx="2" fill="#5F8DB8" />
+      <rect x="28" y="62" width="24" height="3" fill="#2A2420" />
+      <path d="M22 66 H58 L62 70 H18 Z" fill="#C98B50" />
+      <ellipse cx="70" cy="40" rx="3.2" ry="2.2" fill="#D9A441" /><path d="M69 38 v4" stroke="#3B2A1C" strokeWidth="1.2" />
+      <ellipse cx="70.5" cy="37.5" rx="2.2" ry="1.4" fill="#DDEBF5" />
+      <ellipse cx="9" cy="56" rx="3.2" ry="2.2" fill="#D9A441" /><path d="M10 54 v4" stroke="#3B2A1C" strokeWidth="1.2" />
+      <ellipse cx="8.5" cy="53.5" rx="2.2" ry="1.4" fill="#DDEBF5" />
     </g>
   ),
   'honey-pot': () => (
@@ -1466,11 +1612,15 @@ const DECOR: Record<DecorId, () => ReactElement> = {
       <circle cx="40" cy="16" r="5" fill="#F4A3C4" />
     </g>
   ),
+  // A tree hollow: a living trunk with bark, roots and a branch, and an oval hole with a pale rim.
   hollow: () => (
     <g>
-      <rect x="22" y="6" width="36" height="72" rx="6" fill={WOOD} stroke={WOOD_DARK} strokeWidth="2.5" />
-      <ellipse cx="40" cy="36" rx="10" ry="13" fill="#3D2A1A" />
-      <path d="M58 26h14" stroke={WOOD_DARK} strokeWidth="5" strokeLinecap="round" />
+      <path d="M24 0 H56 C55 30 56 56 62 70 C66 75 70 78 76 80 H4 C10 78 14 75 18 70 C24 56 25 30 24 0 Z" fill="#8A6A4A" />
+      <path d="M56 18 L72 10 L74 15 L56 26 Z" fill="#8A6A4A" />
+      <path d="M30 4 C29 14 31 20 30 30 M50 6 C51 14 49 22 50 30 M31 50 C30 58 28 64 24 72 M49 50 C50 58 52 64 56 72 M40 54 V78" stroke="#6E5238" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+      <ellipse cx="40" cy="34" rx="9" ry="12" fill="#C9A274" />
+      <ellipse cx="40" cy="35" rx="6.5" ry="9.5" fill="#2E2018" />
+      <path d="M8 80 C12 74 22 74 26 78 Z M52 79 C58 74 66 75 70 80 Z" fill="#5BAA4A" />
     </g>
   ),
   'moon-lamp': () => (

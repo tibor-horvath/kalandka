@@ -20,12 +20,15 @@ const HOST = {
 /** AGPL-3.0 §13: whoever runs the app for others over a network offers its source; a changed copy must point at its own. */
 export const SOURCE = {
   repo: 'https://github.com/tibor-horvath/kalandka',
-  license: 'https://www.gnu.org/licenses/agpl-3.0.html'
+  license: 'https://www.gnu.org/licenses/agpl-3.0.html',
+  /** The licenses of the packages and fonts the app ships, written by scripts/third-party-notices.mjs. */
+  notices: '/third-party-notices.txt'
 };
 
 const EFFECTIVE = '2026. október 14.';
 
-export function LegalPage() {
+/** `onLicenses` opens the licenses page in place; without it the link opens the plain-text notices. */
+export function LegalPage({ onLicenses }: { onLicenses?: () => void }) {
   return (
     <div className="pa-page">
       <header className="pa-head">
@@ -151,6 +154,19 @@ export function LegalPage() {
           <a href={SOURCE.repo} target="_blank" rel="noreferrer">
             {SOURCE.repo.replace('https://', '')}
           </a>
+        </p>
+        <p className="pa-legal">
+          A Kalandka nyílt forráskódú összetevőket is tartalmaz (például a Baloo 2 és a Nunito betűtípust), ezek saját licencük alatt
+          használhatók:{' '}
+          {onLicenses ? (
+            <button type="button" className="pa-linkbtn" onClick={onLicenses}>
+              felhasznált összetevők és licencük
+            </button>
+          ) : (
+            <a href={SOURCE.notices} target="_blank" rel="noreferrer">
+              felhasznált összetevők és licencük
+            </a>
+          )}
         </p>
       </section>
     </div>

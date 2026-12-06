@@ -6,8 +6,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && npm run check:offline",
+    "build": "tsc -b && vite build && npm run check:offline && npm run check:notices",
     "check:offline": "node scripts/check-precache.mjs",
+    "check:notices": "node scripts/check-notices.mjs",
     "preview": "vite preview",
     "test": "vitest",
     "lint": "eslint ."
