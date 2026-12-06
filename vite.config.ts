@@ -15,7 +15,7 @@ export default defineConfig(({ mode }) => {
         name: 'site-url',
         transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', siteUrl)
       },
-      // dist/third-party-notices.txt: the licenses of the packages and fonts the app ships (linked from the legal page).
+      // dist/third-party-notices.json and .txt: the licenses of the packages and fonts the app ships (the licenses page).
       thirdPartyNotices(),
       VitePWA({
         // A new version waits until the child is back on the home screen (src/lib/update.ts registers it).
@@ -43,10 +43,10 @@ export default defineConfig(({ mode }) => {
         workbox: {
           // Audio and images are listed ahead of use, so recordings or pictures added later work offline too.
           // Plain .woff fonts are left out: every browser that runs the app picks the .woff2.
-          // .txt is the third-party notices, so the legal page's link opens offline too.
-          globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,woff2,mp3,m4a,ogg,txt}'],
+          // .json and .txt are the third-party notices, so the licenses page works offline too.
+          globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,woff2,mp3,m4a,ogg,json,txt}'],
           // The link-preview image is only fetched by crawlers, never by the app.
-          globIgnores: ['og.png']
+          globIgnores: ['og.png', 'staticwebapp.config.json']
         }
       })
     ],

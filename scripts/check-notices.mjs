@@ -3,7 +3,7 @@
 // by hand; a Workbox config change that pulls in another module (expiration, say) would otherwise ship unlisted.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { NOTICES_FILE } from './third-party-notices.mjs';
+import { NOTICES_FILE, NOTICES_DATA } from './third-party-notices.mjs';
 
 const dist = process.argv[2] ?? 'dist';
 const fail = (msg) => {
@@ -17,6 +17,7 @@ if (!existsSync(noticesPath)) {
   process.exit();
 }
 const notices = readFileSync(noticesPath, 'utf8');
+if (!existsSync(join(dist, NOTICES_DATA))) fail(`${join(dist, NOTICES_DATA)} not found; the licenses page would be empty.`);
 
 // Every Workbox module marks itself in the runtime with self["workbox:<module>:<version>"].
 const runtime = readdirSync(dist).filter((f) => /^(sw|workbox-[\w-]+)\.js$/.test(f)).map((f) => readFileSync(join(dist, f), 'utf8')).join('\n');
