@@ -778,125 +778,342 @@ export function BuildingArt({
   const stroke = ghost ? '#B9AFD6' : INK;
   const f = (c: string) => (ghost ? 'none' : c);
   const dash = ghost ? '6 6' : undefined;
-  const common = { stroke, strokeWidth: 3.5, strokeLinejoin: 'round' as const, strokeDasharray: dash };
-  const wall = (fill: string, x = 20, w = 80, y = 44) => <rect x={x} y={y} width={w} height={104 - y} fill={f(fill)} {...common} />;
-  const roof = (fill: string, x = 12, w = 96, y = 44, top = 14) => <path d={`M${x} ${y} L${x + w / 2} ${top} L${x + w} ${y} Z`} fill={f(fill)} {...common} />;
-  const door = <rect x="50" y="76" width="20" height="28" rx="3" fill={f('#8A5A3B')} {...common} />;
+  // The outline of every part drawn in the ghost too; details (tiles, signs, water, bread…) only once it is built.
+  const common = { stroke, strokeWidth: 3, strokeLinejoin: 'round' as const, strokeDasharray: dash };
+  const thin = (w: number) => ({ ...common, strokeWidth: w });
+  const line = (w: number) => ({ stroke: INK, strokeWidth: w });
   const pane = windows === 'lit' ? '#FFE08A' : windows === 'dark' ? '#3A4A63' : '#CFE3F5';
-  const win = (x: number, y = 56) => <rect x={x} y={y} width="16" height="14" rx="2" fill={f(pane)} {...common} />;
-  const sign = (text: string, fill: string) =>
+  const wall = (fill: string, x = 20, w = 80, y = 46) => <rect x={x} y={y} width={w} height={104 - y} fill={f(fill)} {...common} />;
+  const roof = (fill: string, x = 12, w = 96, y = 46, top = 12) => <path d={`M${x} ${y} L${x + w / 2} ${top} L${x + w} ${y} Z`} fill={f(fill)} {...common} />;
+  const tiles = (d: string) => !ghost && <path d={d} stroke="#00000033" strokeWidth="1.6" fill="none" />;
+  // A window with a cross bar, the same on every building.
+  const win = (x: number, y: number, w = 16, h = 14) => (
+    <g>
+      <rect x={x} y={y} width={w} height={h} rx="1.5" fill={f(pane)} {...thin(2.5)} />
+      {!ghost && <path d={`M${x + w / 2} ${y} V${y + h} M${x} ${y + h / 2} H${x + w}`} {...line(1.4)} />}
+    </g>
+  );
+  // A wooden door with a glass pane, standing on the ground line at 104.
+  const door = (x = 50, y = 76, w = 20, fill = '#8A5A3B') => (
+    <g>
+      <rect x={x} y={y} width={w} height={104 - y} rx="3" fill={f(fill)} {...common} />
+      {!ghost && (
+        <>
+          <rect x={x + 4} y={y + 4} width={w - 8} height="9" rx="1.5" fill={pane} {...line(1.5)} />
+          <circle cx={x + w - 4} cy={y + 16} r="1.4" fill={INK} />
+        </>
+      )}
+    </g>
+  );
+  // A two-leaf door with a round top.
+  const archDoor = (x: number, w: number, top: number) => (
+    <g>
+      <path d={`M${x} 104 V${top + w / 2} A${w / 2} ${w / 2} 0 0 1 ${x + w} ${top + w / 2} V104 Z`} fill={f('#8A5A3B')} {...common} />
+      {!ghost && <path d={`M${x + w / 2} ${top + 2} V104`} {...line(1.6)} />}
+    </g>
+  );
+  // A striped shop awning over the window from x 69 to 101, scalloped along its edge.
+  const awning = (stripe: string) =>
     !ghost && (
-      <text x="60" y="40" textAnchor="middle" fontFamily="'Baloo 2', sans-serif" fontSize="13" fontWeight="800" fill={fill}>
-        {text}
-      </text>
+      <g>
+        <path d="M72 52 H98 L101 60 H69 Z" fill="#FFFFFF" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
+        <path d="M75 52 H80 L80.5 60 H74.5 Z M85 52 H90 L91.5 60 H85.5 Z M95 52 H98 L101 60 H96.5 Z" fill={stripe} />
+        <path d="M69 60 q2.5 4.5 5 0 q2.5 4.5 5 0 q2.5 4.5 5 0 q2.5 4.5 5 0 q2.5 4.5 5 0 q2.5 4.5 5 0 q2.5 4.5 5 0 Z" fill={stripe} stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
+      </g>
     );
+  const PRETZEL = 'M53 37 C45 31 50 22 57 26 C62 29 61 35 60 38 C59 35 58 29 63 26 C70 22 75 31 67 37 C63 40 57 40 53 37';
+  const STONE = '#D8D2C4';
   const art: Record<string, ReactNode> = {
+    // A corner bakery: the golden pretzel, the bakers' old sign, and loaves in the shop window.
     bakery: (
       <>
+        <rect x="80" y="14" width="10" height="22" fill={f(ROOF)} {...common} />
+        {roof('#D9573D')}
+        {tiles('M41 26 H79 M31 33 H89 M22 40 H98')}
         {wall('#FFE8B0')}
-        {roof(ROOF)}
-        {door}
-        {win(28)}
-        {win(76)}
-        {!ghost && <ellipse cx="60" cy="34" rx="14" ry="7" fill="#E8B04A" stroke={INK} strokeWidth="2.5" />}
+        {!ghost && (
+          <g>
+            <path d={PRETZEL} fill="none" stroke={INK} strokeWidth="6" strokeLinecap="round" />
+            <path d={PRETZEL} fill="none" stroke="#E0A040" strokeWidth="3.2" strokeLinecap="round" />
+            <rect x="21" y="55" width="7" height="16" fill="#3D8F3F" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+          </g>
+        )}
+        {win(28, 55, 16, 16)}
+        {door()}
+        <rect x="74" y="60" width="22" height="30" rx="1.5" fill={f(pane)} {...thin(2.5)} />
+        {!ghost && (
+          <g>
+            <path d="M74 80 H96" {...line(1.6)} />
+            <ellipse cx="80" cy="76" rx="4.5" ry="3" fill="#C98B50" {...line(1.2)} />
+            <ellipse cx="90" cy="76" rx="4.5" ry="3" fill="#C98B50" {...line(1.2)} />
+            <path d="M77 86 L93 84" stroke={INK} strokeWidth="4.6" strokeLinecap="round" />
+            <path d="M77 86 L93 84" stroke="#D9A05A" strokeWidth="2.6" strokeLinecap="round" />
+          </g>
+        )}
+        {awning('#D9573D')}
       </>
     ),
+    // A flower shop: buckets of cut flowers out on the pavement and plants in the window.
     flowers: (
       <>
+        {roof('#E8577D', 14, 92, 46, 16)}
+        {tiles('M44 26 H76 M33 33 H87 M23 40 H97')}
         {wall('#FDE2EC')}
-        {roof('#E8577D')}
-        {door}
-        {win(28)}
         {!ghost && (
           <g>
-            <circle cx="84" cy="96" r="6" fill="#FFC93C" stroke={INK} strokeWidth="2" />
-            <circle cx="94" cy="92" r="6" fill="#F59AB0" stroke={INK} strokeWidth="2" />
-            <rect x="78" y="98" width="22" height="8" fill="#C98B50" stroke={INK} strokeWidth="2" />
+            <circle cx="60" cy="35" r="6" fill="#FFFFFF" stroke={INK} strokeWidth="2" />
+            <circle cx="60" cy="35" r="2.4" fill="#F2B33D" />
+          </g>
+        )}
+        {win(28, 54)}
+        {door()}
+        <rect x="74" y="60" width="22" height="30" rx="1.5" fill={f(pane)} {...thin(2.5)} />
+        {!ghost && (
+          <g>
+            <path d="M78 90 V84 H84 V90 M86 90 V82 H92 V90" fill="#C98B50" {...line(1.4)} />
+            <path d="M81 84 V74 M89 82 V70" stroke="#3D8F3F" strokeWidth="2" />
+            <circle cx="81" cy="72" r="4" fill="#E8577D" {...line(1.2)} />
+            <circle cx="89" cy="68" r="4" fill="#F2B33D" {...line(1.2)} />
+          </g>
+        )}
+        {awning('#3D8F3F')}
+        {!ghost && (
+          <g>
+            <path d="M24 104 L23 94 H33 L32 104 Z M34 104 L33 94 H43 L42 104 Z" fill="#B8C2CC" stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
+            <path d="M26 94 V88 M30 94 V86 M36 94 V87 M40 94 V89" stroke="#3D8F3F" strokeWidth="1.8" />
+            <g {...line(1.2)}>
+              <circle cx="26" cy="86" r="3" fill="#E8577D" />
+              <circle cx="30" cy="84" r="3" fill="#FFFFFF" />
+              <circle cx="36" cy="85" r="3" fill="#7B68C8" />
+              <circle cx="40" cy="87" r="3" fill="#F2B33D" />
+            </g>
           </g>
         )}
       </>
     ),
+    // A town-square fountain: a wide stone basin, a bowl on a column, water spouting up and falling back.
     fountain: (
       <>
-        <ellipse cx="60" cy="96" rx="44" ry="12" fill={f('#7FB6E8')} {...common} />
-        <rect x="54" y="52" width="12" height="44" fill={f('#D8D2C4')} {...common} />
-        <ellipse cx="60" cy="52" rx="22" ry="7" fill={f('#7FB6E8')} {...common} />
-        {!ghost && <path d="M60 46 C56 30 50 26 44 30 M60 46 C64 30 70 26 76 30" fill="none" stroke="#2E86DE" strokeWidth="3" strokeLinecap="round" />}
+        <path d="M14 86 V98 C14 106 106 106 106 98 V86" fill={f(STONE)} {...common} />
+        {!ghost && <path d="M36 92 V102 M60 94 V105 M84 92 V102" {...line(1.5)} />}
+        <ellipse cx="60" cy="86" rx="46" ry="9" fill={f('#E8E2D4')} {...common} />
+        {!ghost && (
+          <g>
+            <ellipse cx="60" cy="86" rx="39" ry="6" fill="#7FB6E8" />
+            <path d="M30 54 C28 64 28 76 30 86 M90 54 C92 64 92 76 90 86" stroke="#2E86DE" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+            <path d="M44 56 C42 66 42 76 44 86 M76 56 C78 66 78 76 76 86" stroke="#7FB6E8" strokeWidth="2" fill="none" strokeLinecap="round" />
+          </g>
+        )}
+        <path d="M54 86 V64 H66 V86 Z" fill={f(STONE)} {...thin(2.5)} />
+        <path d="M51 66 H69" {...thin(2.5)} strokeLinecap="round" />
+        <path d="M36 52 Q60 70 84 52 Z" fill={f(STONE)} {...thin(2.5)} />
+        <ellipse cx="60" cy="52" rx="24" ry="5" fill={f('#7FB6E8')} {...thin(2.5)} />
+        <rect x="57" y="38" width="6" height="14" fill={f(STONE)} {...thin(2)} />
+        <circle cx="60" cy="36" r="4" fill={f(STONE)} {...thin(2)} />
+        {!ghost && (
+          <g>
+            <path d="M60 31 C58 20 50 16 42 22 M60 31 C62 20 70 16 78 22 M60 31 V14" stroke="#2E86DE" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+            <path d="M42 22 C38 28 36 40 37 50 M78 22 C82 28 84 40 83 50" stroke="#7FB6E8" strokeWidth="2" fill="none" strokeLinecap="round" strokeDasharray="3 4" />
+          </g>
+        )}
       </>
     ),
+    // A post office: the post-horn emblem and a red letterbox on the wall by the door.
     post: (
       <>
-        {wall('#FFF4C2')}
-        {roof('#F2B33D')}
-        {door}
-        {!ghost && <rect x="26" y="56" width="18" height="12" fill="#FFFFFF" stroke={INK} strokeWidth="2.5" />}
-        {!ghost && <path d="M26 56 L35 63 L44 56" fill="none" stroke={INK} strokeWidth="2.5" />}
-        {win(76)}
+        {roof(ROOF, 12, 96, 46, 14)}
+        {tiles('M42 26 H78 M32 33 H88 M22 40 H98')}
+        {wall('#FFF0BE')}
+        {!ghost && (
+          <g>
+            <circle cx="60" cy="33" r="9" fill="#1F4E8C" stroke={INK} strokeWidth="2" />
+            <circle cx="56" cy="33" r="3.6" fill="none" stroke="#F2C230" strokeWidth="2" />
+            <path d="M59.6 33 H63 L67.5 29 V37 L63 33" fill="#F2C230" stroke="#F2C230" strokeWidth="1.2" strokeLinejoin="round" />
+          </g>
+        )}
+        {win(28, 54)}
+        {win(78, 52, 16, 12)}
+        {door()}
+        {!ghost && (
+          <g>
+            <path d="M78 90 V72 Q78 68 82 68 H90 Q94 68 94 72 V90 Z" fill="#D63A2F" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
+            <rect x="81" y="73" width="10" height="2.4" rx="1" fill={INK} />
+            <circle cx="86" cy="82" r="2.6" fill="none" stroke="#F2C230" strokeWidth="1.4" />
+            <path d="M86 90 V96" {...line(2.2)} />
+          </g>
+        )}
       </>
     ),
+    // A playground: a swing frame with two seats, a slide with a ladder and a little roof, and a sandpit.
     playground: (
       <>
-        <path d="M22 104 V54 H50 V104" fill="none" stroke={stroke} strokeWidth="4" strokeDasharray={dash} />
-        <path d="M50 54 C76 54 86 90 104 104" fill="none" stroke={ghost ? stroke : '#E8577D'} strokeWidth={ghost ? 4 : 10} strokeLinecap="round" strokeDasharray={dash} />
-        <path d="M22 70 H50 M22 86 H50" stroke={stroke} strokeWidth="3" strokeDasharray={dash} />
+        <path d="M12 50 H46 M12 50 L6 104 M12 50 L18 104 M46 50 L40 104 M46 50 L52 104" fill="none" {...thin(3.2)} strokeLinecap="round" />
+        {!ghost && (
+          <g>
+            <path d="M23 50 V84 M33 50 V84 M27 50 V80 M37 50 V80" stroke="#6B7785" strokeWidth="1.5" />
+            <rect x="20" y="83" width="16" height="4" rx="1.5" fill="#F2B33D" stroke={INK} strokeWidth="1.8" />
+          </g>
+        )}
+        <path d="M62 104 V60 M72 104 V60 M62 94 H72 M62 84 H72 M62 74 H72" fill="none" {...thin(2.6)} strokeLinecap="round" />
+        <path d="M64 60 V48 M84 60 V48" {...thin(2.4)} />
+        <path d="M60 49 L74 38 L88 49 Z" fill={f('#D9573D')} {...thin(2.2)} />
+        <rect x="60" y="59" width="26" height="5" rx="1" fill={f('#C98B50')} {...thin(2)} />
+        {ghost ? (
+          <path d="M84 64 C96 66 98 92 112 100" fill="none" {...thin(4)} strokeLinecap="round" />
+        ) : (
+          <g>
+            <path d="M84 64 C96 66 98 92 112 100" stroke={INK} strokeWidth="12" fill="none" strokeLinecap="round" />
+            <path d="M84 64 C96 66 98 92 112 100" stroke="#2E86DE" strokeWidth="7" fill="none" strokeLinecap="round" />
+          </g>
+        )}
+        <rect x="18" y="96" width="34" height="8" fill={f('#F3DFA2')} {...thin(2.2)} />
+        {!ghost && <path d="M26 99 l3 -2 M38 100 l3 -2" stroke="#C98B50" strokeWidth="1.4" strokeLinecap="round" />}
       </>
     ),
+    // A village school: two floors of windows, the entrance with its clock, steps and the Hungarian flag.
     school: (
       <>
-        {wall('#E3F1FC', 10, 100)}
-        {roof('#2E86DE', 4, 112)}
-        {door}
-        {win(18)}
-        {win(86)}
-        {!ghost && <circle cx="60" cy="32" r="7" fill="#FFFFFF" stroke={INK} strokeWidth="2.5" />}
+        <path d="M6 38 L22 22 H98 L114 38 Z" fill={f('#B8543A')} {...common} />
+        <rect x="10" y="38" width="100" height="66" fill={f('#F3E3C3')} {...common} />
+        {!ghost && <path d="M44 104 V38 M76 104 V38" {...line(2)} />}
+        <path d="M40 40 L60 20 L80 40 Z" fill={f('#F3E3C3')} {...common} />
+        <circle cx="60" cy="31" r="5" fill={f('#FFFFFF')} {...thin(2)} />
+        {!ghost && <path d="M60 31 V28 M60 31 H62.5" {...line(1.3)} strokeLinecap="round" />}
+        {[15, 29, 80, 94].map((x) => (
+          <g key={x}>
+            {win(x, 44, 11, 14)}
+            {win(x, 68, 11, 14)}
+          </g>
+        ))}
+        {win(54, 44, 12, 14)}
+        {!ghost && (
+          <g>
+            <path d="M48 66 V48" {...line(2)} strokeLinecap="round" />
+            <rect x="48" y="48" width="14" height="3.4" fill="#CE2939" />
+            <rect x="48" y="51.4" width="14" height="3.4" fill="#FFFFFF" />
+            <rect x="48" y="54.8" width="14" height="3.4" fill="#3D8F3F" />
+            <rect x="48" y="48" width="14" height="10.2" fill="none" {...line(1.2)} />
+          </g>
+        )}
+        {archDoor(50, 20, 76)}
+        <rect x="46" y="101" width="28" height="4" fill={f(STONE)} {...thin(1.8)} />
       </>
     ),
+    // A town library: columns under a gable with an open book, steps up to a tall door.
     library: (
       <>
-        {wall(CREAM)}
-        {roof('#3D8F3F')}
-        {door}
+        <path d="M14 48 L60 20 L106 48 Z" fill={f('#E9DCC1')} {...common} />
         {!ghost && (
           <g>
-            <rect x="26" y="56" width="6" height="16" fill="#E8577D" />
-            <rect x="33" y="58" width="6" height="14" fill="#2E86DE" />
-            <rect x="40" y="56" width="5" height="16" fill="#F2B33D" />
+            <path d="M26 44 L60 25 L94 44 Z" fill="none" {...line(1.4)} />
+            <path d="M50 40 Q55 36 60 39 Q65 36 70 40 V44 Q65 41 60 44 Q55 41 50 44 Z" fill="#FFFFFF" {...line(1.4)} strokeLinejoin="round" />
+            <path d="M60 39 V44" {...line(1.2)} />
           </g>
         )}
-        {win(76)}
+        <rect x="20" y="54" width="80" height="40" fill={f(CREAM)} {...common} />
+        <rect x="16" y="48" width="88" height="7" fill={f('#E9DCC1')} {...thin(2.5)} />
+        {[24, 38, 75, 89].map((x) => (
+          <rect key={x} x={x} y="55" width="7" height="39" fill={f('#FFFFFF')} {...thin(2)} />
+        ))}
+        {!ghost && <path d="M22 58 H33 M36 58 H47 M73 58 H84 M87 58 H98" {...line(2.2)} />}
+        <path d="M50 94 V72 A10 10 0 0 1 70 72 V94 Z" fill={f('#8A5A3B')} {...common} />
+        {!ghost && <path d="M60 63 V94" {...line(1.6)} />}
+        <rect x="18" y="94" width="84" height="5" fill={f('#E9DCC1')} {...thin(2)} />
+        <rect x="12" y="99" width="96" height="5" fill={f(STONE)} {...thin(2)} />
       </>
     ),
+    // A railway station: the long yellow building, the platform roof, the platform edge and the rails.
     station: (
       <>
-        {wall('#EEF3F9', 8, 104, 52)}
-        <rect x="4" y="40" width="112" height="12" rx="3" fill={f('#4F5F72')} {...common} />
-        {door}
-        {win(18, 62)}
-        {win(86, 62)}
+        <path d="M8 52 L22 36 H98 L112 52 Z" fill={f('#8A4B32')} {...common} />
+        <rect x="14" y="52" width="92" height="44" fill={f('#F1DE9E')} {...common} />
+        <circle cx="60" cy="42" r="7" fill={f('#FFFFFF')} {...thin(2)} />
+        {!ghost && <path d="M60 42 V38 M60 42 H63.5" {...line(1.4)} strokeLinecap="round" />}
+        <path d="M4 62 H116 L112 68 H8 Z" fill={f('#4F5F72')} {...thin(2.5)} />
+        <path d="M14 68 V96 M106 68 V96" {...thin(2.6)} />
+        {[22, 38, 70, 86].map((x) => (
+          <g key={x}>{win(x, 74, 12, 14)}</g>
+        ))}
+        <rect x="52" y="72" width="16" height="24" rx="2" fill={f('#8A5A3B')} {...thin(2.5)} />
+        <rect x="0" y="96" width="120" height="5" fill={f('#C9C2B4')} {...thin(2)} />
         {!ghost && (
           <g>
-            <circle cx="60" cy="30" r="10" fill="#FFFFFF" stroke={INK} strokeWidth="2.5" />
-            <path d="M60 30 V24 M60 30 H65" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+            {[4, 20, 36, 52, 68, 84, 100].map((x) => (
+              <rect key={x} x={x} y="103" width="8" height="3" fill="#8A5A3B" />
+            ))}
+            <path d="M0 104 H120" stroke="#6B7785" strokeWidth="2" />
           </g>
         )}
       </>
     ),
+    // An old town cinema: a stepped front, a marquee of bulbs, film posters beside the doors.
     cinema: (
       <>
-        {wall('#3A2E6B')}
-        {roof(KAKUKK_DEEP)}
-        <rect x="30" y="52" width="60" height="16" rx="3" fill={f('#FFE08A')} {...common} />
-        {sign('MOZI', INK)}
-        {door}
+        <path d="M18 104 V42 H30 V34 H44 V26 H76 V34 H90 V42 H102 V104 Z" fill={f('#3A2E6B')} {...common} />
+        {!ghost && <path d="M60 28 l1.6 3.4 3.7.4 -2.8 2.5 .8 3.7 -3.3 -1.9 -3.3 1.9 .8 -3.7 -2.8 -2.5 3.7 -.4z" fill="#F2C230" />}
+        <rect x="26" y="46" width="68" height="18" rx="2" fill={f('#FFE08A')} {...thin(2.5)} />
+        {!ghost && (
+          <g>
+            <text x="60" y="60" textAnchor="middle" fontFamily="'Baloo 2', sans-serif" fontSize="13" fontWeight="800" fill={INK}>
+              MOZI
+            </text>
+            <g fill="#FFF6CC" {...line(0.8)}>
+              {[31, 41, 79, 89].flatMap((x) => [49, 61].map((y) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.4" />))}
+            </g>
+          </g>
+        )}
+        <rect x="24" y="70" width="18" height="24" rx="1" fill={f('#E8577D')} {...thin(2.2)} />
+        <rect x="78" y="70" width="18" height="24" rx="1" fill={f('#2E86DE')} {...thin(2.2)} />
+        {!ghost && (
+          <g fill="#FFE08A">
+            <path d="M33 76 l1.8 3.6 4 .5 -3 2.8 .8 4 -3.6 -2 -3.6 2 .8 -4 -3 -2.8 4 -.5z" />
+            <path d="M90 78 a6 6 0 1 0 0 10 a5 5 0 1 1 0 -10 Z" />
+          </g>
+        )}
+        <rect x="50" y="72" width="20" height="32" rx="2" fill={f('#C8553D')} {...common} />
+        {!ghost && (
+          <g>
+            <path d="M60 72 V104" {...line(2)} />
+            <rect x="53" y="76" width="5" height="10" fill={pane} {...line(1.2)} />
+            <rect x="62" y="76" width="5" height="10" fill={pane} {...line(1.2)} />
+          </g>
+        )}
       </>
     ),
+    // A clock tower: stone corners, a big clock face with hour marks, the belfry and a green copper spire.
     clock: (
       <>
-        <rect x="40" y="30" width="40" height="74" rx="3" fill={f(CREAM)} {...common} />
-        <path d="M34 32 L60 4 L86 32 Z" fill={f(ROOF)} {...common} />
-        <circle cx="60" cy="52" r="14" fill={f('#FFFFFF')} {...common} />
-        {!ghost && <path d="M60 52 V42 M60 52 H67" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />}
-        <rect x="52" y="82" width="16" height="22" rx="3" fill={f('#8A5A3B')} {...common} />
+        <path d="M40 14 L60 -9 L80 14 Z" fill={f('#3F8F7F')} {...common} />
+        {!ghost && <circle cx="60" cy="-9" r="2.4" fill={BELL} {...line(1.4)} />}
+        <rect x="44" y="14" width="32" height="18" fill={f('#EFE3CC')} {...common} />
+        {!ghost && (
+          <g>
+            <path d="M49 30 V22 A4 4 0 0 1 57 22 V30 Z M63 30 V22 A4 4 0 0 1 71 22 V30 Z" fill="#3A4A63" {...line(1.6)} strokeLinejoin="round" />
+            <path d="M51 30 Q53 25 55 30 Z" fill={BELL} />
+          </g>
+        )}
+        <rect x="38" y="31" width="44" height="5" fill={f('#D8CBB0')} {...thin(2.2)} />
+        <rect x="42" y="36" width="36" height="68" fill={f('#EFE3CC')} {...common} />
+        {!ghost && (
+          <g fill="#D8CBB0" {...line(1.2)}>
+            {[40, 56, 72, 88].map((y) => (
+              <rect key={`l${y}`} x="42" y={y} width="6" height="6" />
+            ))}
+            {[48, 64, 80].map((y) => (
+              <rect key={`r${y}`} x="72" y={y} width="6" height="6" />
+            ))}
+          </g>
+        )}
+        <circle cx="60" cy="54" r="12" fill={f('#FFFFFF')} {...thin(2.5)} />
+        {!ghost && (
+          <g strokeLinecap="round">
+            <path d="M60 43.5 v2.5 M60 62 v2.5 M49.5 54 h2.5 M68 54 h2.5 M54.8 45 l.8 1.4 M65.2 45 l-.8 1.4 M51 48.8 l1.4 .8 M69 48.8 l-1.4 .8 M51 59.2 l1.4 -.8 M69 59.2 l-1.4 -.8 M54.8 63 l.8 -1.4 M65.2 63 l-.8 -1.4" {...line(1.3)} />
+            <path d="M60 54 V46 M60 54 H66" {...line(2.2)} />
+          </g>
+        )}
+        <path d="M56 80 V74 A4 4 0 0 1 64 74 V80 Z" fill={f(pane)} {...thin(1.8)} />
+        {archDoor(52, 16, 86)}
+        <rect x="38" y="100" width="44" height="4" fill={f('#D8CBB0')} {...thin(2)} />
       </>
     )
   };
