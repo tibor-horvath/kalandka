@@ -11,6 +11,7 @@ import { KalandkaIcon, KalandkaWordmark } from '../components/ui';
 import { promptInstall, useInstallState } from '../lib/install';
 import { AGE_BANDS, AVATAR_IDS, type AgeBand } from '../state/profiles';
 import { LegalPage, SOURCE } from './parents/LegalPage';
+import { LicensesPage } from './parents/LicensesPage';
 
 const PrintArea = lazy(async () => ({ default: (await import('./PrintArea')).PrintArea }));
 
@@ -638,9 +639,19 @@ function FirstKid({ onCreate, onCancel }: { onCreate: (kid: KidDraft) => void; o
   );
 }
 
-/** The privacy notice and operator details, open to any visitor in the same calm adult space as the sheets: no gate, it is for grown-ups. */
-function LegalSheet({ onClose }: { onClose: () => void }) {
+type LegalView = 'legal' | 'licenses';
+
+/**
+ * The privacy notice and operator details, open to any visitor in the same calm adult space as the sheets: no gate, it is for grown-ups.
+ * It also holds the open-source licenses, opened from the legal page or straight from the footer.
+ */
+function LegalSheet({ start, onClose }: { start: LegalView; onClose: () => void }) {
   const modal = useModal<HTMLDivElement>();
+  const [view, setView] = useState<LegalView>(start);
+  const main = useRef<HTMLElement>(null);
+  useEffect(() => {
+    main.current?.scrollTo({ top: 0 });
+  }, [view]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -650,13 +661,13 @@ function LegalSheet({ onClose }: { onClose: () => void }) {
   }, [onClose]);
 
   return (
-    <div ref={modal} className="pa pa--print" role="dialog" aria-modal="true" aria-label="Adatkezelés és impresszum">
+    <div ref={modal} className="pa pa--print" role="dialog" aria-modal="true" aria-label={view === 'legal' ? 'Adatkezelés és impresszum' : 'Nyílt forráskódú licencek'}>
       <header className="pa-printbar">
         <div className="pa-nav__brand">
           <KalandkaIcon size={44} />
           <div>
             <div className="pa-nav__title">Jogi információk</div>
-            <div className="pa-nav__sub">Kalandka · adatkezelés és impresszum</div>
+            <div className="pa-nav__sub">Kalandka · {view === 'legal' ? 'adatkezelés és impresszum' : 'nyílt forráskódú licencek'}</div>
           </div>
         </div>
         <button type="button" className="pa-nav__back" onClick={onClose} autoFocus>
@@ -666,8 +677,12 @@ function LegalSheet({ onClose }: { onClose: () => void }) {
           Vissza
         </button>
       </header>
-      <main className="pa-main">
-        <LegalPage />
+      <main className="pa-main" ref={main}>
+        {view === 'legal' ? (
+          <LegalPage onLicenses={() => setView('licenses')} />
+        ) : (
+          <LicensesPage onBack={start === 'legal' ? () => setView('legal') : undefined} />
+        )}
       </main>
     </div>
   );
@@ -800,7 +815,7 @@ function Header({ page, installed, onStart, back }: { page: RefObject<HTMLDivEle
 }
 
 /** Below the last call to action: a wave into the dark footer, the page's links again, the legal links and the maker's badge. */
-function Footer({ page, installed, onLegal }: { page: RefObject<HTMLDivElement | null>; installed: boolean; onLegal: () => void }) {
+function Footer({ page, installed, onLegal }: { page: RefObject<HTMLDivElement | null>; installed: boolean; onLegal: (view: LegalView) => void }) {
   const top = () => scrollToTop(page);
 
   return (
@@ -882,7 +897,7 @@ function Footer({ page, installed, onLegal }: { page: RefObject<HTMLDivElement |
             <h3 id="l-foot-info">Információk</h3>
             <ul>
               <li>
-                <button type="button" className="landing__foot-link" onClick={onLegal}>
+                <button type="button" className="landing__foot-link" onClick={() => onLegal('legal')}>
                   Adatkezelés és impresszum
                 </button>
               </li>
@@ -893,6 +908,11 @@ function Footer({ page, installed, onLegal }: { page: RefObject<HTMLDivElement |
                     <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
                   </svg>
                 </a>
+              </li>
+              <li>
+                <button type="button" className="landing__foot-link" onClick={() => onLegal('licenses')}>
+                  Nyílt forráskódú licencek
+                </button>
               </li>
             </ul>
           </nav>
@@ -920,7 +940,7 @@ function Footer({ page, installed, onLegal }: { page: RefObject<HTMLDivElement |
 export function Landing({ onStart, onResume }: { onStart: (kid: KidDraft) => void; onResume?: () => void }) {
   const [asking, setAsking] = useState(false);
   const [sheetsFor, setSheetsFor] = useState<AgeBand | null>(null);
-  const [legal, setLegal] = useState(false);
+  const [legal, setLegal] = useState<LegalView | null>(null);
   const installed = useInstallState() === 'installed';
   const ask = onResume ?? (() => setAsking(true));
   const back = onResume ? 'Vissza a játékhoz' : undefined;
@@ -1082,7 +1102,7 @@ export function Landing({ onStart, onResume }: { onStart: (kid: KidDraft) => voi
           </section>
         </main>
 
-        <Footer page={page} installed={installed} onLegal={() => setLegal(true)} />
+        <Footer page={page} installed={installed} onLegal={setLegal} />
       </div>
 
       {sheetsFor && (
@@ -1095,7 +1115,7 @@ export function Landing({ onStart, onResume }: { onStart: (kid: KidDraft) => voi
 
       {legal && (
         <div className="landing__print">
-          <LegalSheet onClose={() => setLegal(false)} />
+          <LegalSheet start={legal} onClose={() => setLegal(null)} />
         </div>
       )}
     </>

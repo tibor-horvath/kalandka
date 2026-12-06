@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { thirdPartyNotices } from './scripts/third-party-notices.mjs';
 
 export default defineConfig(({ mode }) => {
   // Public origin for the Open Graph tags in index.html, e.g. SITE_URL=https://www.kalandka.hu.
@@ -14,6 +15,8 @@ export default defineConfig(({ mode }) => {
         name: 'site-url',
         transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', siteUrl)
       },
+      // dist/third-party-notices.json and .txt: the licenses of the packages and fonts the app ships (the licenses page).
+      thirdPartyNotices(),
       VitePWA({
         // A new version waits until the child is back on the home screen (src/lib/update.ts registers it).
         registerType: 'prompt',
@@ -40,9 +43,10 @@ export default defineConfig(({ mode }) => {
         workbox: {
           // Audio and images are listed ahead of use, so recordings or pictures added later work offline too.
           // Plain .woff fonts are left out: every browser that runs the app picks the .woff2.
-          globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,woff2,mp3,m4a,ogg}'],
+          // .json and .txt are the third-party notices, so the licenses page works offline too.
+          globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,woff2,mp3,m4a,ogg,json,txt}'],
           // The link-preview image is only fetched by crawlers, never by the app.
-          globIgnores: ['og.png']
+          globIgnores: ['og.png', 'staticwebapp.config.json']
         }
       })
     ],

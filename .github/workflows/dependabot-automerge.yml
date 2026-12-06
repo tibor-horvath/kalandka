@@ -1,34 +1,33 @@
-# Turn on auto-merge for Dependabot's patch and minor PRs; GitHub squash-merges them once the
-# required checks on main pass. Majors (including a grouped PR that contains one) stay open
-# for a manual review. Needs "Allow auto-merge" in the repo settings and required status checks
-# on main, or auto-merge would merge before CI has run.
-# Plain pull_request, not pull_request_target: a Dependabot-triggered run may raise its own
-# GITHUB_TOKEN permissions, and the job never checks out or runs the PR's code.
+# Approves and queues a squash auto-merge for Dependabot PRs whose every updated dependency is
+# a minor or patch bump (npm and github-actions alike; a grouped PR only when every member
+# qualifies). A major, alone or inside a group, is left for a person, and any auto-merge an
+# earlier run queued for that PR is switched off. See tibor-horvath/ci-toolkit
+# docs/dependabot-automerge.md.
+#
+# `--auto` only merges once the required status checks on main pass, so CI stays the gate.
+# One-time repo setup: "Allow auto-merge", "Allow GitHub Actions to create and approve pull
+# requests", and required CI checks on main.
+#
+# The job runs only when both the PR author and the triggering actor are Dependabot, so a PR a
+# person has pushed to is never merged unseen. No PR code is checked out or run.
 name: Dependabot auto-merge
 
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened]
 
 permissions: {}
 
 jobs:
   automerge:
-    name: Enable auto-merge
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
-    runs-on: ubuntu-latest
+    name: Dependabot automerge
+    uses: tibor-horvath/ci-toolkit/.github/workflows/dependabot-automerge.yml@v2
+    with:
+      update-types: |
+        minor
+        patch
+      # Squash keeps Dependabot's `chore: bump ...` title as the commit on main.
+      merge-method: squash
     permissions:
       contents: write
       pull-requests: write
-    steps:
-      - name: Read update metadata
-        id: meta
-        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
-
-      - name: Enable auto-merge (patch and minor only)
-        if: steps.meta.outputs.update-type == 'version-update:semver-patch' || steps.meta.outputs.update-type == 'version-update:semver-minor'
-        run: gh pr merge --auto --squash "$PR_URL"
-        env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
