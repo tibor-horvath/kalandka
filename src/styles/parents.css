@@ -94,6 +94,8 @@
 .pa-h3 { margin: 6px 0 0; font-size: 16px; font-weight: 800; }
 .pa-legal { margin: 0; font-size: 15px; line-height: 1.5; max-width: 72ch; }
 .pa-legal a, .pa-facts a { color: var(--pa-accent); overflow-wrap: anywhere; }
+/* a link that opens something in place, inside running text */
+.pa-linkbtn { padding: 0; border: none; background: none; font: inherit; color: var(--pa-accent); text-decoration: underline; cursor: pointer; text-align: inherit; }
 .pa-facts { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; font-size: 15px; line-height: 1.4; }
 .pa-facts dt { font-weight: 800; }
 .pa-facts dd { margin: 0; min-width: 0; }
@@ -556,4 +558,32 @@
   .sc__title h1 { font-size: 20px; }
   .sc__title span { font-size: 13px; }
   .sc .sc__pill { padding: 0 14px; }
+}
+
+/* Licenses page (LicensesPage.tsx): one card per group, each component opens on its license text. */
+.lic__back { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.lic__counts { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 10px; }
+.lic__counts li { background: var(--pa-card); border: 1px solid var(--pa-line); border-radius: 999px; padding: 8px 16px; font-size: 15px; color: var(--pa-muted); }
+.lic__counts b { color: var(--pa-ink); }
+.lic__group { gap: 4px; }
+.lic__group-head { display: flex; flex-direction: column; gap: 4px; padding-bottom: 10px; }
+.lic__items { margin: 0; padding: 0; list-style: none; }
+.lic__item { border-top: 1px solid var(--pa-soft); }
+.lic__item summary { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 10px 0; cursor: pointer; list-style: none; }
+.lic__item summary::-webkit-details-marker { display: none; }
+.lic__item summary:focus-visible { outline: 3px solid var(--pa-accent); outline-offset: 2px; border-radius: 8px; }
+.lic__chev { flex: none; color: var(--pa-muted); transition: transform 0.15s; }
+.lic__item[open] .lic__chev { transform: rotate(90deg); }
+.lic__name { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 17px; overflow-wrap: anywhere; }
+.lic__name small { font-size: 14px; color: var(--pa-muted); line-height: 1.4; }
+.lic__chip { flex: none; font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: var(--pa-soft); color: var(--pa-ink); }
+.lic__chip--mit { background: #e6f0fa; color: #164f8a; }
+.lic__chip--ofl { background: #e9f5ea; color: #1f5c22; }
+.lic__chip--apache { background: var(--pa-warn-soft); color: #8a3f06; }
+.lic__body { padding: 0 0 18px 32px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; font-size: 15px; }
+.lic__body a, .lic__link { color: var(--pa-accent); overflow-wrap: anywhere; }
+.lic__copyright { margin: 0; font-weight: 700; }
+.lic__text { align-self: stretch; margin: 0; max-height: 240px; overflow: auto; background: var(--pa-bg); border: 1px solid var(--pa-line); border-radius: 12px; padding: 14px 16px; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+@container pa-main (max-width: 520px) {
+  .lic__body { padding-left: 0; }
 }

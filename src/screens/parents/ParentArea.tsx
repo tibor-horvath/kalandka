@@ -6,6 +6,7 @@ import { KidScope, kidName, useProfiles } from '../../state/profiles';
 import { applyUpdate, checkForUpdate, useUpdateWaiting } from '../../lib/update';
 import { KidsPage } from './KidsPage';
 import { LegalPage } from './LegalPage';
+import { LicensesPage } from './LicensesPage';
 import { LevelsPage } from './LevelsPage';
 import { Overview } from './Overview';
 import { PrintPage } from './PrintPage';
@@ -14,13 +15,13 @@ import { RewardsPage } from './RewardsPage';
 import { SettingsPage } from './SettingsPage';
 import { TimePage } from './TimePage';
 
-/** 'legal' has no menu item: it opens from Settings, so the phone tab bar keeps seven items. */
-export type ParentPage = 'overview' | 'kids' | 'time' | 'levels' | 'rewards' | 'print' | 'settings' | 'legal';
+/** 'legal' and 'licenses' have no menu item: they open from Settings and the legal page, so the phone tab bar keeps seven items. */
+export type ParentPage = 'overview' | 'kids' | 'time' | 'levels' | 'rewards' | 'print' | 'settings' | 'legal' | 'licenses';
 /** Where the area opens: a page, or straight into adding a child (from "Ki játszik?"). */
 export type ParentStart = ParentPage | 'add';
 
 /** Soft hyphens (\u00ad) let the long labels break in two on the phone's seven-tab bar; elsewhere they never show. */
-const PAGES: { id: Exclude<ParentPage, 'legal'>; label: string; icon: ReactNode }[] = [
+const PAGES: { id: Exclude<ParentPage, 'legal' | 'licenses'>; label: string; icon: ReactNode }[] = [
   {
     id: 'overview',
     label: 'Áttekin\u00adtés',
@@ -192,7 +193,7 @@ export function ParentArea({ start = 'overview', onClose, onAbout }: { start?: P
   // Opens on the child who is playing; parents can look at the others without changing who plays.
   const [viewId, setViewId] = useState(profiles.activeId);
   const shownId = profiles.kids.some((k) => k.id === viewId) ? viewId : profiles.activeId;
-  const perKid = page !== 'kids' && page !== 'legal';
+  const perKid = page !== 'kids' && page !== 'legal' && page !== 'licenses';
   const modal = useModal<HTMLDivElement>();
   const main = useRef<HTMLElement>(null);
   // The one-time card on seeds, bolts and stickers; not while a parent came here to add a child.
@@ -259,7 +260,9 @@ export function ParentArea({ start = 'overview', onClose, onAbout }: { start?: P
         </nav>
         <main className="pa-main" ref={main}>
           {page === 'legal' ? (
-            <LegalPage />
+            <LegalPage onLicenses={() => setPage('licenses')} />
+          ) : page === 'licenses' ? (
+            <LicensesPage onBack={() => setPage('legal')} />
           ) : page === 'kids' ? (
             <KidsPage startAdding={start === 'add'} onView={(id, to) => {
                 setViewId(id);
