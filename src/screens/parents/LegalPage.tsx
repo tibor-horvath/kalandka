@@ -152,6 +152,13 @@ export function LegalPage() {
             {SOURCE.repo.replace('https://', '')}
           </a>
         </p>
+        <p className="pa-legal">
+          A Kalandka nyílt forráskódú összetevőket is tartalmaz (például a Baloo 2 és a Nunito betűtípust), ezek saját licencük alatt
+          használhatók:{' '}
+          <a href="/third-party-notices.txt" target="_blank" rel="noreferrer">
+            felhasznált összetevők és licencük
+          </a>
+        </p>
       </section>
     </div>
   );
