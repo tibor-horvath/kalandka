@@ -1042,6 +1042,16 @@ const WOOD_DARK = '#7E5128';
 const STONE = '#B8C2CC';
 const WATER = '#7FB6EE';
 
+/** The pinecone's scales: rows of small diamonds inside its oval, every other row shifted half a scale. */
+const PINECONE_SCALES: [number, number][] = Array.from({ length: 9 }, (_, r) => {
+  const y = 26 + r * 5.2;
+  const t = (y - 44) / 22;
+  const half = 14 * Math.sqrt(Math.max(0, 1 - t * t));
+  const row: [number, number][] = [];
+  for (let x = 40 - half + 3 + (r % 2 ? 0 : 3.5); x <= 40 + half - 3; x += 7) row.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
+  return row;
+}).flat();
+
 const DECOR: Record<DecorId, () => ReactElement> = {
   mushroom: () => (
     <g>
@@ -1061,13 +1071,16 @@ const DECOR: Record<DecorId, () => ReactElement> = {
       <path d="M30 50h20M16 62l20-4M44 62l18-6" stroke="#8A4A1A" strokeWidth="2" strokeLinecap="round" />
     </g>
   ),
+  // A wooden hedgehog house with a sloping roof and a low arched door, heaped with autumn leaves.
   'hedgehog-house': () => (
     <g>
-      <path d="M8 78c0-30 14-46 32-46s32 16 32 46z" fill={WOOD} stroke={WOOD_DARK} strokeWidth="3" />
-      <path d="M14 56h52M10 68h60" stroke={WOOD_DARK} strokeWidth="2.5" />
-      <path d="M28 78V64a12 12 0 0 1 24 0v14z" fill="#4A2F18" />
-      <ellipse cx="22" cy="40" rx="10" ry="5" fill="#C8642A" transform="rotate(-30 22 40)" />
-      <ellipse cx="56" cy="38" rx="10" ry="5" fill="#F2B33D" transform="rotate(26 56 38)" />
+      <rect x="0" y="72" width="80" height="8" fill="#7FB35E" />
+      <rect x="12" y="36" width="56" height="38" fill="#B07A48" />
+      <path d="M12 46 H68 M12 56 H68 M12 66 H68" stroke="#8A5A33" strokeWidth="1.4" />
+      <path d="M18 74 V62 A7 7 0 0 1 32 62 V74 Z" fill="#3A2418" />
+      <path d="M6 38 L74 28 V34 L6 44 Z" fill="#5A4A42" />
+      <g><ellipse cx="22" cy="34" rx="7" ry="3.4" fill="#D9741A" transform="rotate(-15 22 34)" /><ellipse cx="36" cy="31" rx="6" ry="3" fill="#C8553D" transform="rotate(10 36 31)" /><ellipse cx="50" cy="30" rx="7" ry="3.2" fill="#E0A63A" transform="rotate(-8 50 30)" /><ellipse cx="62" cy="27" rx="5.5" ry="2.8" fill="#A0673F" transform="rotate(18 62 27)" /></g>
+      <g><ellipse cx="66" cy="70" rx="7" ry="3.4" fill="#D9741A" transform="rotate(12 66 70)" /><ellipse cx="72" cy="66" rx="5" ry="2.6" fill="#E0A63A" transform="rotate(-20 72 66)" /><ellipse cx="8" cy="70" rx="6" ry="3" fill="#C8553D" transform="rotate(-12 8 70)" /></g>
     </g>
   ),
   'spotted-stone': () => (
@@ -1204,11 +1217,17 @@ const DECOR: Record<DecorId, () => ReactElement> = {
       <path d="M26 70h10" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
     </g>
   ),
+  // A Scots pine cone: woody scales in tight rows, each ending in a small diamond tip.
   pinecone: () => (
     <g>
-      <path d="M40 18v8" stroke="#5E3A22" strokeWidth="3" strokeLinecap="round" />
-      <path d="M40 76c-12 0-18-14-18-28 0-12 8-22 18-22s18 10 18 22c0 14-6 28-18 28z" fill="#8A5A3B" />
-      <path d="M26 42l14 8 14-8M24 54l16 9 16-9M28 66l12 7 12-7" stroke="#5E3A22" strokeWidth="3" fill="none" strokeLinejoin="round" />
+      <path d="M40 22V14" stroke="#5A3A22" strokeWidth="3" strokeLinecap="round" />
+      <ellipse cx="40" cy="44" rx="15" ry="23" fill="#6E4428" />
+      {PINECONE_SCALES.map(([x, y]) => (
+        <g key={`${x}-${y}`}>
+          <path d={`M${x} ${y - 3} l3.4 3 -3.4 3.4 -3.4 -3.4 Z`} fill="#A86E3E" />
+          <path d={`M${x - 1.6} ${y + 0.6} l1.6 1.4 1.6 -1.4`} stroke="#E0B07A" strokeWidth="0.9" fill="none" strokeLinecap="round" />
+        </g>
+      ))}
     </g>
   ),
   stump: () => (
@@ -1255,20 +1274,26 @@ const DECOR: Record<DecorId, () => ReactElement> = {
       ))}
     </g>
   ),
+  // An insect hotel: a roofed wooden frame with rooms of drilled logs, hollow canes, pinecones, straw and a holed brick.
   'bug-hotel': () => (
     <g>
-      <path d="M10 30L40 8l30 22z" fill="#E0533A" />
-      <rect x="14" y="30" width="52" height="48" fill={WOOD} stroke={WOOD_DARK} strokeWidth="2.5" />
-      <path d="M14 46h52M14 62h52M40 30v48" stroke={WOOD_DARK} strokeWidth="2.5" />
-      <g fill="#4A2F18">
-        <circle cx="22" cy="38" r="2.5" />
-        <circle cx="30" cy="40" r="2.5" />
-        <circle cx="50" cy="38" r="2.5" />
-        <circle cx="58" cy="40" r="2.5" />
-        <circle cx="26" cy="54" r="2.5" />
-        <circle cx="54" cy="54" r="2.5" />
-      </g>
-      <path d="M18 66h18M44 66h18M18 72h18M44 72h18" stroke="#E9C08A" strokeWidth="2.5" />
+      <rect x="16" y="72" width="4" height="6" fill="#6E4529" /><rect x="60" y="72" width="4" height="6" fill="#6E4529" />
+      <path d="M6 25 L40 6 L74 25 Z" fill="#C8553D" />
+      <rect x="12" y="23" width="56" height="51" fill="#8A5A3B" />
+      <rect x="16" y="27" width="23" height="18" fill="#6E4529" />
+      <circle cx="27.5" cy="36" r="8" fill="#D9B07A" />
+      <circle cx="27.5" cy="36" r="5" fill="none" stroke="#B08350" strokeWidth="1.2" />
+      <g fill="#3A2418"><circle cx="24" cy="33" r="1.3" /><circle cx="30" cy="34" r="1.3" /><circle cx="27" cy="39" r="1.3" /><circle cx="31" cy="39" r="1" /></g>
+      <rect x="41" y="27" width="23" height="18" fill="#5A3A22" />
+      <g fill="#E2C98A"><circle cx="45.5" cy="31" r="3" /><circle cx="52" cy="31" r="3" /><circle cx="58.5" cy="31" r="3" /><circle cx="48.7" cy="36.5" r="3" /><circle cx="55.3" cy="36.5" r="3" /><circle cx="61" cy="36.5" r="2.6" /><circle cx="45.5" cy="41.5" r="3" /><circle cx="52" cy="41.5" r="3" /><circle cx="58.5" cy="41.5" r="3" /></g>
+      <g fill="#5A3E2A"><circle cx="45.5" cy="31" r="1.3" /><circle cx="52" cy="31" r="1.3" /><circle cx="58.5" cy="31" r="1.3" /><circle cx="48.7" cy="36.5" r="1.3" /><circle cx="55.3" cy="36.5" r="1.3" /><circle cx="45.5" cy="41.5" r="1.3" /><circle cx="52" cy="41.5" r="1.3" /><circle cx="58.5" cy="41.5" r="1.3" /></g>
+      <rect x="16" y="47" width="48" height="11" fill="#6E4529" />
+      <g fill="#A06A3C"><ellipse cx="24" cy="52.5" rx="6" ry="4" /><ellipse cx="38" cy="52.5" rx="6" ry="4" /><ellipse cx="52" cy="52.5" rx="6" ry="4" /></g>
+      <path d="M20 51 l2 1.5 2-1.5 2 1.5 2-1.5 M34 51 l2 1.5 2-1.5 2 1.5 2-1.5 M48 51 l2 1.5 2-1.5 2 1.5 2-1.5" stroke="#6E4529" strokeWidth="1" fill="none" />
+      <rect x="16" y="60" width="23" height="11" fill="#E8C770" />
+      <path d="M18 62 L24 69 M22 61 L30 70 M28 61 L36 70 M33 61 L38 67" stroke="#C9A24A" strokeWidth="1.2" />
+      <rect x="41" y="60" width="23" height="11" fill="#C8553D" />
+      <g fill="#5A2A1E"><circle cx="46" cy="63.5" r="1.3" /><circle cx="52" cy="63.5" r="1.3" /><circle cx="58" cy="63.5" r="1.3" /><circle cx="49" cy="67.5" r="1.3" /><circle cx="55" cy="67.5" r="1.3" /><circle cx="61" cy="67.5" r="1.3" /></g>
     </g>
   ),
   dandelions: () => (
@@ -1371,12 +1396,17 @@ const DECOR: Record<DecorId, () => ReactElement> = {
       <path d="M58 40c-4 7-7 10-7 14a7 7 0 0 0 14 0c0-4-3-7-7-14z" fill={WATER} />
     </g>
   ),
+  // A parasol mushroom: a tall snakeskin stem with a ring and a wide scaly cap.
   toadstool: () => (
     <g>
-      <path d="M38 78V44h4v34z" fill="#F3E6D0" />
-      <path d="M8 46c0-18 14-30 32-30s32 12 32 30z" fill="#F2B33D" />
-      <circle cx="28" cy="34" r="4" fill="#FFFFFF" />
-      <circle cx="50" cy="30" r="4" fill="#FFFFFF" />
+      <ellipse cx="40" cy="75" rx="8" ry="3.5" fill="#E5D8C0" />
+      <path d="M37 75 L38 40 H42 L43 75 Z" fill="#EFE6D6" />
+      <path d="M38 56 l3 -1 M38 62 l3 -1 M38 68 l4 -1 M39 50 l2 -1" stroke="#A88A68" strokeWidth="1.3" strokeLinecap="round" />
+      <path d="M32 45 Q40 49 48 45 L47 50 Q40 53 33 50 Z" fill="#F7F1E6" />
+      <path d="M8 40 Q40 6 72 40 Q40 47 8 40 Z" fill="#E7D6B8" />
+      <path d="M10 40 Q40 46 70 40" stroke="#CDBA98" strokeWidth="1.5" fill="none" />
+      <ellipse cx="40" cy="20" rx="8" ry="4.5" fill="#7A5332" />
+      <g fill="#8A6440"><ellipse cx="28" cy="26" rx="3" ry="1.6" /><ellipse cx="52" cy="26" rx="3" ry="1.6" /><ellipse cx="20" cy="33" rx="2.6" ry="1.4" /><ellipse cx="36" cy="30" rx="2.4" ry="1.3" /><ellipse cx="46" cy="31" rx="2.4" ry="1.3" /><ellipse cx="60" cy="33" rx="2.6" ry="1.4" /><ellipse cx="30" cy="36" rx="2" ry="1.1" /><ellipse cx="52" cy="37" rx="2" ry="1.1" /></g>
     </g>
   ),
   'snail-stairs': () => (
@@ -1387,14 +1417,24 @@ const DECOR: Record<DecorId, () => ReactElement> = {
       <rect x="52" y="22" width="22" height="14" rx="3" />
     </g>
   ),
+  // A painted box beehive: stacked boxes with hand grips, a sloped lid, an entrance slot and a landing board.
   hive: () => (
     <g>
-      <path d="M20 22h40l6 12H14z" fill="#F2C94C" stroke="#C99A12" strokeWidth="2" />
-      <path d="M14 34h52v12H14z" fill="#E0A800" stroke="#C99A12" strokeWidth="2" />
-      <path d="M16 46h48v12H16z" fill="#F2C94C" stroke="#C99A12" strokeWidth="2" />
-      <path d="M18 58h44v14H18z" fill="#E0A800" stroke="#C99A12" strokeWidth="2" />
-      <rect x="34" y="62" width="12" height="10" rx="6" fill="#4A2F18" />
-      <path d="M16 78h48" stroke={WOOD_DARK} strokeWidth="4" strokeLinecap="round" />
+      <rect x="18" y="74" width="4" height="6" fill="#6E4529" /><rect x="58" y="74" width="4" height="6" fill="#6E4529" />
+      <rect x="15" y="70" width="50" height="4" fill="#8A5A3B" />
+      <path d="M14 22 H66 L61 13 H19 Z" fill="#8D99A6" />
+      <rect x="14" y="22" width="52" height="4" fill="#6B7785" />
+      <rect x="18" y="26" width="44" height="18" fill="#F2C75C" />
+      <rect x="34" y="32" width="12" height="4" rx="2" fill="#C99A2E" />
+      <rect x="18" y="44" width="44" height="22" fill="#8FBBE0" />
+      <path d="M18 44 H62" stroke="#5F8DB8" strokeWidth="1.2" />
+      <rect x="34" y="50" width="12" height="4" rx="2" fill="#5F8DB8" />
+      <rect x="28" y="62" width="24" height="3" fill="#2A2420" />
+      <path d="M22 66 H58 L62 70 H18 Z" fill="#C98B50" />
+      <ellipse cx="70" cy="40" rx="3.2" ry="2.2" fill="#D9A441" /><path d="M69 38 v4" stroke="#3B2A1C" strokeWidth="1.2" />
+      <ellipse cx="70.5" cy="37.5" rx="2.2" ry="1.4" fill="#DDEBF5" />
+      <ellipse cx="9" cy="56" rx="3.2" ry="2.2" fill="#D9A441" /><path d="M10 54 v4" stroke="#3B2A1C" strokeWidth="1.2" />
+      <ellipse cx="8.5" cy="53.5" rx="2.2" ry="1.4" fill="#DDEBF5" />
     </g>
   ),
   'honey-pot': () => (
@@ -1572,11 +1612,15 @@ const DECOR: Record<DecorId, () => ReactElement> = {
       <circle cx="40" cy="16" r="5" fill="#F4A3C4" />
     </g>
   ),
+  // A tree hollow: a living trunk with bark, roots and a branch, and an oval hole with a pale rim.
   hollow: () => (
     <g>
-      <rect x="22" y="6" width="36" height="72" rx="6" fill={WOOD} stroke={WOOD_DARK} strokeWidth="2.5" />
-      <ellipse cx="40" cy="36" rx="10" ry="13" fill="#3D2A1A" />
-      <path d="M58 26h14" stroke={WOOD_DARK} strokeWidth="5" strokeLinecap="round" />
+      <path d="M24 0 H56 C55 30 56 56 62 70 C66 75 70 78 76 80 H4 C10 78 14 75 18 70 C24 56 25 30 24 0 Z" fill="#8A6A4A" />
+      <path d="M56 18 L72 10 L74 15 L56 26 Z" fill="#8A6A4A" />
+      <path d="M30 4 C29 14 31 20 30 30 M50 6 C51 14 49 22 50 30 M31 50 C30 58 28 64 24 72 M49 50 C50 58 52 64 56 72 M40 54 V78" stroke="#6E5238" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+      <ellipse cx="40" cy="34" rx="9" ry="12" fill="#C9A274" />
+      <ellipse cx="40" cy="35" rx="6.5" ry="9.5" fill="#2E2018" />
+      <path d="M8 80 C12 74 22 74 26 78 Z M52 79 C58 74 66 75 70 80 Z" fill="#5BAA4A" />
     </g>
   ),
   'moon-lamp': () => (
