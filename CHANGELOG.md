@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.22.0](https://github.com/tibor-horvath/kalandka/compare/v1.21.1...v1.22.0) (2026-12-06)
+
+
+### Added
+
+* Third party notices ([#112](https://github.com/tibor-horvath/kalandka/issues/112)) ([e9366d0](https://github.com/tibor-horvath/kalandka/commit/e9366d026f5dfc912d2f07dd90d33c000de480a3))
+
+
+### Fixed
+
+* Enhance building visuals with new elements and improved structure ([#113](https://github.com/tibor-horvath/kalandka/issues/113)) ([6f9ac6a](https://github.com/tibor-horvath/kalandka/commit/6f9ac6aecbe396a6fe9f0ac6c9c13b916480be73))
+* realistic visitors ([#109](https://github.com/tibor-horvath/kalandka/issues/109)) ([dfe72ea](https://github.com/tibor-horvath/kalandka/commit/dfe72ead0d0b569ac486ed45a241f0ae0570b6a7))
+
 ## [1.21.1](https://github.com/tibor-horvath/kalandka/compare/v1.21.0...v1.21.1) (2026-12-02)
 
 
