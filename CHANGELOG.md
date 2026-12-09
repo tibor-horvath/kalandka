@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.23.0](https://github.com/tibor-horvath/kalandka/compare/v1.22.0...v1.23.0) (2026-12-09)
+
+
+### Added
+
+* add Festőműhely, a fine-motor world with photo-checked worksheets ([#120](https://github.com/tibor-horvath/kalandka/issues/120)) ([ad6cf91](https://github.com/tibor-horvath/kalandka/commit/ad6cf913d84b99039bb4e9c7c4dd71cddeb6a2df))
+* enhance task management and variety across games ([#118](https://github.com/tibor-horvath/kalandka/issues/118)) ([f9c7bd9](https://github.com/tibor-horvath/kalandka/commit/f9c7bd93700382ab11be7c7ca09231602bd04900))
+
 ## [1.22.0](https://github.com/tibor-horvath/kalandka/compare/v1.21.1...v1.22.0) (2026-12-06)
 
 
