@@ -1,6 +1,7 @@
 import { rng } from '../../../lib/rng';
 import { BOARD_W } from './road';
 import { p, resample, type Pt } from './track';
+import { type DotsLevel, DOTS_LEVELS } from './levels';
 
 // Pontról pontra: draw from dot to dot in number order until a picture appears, then it colours in. The dots grow
 // in number (to twenty, as far as the garden counts) and the lines between them have to stay straighter.
@@ -56,22 +57,6 @@ export const DOT_PICTURES: Record<string, DotPicture> = {
   }
 };
 
-export interface DotsLevel {
-  name: string;
-  pictures: string[];
-  /** Half the band around each line, and the dots' radius. */
-  half: number;
-  dot: number;
-}
-
-export const DOTS_LEVELS: DotsLevel[] = [
-  { name: '5–6 pont', pictures: ['house', 'gem', 'tent'], half: 42, dot: 26 },
-  { name: '7–9 pont', pictures: ['crown', 'fish', 'boat'], half: 36, dot: 23 },
-  { name: '10–12 pont', pictures: ['star', 'heart', 'mushroom'], half: 31, dot: 21 },
-  { name: '13–15 pont', pictures: ['rocket', 'home', 'tree'], half: 27, dot: 19 },
-  { name: '16–20 pont', pictures: ['sun', 'flower', 'castle'], half: 24, dot: 17 }
-];
-
 /** The picture's box on the board: 440 tall, centred. */
 const SIZE = 4.6;
 const OX = BOARD_W / 2 - 50 * SIZE;
@@ -111,3 +96,5 @@ export function buildDots(level: number, round: number): DotsRound {
 export function dotsReached(marks: number[], idx: number): number {
   return marks.filter((m) => m <= idx).length;
 }
+
+export { type DotsLevel, DOTS_LEVELS };

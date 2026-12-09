@@ -271,7 +271,8 @@
 @keyframes landing-check { from { stroke-dashoffset: 44; } }
 
 .landing__in { animation: landing-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms) backwards; }
-/* The hero heading is the page's largest paint: it rises in without fading, so it is on screen from the first frame. */
+/* The hero's heading and lead are the page's largest paints (which one depends on the text and the screen): they rise
+   in without fading, so they are on screen from the first frame. */
 .landing__in--solid { animation-name: landing-rise-solid; }
 .landing__in--bar { animation: landing-drop 0.35s ease-out backwards; }
 .landing__pop { animation: landing-pop 0.62s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms) backwards; }

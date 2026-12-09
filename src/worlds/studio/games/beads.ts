@@ -1,6 +1,7 @@
 import { rng } from '../../../lib/rng';
 import { BOARD_H, BOARD_W } from './road';
 import { p, type Pt } from './track';
+import { type BeadsLevel, BEADS_LEVELS } from './levels';
 
 // Gyöngyfűzés: thread beads onto a string in the order on the pattern card, by carrying each one to the needle's tip
 // and letting go there. The beads get smaller, the tip's landing ring narrower and the tray fuller level by level:
@@ -17,27 +18,6 @@ export const BEAD_COLORS = {
 
 export type BeadColor = keyof typeof BEAD_COLORS;
 const COLORS = Object.keys(BEAD_COLORS) as BeadColor[];
-
-export interface BeadsLevel {
-  name: string;
-  /** Beads to thread. */
-  count: number;
-  /** A bead's radius, and the landing ring's at the needle's tip. */
-  bead: number;
-  target: number;
-  /** Beads in the tray that are not on the card. */
-  extra: number;
-  /** The card repeats a short pattern (two or three colours over and over). */
-  repeat?: boolean;
-}
-
-export const BEADS_LEVELS: BeadsLevel[] = [
-  { name: 'Nagy gyöngyök, három', count: 3, bead: 44, target: 74, extra: 0 },
-  { name: 'Nagy gyöngyök, öt', count: 5, bead: 40, target: 60, extra: 1 },
-  { name: 'Kisebb gyöngyök', count: 5, bead: 32, target: 46, extra: 2 },
-  { name: 'Apró gyöngyök', count: 6, bead: 26, target: 36, extra: 3 },
-  { name: 'Ismétlődő minta, apró gyöngyök', count: 8, bead: 24, target: 32, extra: 3, repeat: true }
-];
 
 /** Where the needle's tip is: the beads land there, then slide along the string to the right. */
 export const NEEDLE: Pt = p(190, 250);
@@ -116,3 +96,5 @@ export function threadedAt(n: number, bead: number): Pt {
 export function beadStars(misses: number): 1 | 2 | 3 {
   return misses === 0 ? 3 : misses <= 2 ? 2 : 1;
 }
+
+export { type BeadsLevel, BEADS_LEVELS };

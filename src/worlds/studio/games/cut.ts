@@ -1,5 +1,6 @@
 import { rng } from '../../../lib/rng';
 import { arc, p, resample, type Pt } from './track';
+import { type CutKind, type CutLevel, CUT_LEVELS } from './levels';
 
 // Ollócska: lead the scissors along the dashed line on a sheet of paper, edge to edge, until the sheet falls in two;
 // on the top level the scissors go round a shape and cut it out. The line is narrower than Vonalvarázs's, and the
@@ -7,22 +8,6 @@ import { arc, p, resample, type Pt } from './track';
 
 /** The sheet of paper on the board. */
 export const PAPER = { x: 110, y: 50, w: 780, h: 460 };
-
-export type CutKind = 'straight' | 'slant' | 'corner' | 'wave' | 'hills' | 'zigzag' | 'teeth' | 'circle' | 'heart' | 'star';
-
-export interface CutLevel {
-  name: string;
-  kinds: CutKind[];
-  half: number;
-}
-
-export const CUT_LEVELS: CutLevel[] = [
-  { name: 'Egyenes vágás', kinds: ['straight'], half: 32 },
-  { name: 'Ferde és törött vágás', kinds: ['slant', 'corner'], half: 28 },
-  { name: 'Hullámos vágás', kinds: ['wave', 'hills'], half: 25 },
-  { name: 'Cikcakk vágás', kinds: ['zigzag', 'teeth'], half: 22 },
-  { name: 'Körbevágás', kinds: ['circle', 'heart', 'star'], half: 22 }
-];
 
 /** What comes off the sheet: a shape cut out, or the sheet cut in two. */
 export const CUT_SHAPES: Partial<Record<CutKind, string>> = { circle: 'kört', heart: 'szívet', star: 'csillagot' };
@@ -107,3 +92,4 @@ export function halves(pts: Pt[]): [Pt[], Pt[]] {
   return [top, bottom];
 }
 
+export { type CutKind, type CutLevel, CUT_LEVELS };

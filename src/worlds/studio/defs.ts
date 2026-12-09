@@ -1,9 +1,5 @@
 import type { GameDefsOf } from '../types';
-import { BEADS_LEVELS } from './games/beads';
-import { CUT_LEVELS } from './games/cut';
-import { DOTS_LEVELS } from './games/dots';
-import { LINES_LEVELS } from './games/lines';
-import { ROAD_LEVELS } from './games/road';
+import { BEADS_LEVELS, CUT_LEVELS, DOTS_LEVELS, LINES_LEVELS, ROAD_LEVELS } from './games/levels';
 
 // What shared code needs to know about each Festőműhely game (see worlds/types.ts). A drawing task "needed help"
 // when the child asked to be shown the way, or when much of the line went outside the band (see neededHelp).

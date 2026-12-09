@@ -1,26 +1,11 @@
 import { rng } from '../../../lib/rng';
 import { BOARD_H, BOARD_W } from './road';
 import { arc, join, p, resample, smooth, type Pt } from './track';
+import { type LineKind, type LinesLevel, LINES_LEVELS } from './levels';
 
 // Vonalvarázs: the strokes that come before writing, painted along a dotted guide: straight lines, arches and waves,
 // zigzags and steps, loops, and last the spiral. Each is one stroke from its green start to its end, left to right
 // the way writing goes (a spiral winds inwards).
-
-export type LineKind = 'flat' | 'down' | 'up' | 'stand' | 'wave' | 'bridges' | 'cups' | 'zigzag' | 'steps' | 'castle' | 'loops' | 'spring' | 'spiral';
-
-export interface LinesLevel {
-  name: string;
-  kinds: LineKind[];
-  half: number;
-}
-
-export const LINES_LEVELS: LinesLevel[] = [
-  { name: 'Egyenes vonalak', kinds: ['flat', 'down', 'up', 'stand'], half: 34 },
-  { name: 'Ívek és hullámok', kinds: ['wave', 'bridges', 'cups'], half: 31 },
-  { name: 'Cikcakk és lépcső', kinds: ['zigzag', 'steps', 'castle'], half: 28 },
-  { name: 'Hurkok', kinds: ['loops', 'spring'], half: 26 },
-  { name: 'Csiga és vegyes vonalak', kinds: ['spiral', 'wave', 'zigzag', 'loops', 'castle', 'bridges'], half: 24 }
-];
 
 /** What Pötty calls each line. */
 export const LINE_NAMES: Record<LineKind, string> = {
@@ -142,3 +127,5 @@ export function buildLines(level: number, round: number): LinesRound {
   const kind = level === LINES_LEVELS.length - 1 ? lv.kinds[Math.floor(rng(round * 17 + 5)() * lv.kinds.length)] : lv.kinds[round % lv.kinds.length];
   return { kind, pts: linePath(kind), half: lv.half };
 }
+
+export { type LineKind, type LinesLevel, LINES_LEVELS };

@@ -972,7 +972,7 @@ export function Landing({ onStart, onResume }: { onStart: (kid: KidDraft) => voi
                 <h1 className="landing__in landing__in--solid">
                   Számolás, logika, programozás és az óra – játszva, kudarc nélkül.
                 </h1>
-                <p className="landing__lead landing__in" style={delay(280)}>
+                <p className="landing__lead landing__in landing__in--solid" style={delay(280)}>
                   Fejlesztő játékok tabletre és telefonra. Csepi, a vízcsepp a Számkertben, Csavar, a robot a Műhelyben, Kakukk, a kakukk az Óratoronyban, Pötty, a katica pedig a Festőműhelyben várja a gyerkőcöket. Ők választanak szigetet, a feladatok
                   nehézsége pedig észrevétlenül alkalmazkodik hozzájuk.
                 </p>

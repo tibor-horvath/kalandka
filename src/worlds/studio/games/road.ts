@@ -1,5 +1,6 @@
 import { rng } from '../../../lib/rng';
 import { arc, join, p, resample, smooth, type Pt } from './track';
+import { type RoadLevel, ROAD_LEVELS } from './levels';
 
 // Kanyargós út: drive Pötty's little paint car along a winding road, from the start to the flag. The road narrows
 // and bends more level by level; a car that leaves the road still drives on, only that stretch counts as off it.
@@ -7,25 +8,6 @@ import { arc, join, p, resample, smooth, type Pt } from './track';
 /** The board every Festőműhely game draws on. */
 export const BOARD_W = 1000;
 export const BOARD_H = 560;
-
-export interface RoadLevel {
-  name: string;
-  /** Half the road's width. */
-  half: number;
-  /** Turns of the road between start and flag, and how far up and down they swing (0 … 1 of the board). */
-  bends: number;
-  swing: number;
-  /** A road that winds back and forth across the board in hairpins. */
-  hairpins?: boolean;
-}
-
-export const ROAD_LEVELS: RoadLevel[] = [
-  { name: 'Széles, egyenes út', half: 54, bends: 1, swing: 0.12 },
-  { name: 'Széles, kanyargós út', half: 48, bends: 3, swing: 0.5 },
-  { name: 'Keskenyebb út', half: 38, bends: 3, swing: 0.6 },
-  { name: 'Hullámos út', half: 31, bends: 5, swing: 0.7 },
-  { name: 'Szűk szerpentin', half: 26, bends: 0, swing: 0, hairpins: true }
-];
 
 export interface RoadRound {
   pts: Pt[];
@@ -74,3 +56,5 @@ export function buildRoad(level: number, round: number): RoadRound {
   // Mirrored, the road starts on the right and runs to the left.
   return { pts: leftward ? pts.map((q) => p(BOARD_W - q.x, q.y)) : pts, half: lv.half, leftward };
 }
+
+export { type RoadLevel, ROAD_LEVELS };
