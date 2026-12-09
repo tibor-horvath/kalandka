@@ -50,6 +50,11 @@ export default defineConfig(({ mode }) => {
         }
       })
     ],
+    build: {
+      // Fonts always ship as files: Vite would inline the ~1 kB ő ű subsets (src/assets/fonts) as data: URLs,
+      // which the CSP's font-src 'self' (public/staticwebapp.config.json) blocks, so ő and ű fell back to another font.
+      assetsInlineLimit: (file: string) => (file.endsWith('.woff2') ? false : undefined)
+    },
     test: {
       environment: 'node'
     }
