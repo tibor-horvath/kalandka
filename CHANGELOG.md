@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.23.3](https://github.com/tibor-horvath/kalandka/compare/v1.23.2...v1.23.3) (2026-12-09)
+
+
+### Fixed
+
+* increase timeout for answer links tests to improve reliability ([1df24eb](https://github.com/tibor-horvath/kalandka/commit/1df24eb0e6aafcb84e69363a47cf5415e5fcff99))
+
 ## [1.23.2](https://github.com/tibor-horvath/kalandka/compare/v1.23.1...v1.23.2) (2026-12-09)
 
 
