@@ -804,7 +804,7 @@ h1, h2, p { margin: 0; }
 .oops__ground { position: absolute; left: 0; bottom: 0; width: 100%; height: clamp(150px, 27vh, 220px); display: block; pointer-events: none; }
 .oops__main { position: relative; display: flex; flex-direction: column; align-items: center; gap: clamp(32px, 6.5vh, 56px); max-width: 100%; }
 .oops__guide { display: flex; align-items: center; gap: clamp(24px, 3vw, 36px); max-width: 100%; }
-.oops__csepi { flex: none; width: clamp(120px, 24vmin, 200px); height: auto; }
+.oops__figure { flex: none; width: clamp(120px, 24vmin, 200px); height: auto; }
 .oops__bubble { --bubble-bg: var(--oops-tint); position: relative; min-width: 0; display: flex; align-items: center; gap: 28px; padding: 30px 34px 30px 40px; border-radius: 32px; background: var(--bubble-bg); color: var(--oops-ink); }
 .oops__bubble::before { content: ''; position: absolute; left: -12px; top: 50%; width: 26px; height: 26px; margin-top: -13px; border-radius: 4px; background: var(--bubble-bg); transform: rotate(45deg); }
 .oops__bubble--going { --bubble-bg: var(--good-tint); color: var(--leaf-deep); padding-right: 40px; }

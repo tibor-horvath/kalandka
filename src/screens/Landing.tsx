@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useRef, useState, type CSSProperties, type R
 import { Bee, PatternFlower, RoundFlower, Seed, SmallPot, Sprout } from '../worlds/garden/art';
 import { Csepi } from '../components/Csepi';
 import { Bolt, CodeArt, Csavar, FixArt, MirrorArt, PathArt, ScaleArt, SeqArt, SortArt } from '../worlds/robot/art';
+import { BeadsArt, CutArt, DotsArt, LinesArt, Potty, RoadArt } from '../worlds/studio/art';
 import { Bell, DayArt, DigiArt, Kakukk, ReadArt, SandArt, SeasonArt, SetArt, SleepArt } from '../worlds/tower/art';
 import { DotFace } from '../worlds/garden/seeds';
 import { Avatar } from '../components/avatars';
@@ -101,6 +102,14 @@ const TOWER_GAMES: [string, string, ReactNode][] = [
   ['Homokóra', 'Mi tart tovább: egy pillanat, néhány perc vagy órák?', <SandArt />]
 ];
 
+const STUDIO_GAMES: [string, string, ReactNode][] = [
+  ['Kanyargós út', 'Vonalvezetés a sávon belül, egyre szűkülő úton.', <RoadArt />],
+  ['Vonalvarázs', 'Írás előtti alapvonalak: hullám, cikcakk, hurok, csiga.', <LinesArt />],
+  ['Ollócska', 'Vágás a vonalon: egyenes, hullámos, majd körbe.', <CutArt />],
+  ['Pontról pontra', 'Számok sorban 20-ig, egyenes vonallal összekötve.', <DotsArt />],
+  ['Gyöngyfűzés', 'Minta másolása és pontos mozdulat a tűhegyig.', <BeadsArt />]
+];
+
 const HIGHLIGHTS = ['Internet nélkül is működik', 'Nincs szükség fiókra', 'Minden adat a készüléken marad'];
 
 // The page's own sections, for the header's links and the phone menu; each id is a heading or section below.
@@ -108,7 +117,7 @@ const NAV: { id: string; label: string; sub: string; tone: string; icon: ReactNo
   {
     id: 'l-worlds',
     label: 'Játékok',
-    sub: 'Három sziget, huszonegy játék',
+    sub: 'Négy sziget, huszonhat játék',
     tone: 'drop',
     icon: (
       <>
@@ -155,7 +164,7 @@ const PRINCIPLES: { title: string; text: string; tone: string; icon: ReactNode }
   },
   {
     title: 'Nem baj, ha még nem tud olvasni',
-    text: 'Csepi, Csavar és Kakukk magyarul mondja el a feladatokat. A gyerkőcök a saját figurájukat keresik a képernyőn, nem a nevüket kell kiolvasniuk.',
+    text: 'Csepi, Csavar, Kakukk és Pötty magyarul mondja el a feladatokat. A gyerkőcök a saját figurájukat keresik a képernyőn, nem a nevüket kell kiolvasniuk.',
     tone: 'drop',
     icon: <path d="M5 10v4M9 7v10M13 9v6M17 6v12M21 10v4" />
   }
@@ -210,19 +219,20 @@ const STORY: { title: string; text: string; tone: string; art: ReactNode }[] = [
   { title: 'Ezért kicsiben kezdjük.', text: 'Egy kis feladat, egy kis bátorság, egy kis siker. Lépésről lépésre.', tone: 'good', art: <Sprout /> },
   {
     title: 'Minden sziget egy kis kaland.',
-    text: 'Csepi a Számkertben, Csavar a Műhelyben, Kakukk az Óratoronyban vár. Bármelyik szigetre evezhetsz, amelyikhez épp kedved van.',
+    text: 'Csepi a Számkertben, Csavar a Műhelyben, Kakukk az Óratoronyban, Pötty a Festőműhelyben vár. Bármelyik szigetre evezhetsz, amelyikhez épp kedved van.',
     tone: 'sky',
     art: (
       <>
         <Csepi mood="smile" width={56} />
         <Csavar mood="smile" width={56} />
         <Kakukk mood="smile" width={48} />
+        <Potty mood="smile" width={44} />
       </>
     )
   },
   {
     title: 'Sok kis kalandból lesz a nagy felfedező.',
-    text: 'Mag, csavar vagy harang – minden jó megoldás gyűlik, és mind megmarad. Holnap jöhet a következő kaland.',
+    text: 'Mag, csavar, harang vagy festék – minden jó megoldás gyűlik, és mind megmarad. Holnap jöhet a következő kaland.',
     tone: 'sun',
     art: (
       <>
@@ -445,7 +455,7 @@ function Sheets({ onOpen }: { onOpen: (age: AgeBand) => void }) {
           </p>
           <h2 id="l-sheets-title">Nyomtatható feladatlapok percek alatt</h2>
           <p className="landing__sheets-lead">
-            Mind a huszonegy játékunk kinyomtatható A4-es feladatlapként – regisztráció és profil nélkül, akár most rögtön. Csak válaszd ki, hány éves a gyerkőc, és máris a neki megfelelő
+            Mind a huszonhat játékunk kinyomtatható A4-es feladatlapként – regisztráció és profil nélkül, akár most rögtön. Csak válaszd ki, hány éves a gyerkőc, és máris a neki megfelelő
             szintű feladatok nyílnak meg. A lapokat úgy terveztük, hogy fekete-fehér nyomtatón is tökéletesen olvashatók legyenek.
           </p>
           <div className="landing__ages" role="radiogroup" aria-labelledby="l-sheets-age">
@@ -962,8 +972,8 @@ export function Landing({ onStart, onResume }: { onStart: (kid: KidDraft) => voi
                 <h1 className="landing__in landing__in--solid">
                   Számolás, logika, programozás és az óra – játszva, kudarc nélkül.
                 </h1>
-                <p className="landing__lead landing__in" style={delay(280)}>
-                  Fejlesztő játékok tabletre és telefonra. Csepi, a vízcsepp a Számkertben, Csavar, a robot a Műhelyben, Kakukk, a kakukk pedig az Óratoronyban várja a gyerkőcöket. Ők választanak szigetet, a feladatok
+                <p className="landing__lead landing__in landing__in--solid" style={delay(280)}>
+                  Fejlesztő játékok tabletre és telefonra. Csepi, a vízcsepp a Számkertben, Csavar, a robot a Műhelyben, Kakukk, a kakukk az Óratoronyban, Pötty, a katica pedig a Festőműhelyben várja a gyerkőcöket. Ők választanak szigetet, a feladatok
                   nehézsége pedig észrevétlenül alkalmazkodik hozzájuk.
                 </p>
                 <StartButton onStart={ask} className="landing__in" style={delay(360)}>
@@ -983,6 +993,9 @@ export function Landing({ onStart, onResume }: { onStart: (kid: KidDraft) => voi
                 <div className="landing__island landing__island--tower landing__pop" style={delay(300)}>
                   <Kakukk mood="cheer" width={124} className="landing__hop" />
                 </div>
+                <div className="landing__island landing__island--studio landing__pop" style={delay(360)}>
+                  <Potty mood="cheer" width={112} className="landing__hop landing__hop--late" />
+                </div>
                 <div className="landing__island landing__island--garden landing__pop" style={delay(420)}>
                   <Csepi mood="cheer" width={150} className="landing__hop" />
                 </div>
@@ -998,7 +1011,7 @@ export function Landing({ onStart, onResume }: { onStart: (kid: KidDraft) => voi
           <section className="landing__section" aria-labelledby="l-worlds">
             <div className="landing__wrap">
               <h2 id="l-worlds" className="landing__reveal">
-                Három sziget, huszonegy játék
+                Négy sziget, huszonhat játék
               </h2>
               <p className="landing__intro landing__reveal">Nincsenek lezárt világok, a gyerkőcök szabadon evezhetnek bármelyik szigetre. Az app mindig ott nyílik meg, ahol legutóbb jártak.</p>
               <div className="landing__worlds">
@@ -1039,6 +1052,19 @@ export function Landing({ onStart, onResume }: { onStart: (kid: KidDraft) => voi
                   <GameList games={TOWER_GAMES} />
                   <p>
                     <b>A jutalom:</b> minden második jó válasz egy harangot ér, amiből a gyerkőc felépíti a Kisváros házait a toronyóra körül.
+                  </p>
+                </article>
+                <article className="landing__world landing__world--studio landing__reveal">
+                  <div className="landing__world-head">
+                    <Potty mood="smile" width={60} />
+                    <div>
+                      <h3>Festőműhely</h3>
+                      <p>Pöttyel · ügyes kéz, vonalak, írás előtt</p>
+                    </div>
+                  </div>
+                  <GameList games={STUDIO_GAMES} />
+                  <p>
+                    <b>A jutalom:</b> minden második feladat egy festéket ér, amivel a gyerkőc kifesti és bekeretezi a Képtár képeit. Tollal (stylusszal) a legjobb, de ujjal is megy.
                   </p>
                 </article>
               </div>

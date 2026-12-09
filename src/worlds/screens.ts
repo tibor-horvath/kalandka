@@ -3,6 +3,7 @@ import type { HubActions } from '../components/WorldHub';
 import { gardenScreens } from './garden/ui';
 import type { GameId, GameIdOf, WorldId } from './index';
 import { robotScreens } from './robot/ui';
+import { studioScreens } from './studio/ui';
 import { towerScreens } from './tower/ui';
 
 // Each world's screens, for App: its home screen, its reward place and its games. Only App reads this list, so the
@@ -24,7 +25,8 @@ export interface WorldScreens<W extends WorldId> {
 export const WORLD_SCREENS: { [W in WorldId]: WorldScreens<W> } = {
   garden: gardenScreens,
   robot: robotScreens,
-  tower: towerScreens
+  tower: towerScreens,
+  studio: studioScreens
 };
 
 /** Each game's screen, whichever world it is in. App keys it by the game's round, so every task starts with fresh state. */

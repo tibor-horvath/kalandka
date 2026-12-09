@@ -70,15 +70,15 @@
 .px-caption { font-size: 9.5pt; font-weight: 700; color: #4a5e70; }
 .px-tip { margin: auto 0 0; padding: 3mm 4mm; border-radius: 3mm; background: #f4f7fa; font-size: 10.5pt; line-height: 1.35; }
 
-.px-tents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10mm; justify-items: center; }
+.px-tents { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4mm; justify-items: center; }
 .px-tent-wrap { display: flex; flex-direction: column; align-items: center; gap: 1.5mm; }
-.px-tent { width: 56mm; height: 186mm; box-sizing: border-box; display: flex; flex-direction: column; border: 0.6mm dashed #10233a; border-radius: 6mm; }
+.px-tent { width: 44mm; height: 186mm; box-sizing: border-box; display: flex; flex-direction: column; border: 0.6mm dashed #10233a; border-radius: 6mm; }
 .px-tent__half { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5mm; }
 .px-tent__half--back { transform: rotate(180deg); }
 .px-tent__half b { font-family: var(--display); font-size: 22pt; font-weight: 800; line-height: 1; }
-.px-tent .px-guide { width: 44mm; height: 68mm; }
+.px-tent .px-guide { width: 36mm; height: 62mm; }
 /* Kakukk's viewBox is padded, so his box may overflow the tent; the bird itself stays inside the cut line. */
-.px-tent .px-guide--kakukk { flex: none; width: 58mm; height: 75mm; }
+.px-tent .px-guide--kakukk { flex: none; width: 42mm; height: 66mm; }
 .px-fold { position: relative; height: 0; border-top: 0.5mm dashed #8fa3b8; }
 .px-fold span { position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%); padding: 0 2.5mm; background: #ffffff; font-size: 9.5pt; font-weight: 700; color: #4a5e70; white-space: nowrap; }
 .px-steps { margin-top: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4mm; }
@@ -155,6 +155,7 @@
 .ps-w--garden { --w-fill: #2f7d32; --w-soft: #e4f4da; }
 .ps-w--robot { --w-fill: #0c6e6a; --w-soft: #ddf3f1; }
 .ps-w--tower { --w-fill: #5b4b9a; --w-soft: #ece8f7; }
+.ps-w--studio { --w-fill: #c03a52; --w-soft: #fbe3e7; }
 .ps-w--extras { --w-fill: #8a5a2e; --w-soft: #f6eedf; }
 .ps-card .pa-dots i.is-done, .ps-settings .pa-dots i.is-done { background: var(--w-fill); opacity: 0.45; }
 .ps-card .pa-dots i.is-now, .ps-settings .pa-dots i.is-now { background: var(--w-fill); }

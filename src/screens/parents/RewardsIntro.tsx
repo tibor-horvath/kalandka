@@ -4,6 +4,7 @@ import { readKey, writeKey } from '../../lib/storage';
 import { Seed } from '../../worlds/garden/art';
 import { Bolt } from '../../worlds/robot/art';
 import { Bell } from '../../worlds/tower/art';
+import { PaintDrop } from '../../worlds/studio/art';
 
 // The first time a grown-up opens the parents' corner on this device, one card explains seeds, bolts and
 // stickers in three lines, and points to the Jutalmak page for the rest. It belongs to the device, not to
@@ -42,10 +43,11 @@ export function RewardsIntro({ onClose, onMore }: { onClose: () => void; onMore:
               <Seed size={34} />
               <Bolt size={34} />
               <Bell size={34} />
+              <PaintDrop size={34} />
             </span>
-            <b>Feladatért mag, csavar vagy harang</b>
+            <b>Feladatért mag, csavar, harang vagy festék</b>
             <span>
-              A kertben {tasksPerReward('garden')} megoldott feladat 1 mag, a műhelyben {tasksPerReward('robot')} kör 1 csavar, az Óratoronyban {tasksPerReward('tower')} feladat 1 harang. Ebből ültet, robotot és várost épít.
+              A kertben {tasksPerReward('garden')} megoldott feladat 1 mag, a műhelyben {tasksPerReward('robot')} kör 1 csavar, az Óratoronyban {tasksPerReward('tower')} feladat 1 harang, a Festőműhelyben {tasksPerReward('studio')} feladat 1 festék. Ebből ültet, robotot és várost épít, képet fest.
             </span>
           </li>
           <li className="pa-intro__step pa-intro__step--sticker">

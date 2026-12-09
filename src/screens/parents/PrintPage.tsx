@@ -14,6 +14,7 @@ import { PageCheck } from './PageCheck';
 import { WORLDS, currentWorld, type WorldId } from '../../state/worlds';
 import { GAME_IDS, type GameId } from '../../state/games';
 import { GAME_DEFS } from '../../worlds/defs';
+import { WORLD_MARKS } from '../../worlds/marks';
 import { ScanSheet } from './ScanSheet';
 import { Check } from './controls';
 
@@ -21,11 +22,15 @@ import { Check } from './controls';
 const SHEET_PX = 793.7;
 const SHEET_RATIO = 297 / 210;
 
+/** A game's task drawn small for its card, where its world has one (the Festőműhely's lines and roads). */
+const SHEET_TASKS: Partial<Record<PrintId, ReactNode>> = Object.assign({}, ...Object.values(WORLD_MARKS).map((m) => m.sheetTasks ?? {}));
+
 /** Each sheet's tile on the shelf: a game's from its definition, a mixed round's with its guide. */
 const TILES: Record<PrintId, { glyph: ReactNode; tile: string }> = {
   mixgarden: { glyph: <MixArt guide="csepi" size={44} />, tile: 'pa-tile--sun' },
   mixrobot: { glyph: <MixArt guide="csavar" size={44} />, tile: 'pa-tile--sun' },
   mixtower: { glyph: <MixArt guide="kakukk" size={44} />, tile: 'pa-tile--sun' },
+  mixstudio: { glyph: <MixArt guide="potty" size={44} />, tile: 'pa-tile--sun' },
   ...(Object.fromEntries(GAME_IDS.map((id) => [id, { glyph: GAME_DEFS[id].look.sheetGlyph ?? GAME_DEFS[id].look.glyph, tile: GAME_DEFS[id].look.tile }])) as Record<GameId, { glyph: string; tile: string }>)
 };
 
@@ -480,6 +485,14 @@ function ShelfIcon({ id }: { id: Shelf }) {
           <path d="M5 21h14" />
         </>
       )}
+      {id === 'studio' && (
+        <>
+          <path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-2 0-1.1-.9-1.6-.9-2.6 0-1 .8-1.6 1.9-1.6H17a4 4 0 0 0 4-4c0-4.2-4-7.8-9-7.8z" />
+          <circle cx="7.5" cy="11" r="1.2" />
+          <circle cx="10" cy="7" r="1.2" />
+          <circle cx="15" cy="7.5" r="1.2" />
+        </>
+      )}
       {id === 'extras' && (
         <>
           <circle cx="6" cy="6" r="3" />
@@ -594,7 +607,7 @@ export function PrintPage({ kidId, guestAge, canMark }: { kidId: string; guestAg
             const level = savedChoice(kidId, s.id)?.level ?? s.current(progress);
             return (
               <article key={s.id} className="ps-card">
-                <Thumb tile={TILES[s.id].tile} glyph={TILES[s.id].glyph} />
+                <Thumb tile={TILES[s.id].tile} glyph={SHEET_TASKS[s.id] ?? TILES[s.id].glyph} />
                 <div className="ps-card__body">
                   <h3>{s.game}</h3>
                   <span className="ps-card__level">

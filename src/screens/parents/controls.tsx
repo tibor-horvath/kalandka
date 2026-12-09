@@ -22,7 +22,14 @@ export function WorldGroup({ world, heading: Heading, aside, children }: { world
       <div className="pa-world__head">
         <div className="pa-world__badge" aria-hidden="true">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-            {world.id === 'tower' ? (
+            {world.id === 'studio' ? (
+              <>
+                <path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-2 0-1.1-.9-1.6-.9-2.6 0-1 .8-1.6 1.9-1.6H17a4 4 0 0 0 4-4c0-4.2-4-7.8-9-7.8z" />
+                <circle cx="7.5" cy="11" r="1.2" />
+                <circle cx="10" cy="7" r="1.2" />
+                <circle cx="15" cy="7.5" r="1.2" />
+              </>
+            ) : world.id === 'tower' ? (
               <>
                 <path d="M12 3v2" />
                 <path d="M7 21V9l5-4 5 4v12" />

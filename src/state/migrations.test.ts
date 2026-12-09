@@ -22,7 +22,9 @@ describe('save migrations', () => {
     expect(p.worlds).toEqual({
       garden: { tasks: 31, earned: 14, spent: 6, welcomed: false, opened: [] },
       robot: { tasks: 22, earned: 5, spent: 2, welcomed: true, opened: ['path', 'sort'] },
-      tower: { tasks: 7, earned: 3, spent: 1, welcomed: false, opened: ['day'] }
+      tower: { tasks: 7, earned: 3, spent: 1, welcomed: false, opened: ['day'] },
+      // A world added since starts fresh.
+      studio: { tasks: 0, earned: 0, spent: 0, welcomed: false, opened: [] }
     });
     expect(p.games.learn).toEqual({ round: 12, solved: 10 });
     expect(p.games.patterns).toEqual({ round: 9, solved: 8 });

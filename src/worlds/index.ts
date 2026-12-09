@@ -1,11 +1,12 @@
 import { garden } from './garden/manifest';
 import { robot } from './robot/manifest';
+import { studio } from './studio/manifest';
 import { tower } from './tower/manifest';
 
 // Every Kalandka world, in map order. A new world is a folder with a manifest.ts and a ui.tsx, and one line here
 // and in ui.ts; shared code reads the worlds and their games from these lists instead of naming them.
 
-export const WORLD_MANIFESTS = [garden, robot, tower] as const;
+export const WORLD_MANIFESTS = [garden, robot, tower, studio] as const;
 
 type Manifests = typeof WORLD_MANIFESTS;
 export type WorldId = Manifests[number]['id'];

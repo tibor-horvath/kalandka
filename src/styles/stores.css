@@ -122,3 +122,12 @@
 .is-phone .crate__cup { height: 24px; }
 .is-phone .crate__cup.is-half { margin-right: 3px; }
 .is-phone .crate__cup > svg { width: 18px; height: 18px; }
+
+/* Festéktár: a studio shelf with tubes of paint, a palette for the rest. */
+.store--paint { background: #fdf3f4; color: #7a2436; }
+.store--paint .store__ledge { background: #c98b50; border-bottom: 4px solid #a0693d; }
+.store--paint .store__place { height: 60px; }
+.store__tube { width: 16px; height: 40px; }
+.store--paint .store__frame { background: #f2d3a8; border: 4px solid #c98b50; border-radius: 40px 40px 40px 14px; }
+.store--paint .store__cell > svg { width: 22px; height: 26px; }
+.store-dialog--studio .pantry__title { color: #a8324a; }

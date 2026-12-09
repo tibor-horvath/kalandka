@@ -11,6 +11,8 @@ import { WORLDS, worldInfo, type WorldId } from '../../state/worlds';
 import { Seed } from '../../worlds/garden/art';
 import { Bolt } from '../../worlds/robot/art';
 import { Bell } from '../../worlds/tower/art';
+import { PaintDrop } from '../../worlds/studio/art';
+import { FRAME_COST, PART_COST, PICTURES, paintBalance } from '../../state/gallery';
 import { BUILDINGS, GIFTS_EACH, STAGES, bellBalance } from '../../state/town';
 import { WorldGroup } from './controls';
 
@@ -185,6 +187,7 @@ export function RewardsPage() {
   const seed = (size: number) => <Seed size={size} />;
   const bolt = (size: number) => <Bolt size={size} />;
   const bell = (size: number) => <Bell size={size} />;
+  const drop = (size: number) => <PaintDrop size={size} />;
   const buildCosts = range(BUILDINGS.map((b) => b.cost));
   const upgradeCosts = range(BUILDINGS.flatMap((b) => [b.cost + 1, b.cost + 3]));
 
@@ -267,10 +270,25 @@ export function RewardsPage() {
             ]}
             note="Minden épülettel új lakó költözik a térre, és minden ajándék díszként az épülete mellett marad. A tér a toronyórát követi: a gyerek forgatja az órát, és vele együtt változik az égbolt, a nyitva tartó boltok és az egész órás vonat."
           />
+          <Currency
+            world="studio"
+            name="Festékek"
+            one="festék"
+            icon={drop}
+            balance={paintBalance(progress)}
+            rule={`Minden ${ORDINAL[tasksPerReward('studio')]} megoldott feladat 1 festék.`}
+            spendTitle="Mire költheti a Képtárban"
+            spend={[
+              [`Egy képrész kifestése (${PICTURES.length} kép közül bármelyiken)`, `${PART_COST} festék`],
+              ['Egy már kifestett rész átfestése más színre', 'ingyen'],
+              ['Keret a kész képre, és a kép felkerül a falra', `${FRAME_COST} festék`]
+            ]}
+            note="A Képtárban a gyerek maga választja a színeket: nincs jó vagy rossz szín, a kép az övé. A bekeretezett képek a falon maradnak, és a matricákhoz is számítanak."
+          />
         </div>
         <div className="pa-rw-note">
           <p>
-            <b>Látható tárolók, felső határral.</b> A magok a Magtárban, a csavarok a Raktárban, a harangok a Harangtárban gyűlnek: tízesével zsákba, dobozba,
+            <b>Látható tárolók, felső határral.</b> A magok a Magtárban, a csavarok a Raktárban, a harangok a Harangtárban, a festékek a Festéktárban gyűlnek: tízesével zsákba, dobozba,
             szíjra kerülnek, a maradék egy tízes keretben vár. Mindegyikbe legfeljebb {STORE_MAX} fér; tele tárolónál a gyűjtőkör pihen, amíg a gyerek nem
             költ belőle. A kosárba gyümölcsfajtánként {BASKET_MAX}, a Kamra polcaira finomságonként {SHELF_MAX} fér; ami nem fér be, a fán vár. Semmi nem vész el.
           </p>
@@ -280,7 +298,7 @@ export function RewardsPage() {
           </p>
           <p>
             <b>Végigjátszott játék.</b> Ha egy játék minden szintje megvan, gyakorlásként játékonként naponta legfeljebb {PRACTICE_PAY_PER_DAY} magot,
-            csavart vagy harangot ad; utána másnapig csak a növények nőnek tőle.
+            csavart, harangot vagy festéket ad; utána másnapig csak a növények nőnek tőle.
           </p>
         </div>
       </section>
