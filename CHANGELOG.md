@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.23.2](https://github.com/tibor-horvath/kalandka/compare/v1.23.1...v1.23.2) (2026-12-09)
+
+
+### Fixed
+
+* Landing redesign ([#123](https://github.com/tibor-horvath/kalandka/issues/123)) ([3a16f02](https://github.com/tibor-horvath/kalandka/commit/3a16f028c3aac9d07e8ad3ded47e59091947b96d))
+
 ## [1.23.1](https://github.com/tibor-horvath/kalandka/compare/v1.23.0...v1.23.1) (2026-12-09)
 
 
