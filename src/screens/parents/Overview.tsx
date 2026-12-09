@@ -2,6 +2,8 @@ import { gameNotes, insights, type Insight } from '../../state/insights';
 import { GAME_IDS, GAMES, solvedOf, type GameId } from '../../state/games';
 import { LADDER_LEVELS, LADDER_RULES, ladderOf, upNeed, type LadderGame } from '../../state/ladder';
 import { LEVEL_SETTINGS } from '../../state/levels';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { canSpeak, hungarianVoices, onVoicesChanged } from '../../lib/speech';
 import { useProgress } from '../../state/progress';
 import { BONUS_OPTIONS, NO_PLAY_DAY, addBonus, lastSevenDays, limitFor, playedToday, remainingSeconds, restNow, today } from '../../state/screenTime';
 import { LEARN_MAX } from '../../worlds/garden/games/learn/logic';
@@ -94,6 +96,8 @@ export function Overview({ onGo }: { onGo: (page: ParentPage) => void }) {
       <header className="pa-head">
         <h1 className="pa-h1">Áttekintés</h1>
       </header>
+
+      {progress.voice && <MissingVoice onGo={onGo} />}
 
       <div className="pa-sum">
         <section className="pa-card pa-today" aria-labelledby="ov-today">
@@ -262,5 +266,36 @@ function GameStatus({ note }: { note: Insight }) {
       <span className="pa-game__dot" role="img" aria-label={TONE_LABEL[note.tone]} />
       <span>{note.short}</span>
     </div>
+  );
+}
+
+/**
+ * Csepi, Csavar and Kakukk say every task aloud, and some games (Hány óra?, Digitóra) ask only aloud, so a device
+ * without a Hungarian voice is worth telling parents about where they land, not only in Beállítások. Browsers fill
+ * the voice list a moment after start, so the note waits a little before it shows.
+ */
+function MissingVoice({ onGo }: { onGo: (page: ParentPage) => void }) {
+  const voices = useSyncExternalStore(onVoicesChanged, hungarianVoices);
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setSettled(true), 1500);
+    return () => window.clearTimeout(id);
+  }, []);
+  if (!settled || (canSpeak() && voices.length > 0)) return null;
+  return (
+    <section className="pa-card" aria-labelledby="ov-voice">
+      <h2 id="ov-voice" className="pa-eyebrow">
+        Nincs magyar hang
+      </h2>
+      <p className="pa-muted">
+        {canSpeak()
+          ? 'Ezen az eszközön nincs telepített magyar felolvasó hang, ezért a figurák nem, vagy idegen kiejtéssel szólalnak meg. Néhány játék (például a Hány óra?) csak szóban kérdez.'
+          : 'Ez a böngésző nem tud felolvasni, ezért a figurák nem szólalnak meg. Néhány játék (például a Hány óra?) csak szóban kérdez.'}{' '}
+        A telefon vagy a számítógép szövegfelolvasó beállításaiban adhatsz hozzá magyar hangot.
+      </p>
+      <button type="button" className="pa-link" onClick={() => onGo('settings')}>
+        Beállítások
+      </button>
+    </section>
   );
 }

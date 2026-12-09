@@ -383,6 +383,162 @@ const ACTIVITY_ART: Record<ActivityId, ReactNode> = {
       <circle cx="102" cy="22" r="12" fill="#FFC93C" stroke={INK} strokeWidth="4" />
       <path d="M58 104 C62 90 70 84 74 76" fill="none" stroke="#C98B50" strokeWidth="5" strokeDasharray="2 7" strokeLinecap="round" />
     </>
+  ),
+  blink: (
+    <>
+      <path d="M14 60 C34 28 96 28 116 60 C96 92 34 92 14 60 Z" fill="#FFFFFF" stroke={INK} strokeWidth="4.5" strokeLinejoin="round" />
+      <circle cx="65" cy="60" r="18" fill="#7FB6E8" stroke={INK} strokeWidth="4" />
+      <circle cx="65" cy="60" r="8" fill={INK} />
+      <circle cx="71" cy="54" r="4" fill="#FFFFFF" />
+      <path d="M14 60 C34 40 96 40 116 60" fill="#F6D2B5" stroke={INK} strokeWidth="4.5" strokeLinejoin="round" />
+      <g stroke={INK} strokeWidth="4" strokeLinecap="round">
+        <path d="M40 40 L34 28" />
+        <path d="M65 34 V20" />
+        <path d="M90 40 L96 28" />
+      </g>
+    </>
+  ),
+  balloon: (
+    <>
+      <path d="M60 104 C56 90 66 82 62 70" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+      <path d="M44 34 L56 20 L62 34 L76 16 L80 34 L94 28 L86 46 L100 54 L84 60 L90 74 L74 66 L62 72 L56 60 L40 64 L48 50 L34 44 Z" fill="#E8577D" stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+      <g stroke={INK} strokeWidth="4" strokeLinecap="round">
+        <path d="M24 30 L14 24" />
+        <path d="M20 56 H8" />
+        <path d="M108 22 L118 14" />
+        <path d="M110 66 L122 72" />
+      </g>
+    </>
+  ),
+  candle: (
+    <>
+      <rect x="20" y="70" width="90" height="34" rx="6" fill={CREAM} stroke={INK} strokeWidth="4.5" />
+      <path d="M20 80 C34 88 44 74 58 82 C72 90 82 74 110 82" fill="none" stroke="#E8577D" strokeWidth="5" strokeLinecap="round" />
+      <rect x="58" y="40" width="12" height="30" rx="3" fill="#7FB6E8" stroke={INK} strokeWidth="4" />
+      <path d="M64 40 V32" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+      <g fill="none" stroke="#8FA3B8" strokeWidth="4" strokeLinecap="round">
+        <path d="M64 28 q-6 -8 0 -14" />
+        <path d="M106 26 H84" />
+        <path d="M112 38 H88" />
+      </g>
+    </>
+  ),
+  kick: (
+    <>
+      <ellipse cx="62" cy="106" rx="54" ry="4" fill="#E4DCCB" />
+      <path d="M14 30 L44 80" stroke={INK} strokeWidth="20" strokeLinecap="round" />
+      <path d="M14 30 L44 80" stroke="#7FB6E8" strokeWidth="12" strokeLinecap="round" />
+      <path d="M34 78 C40 72 50 74 56 80 C64 82 68 88 64 94 H38 C32 94 30 84 34 78 Z" fill={ROOF} stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+      <path d="M38 94 H64" stroke={INK} strokeWidth="5" strokeLinecap="round" />
+      <circle cx="98" cy="58" r="20" fill="#FFFFFF" stroke={INK} strokeWidth="4.5" />
+      <path d="M98 48 L107 54 L104 65 H92 L89 54 Z" fill={INK} />
+      <g stroke={INK} strokeWidth="4" strokeLinecap="round">
+        <path d="M66 52 L74 50" />
+        <path d="M64 64 H74" />
+        <path d="M68 76 L76 74" />
+      </g>
+    </>
+  ),
+  dress: (
+    <>
+      <path d="M40 22 L56 14 C58 22 72 22 74 14 L90 22 L106 44 L92 52 L88 44 V100 H42 V44 L38 52 L24 44 Z" fill="#9CCB7A" stroke={INK} strokeWidth="4.5" strokeLinejoin="round" />
+      <path d="M42 70 H88" stroke="#FFFFFF" strokeWidth="5" />
+      <g fill="#FFFFFF" stroke={INK} strokeWidth="2.5">
+        <circle cx="65" cy="36" r="3.5" />
+        <circle cx="65" cy="52" r="3.5" />
+      </g>
+    </>
+  ),
+  comb: (
+    <>
+      <circle cx="52" cy="66" r="30" fill="#F6D2B5" stroke={INK} strokeWidth="4.5" />
+      <path d="M22 62 C20 34 40 22 58 26 C76 22 86 40 82 56 C70 44 50 42 30 54 Z" fill="#8A5A3B" stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+      <circle cx="42" cy="70" r="3.5" fill={INK} />
+      <circle cx="62" cy="70" r="3.5" fill={INK} />
+      <path d="M46 82 q6 5 12 0" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+      <g transform="rotate(-30 98 40)">
+        <rect x="74" y="30" width="50" height="12" rx="4" fill="#E8577D" stroke={INK} strokeWidth="4" />
+        <path d="M80 42 V52 M88 42 V52 M96 42 V52 M104 42 V52 M112 42 V52 M120 42 V52" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
+      </g>
+    </>
+  ),
+  story: (
+    <>
+      <path d="M100 10 a14 14 0 1 0 12 22 a10 10 0 1 1 -12 -22 Z" fill="#FFE08A" stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+      <path d="M65 44 C50 36 28 36 14 42 V98 C28 92 50 92 65 100 Z" fill="#FFFFFF" stroke={INK} strokeWidth="4.5" strokeLinejoin="round" />
+      <path d="M65 44 C80 36 102 36 116 42 V98 C102 92 80 92 65 100 Z" fill="#FFFFFF" stroke={INK} strokeWidth="4.5" strokeLinejoin="round" />
+      <g stroke="#8FA3B8" strokeWidth="3.5" strokeLinecap="round">
+        <path d="M26 56 H54 M26 68 H54 M26 80 H48" />
+        <path d="M76 56 H104 M76 68 H104 M76 80 H98" />
+      </g>
+    </>
+  ),
+  tidy: (
+    <>
+      <rect x="22" y="60" width="86" height="44" rx="4" fill="#C98B50" stroke={INK} strokeWidth="4.5" />
+      <path d="M22 72 H108" stroke={INK} strokeWidth="4" />
+      <rect x="34" y="34" width="24" height="24" rx="3" fill="#7FB6E8" stroke={INK} strokeWidth="4" />
+      <circle cx="82" cy="44" r="15" fill="#E8577D" stroke={INK} strokeWidth="4" />
+      <path d="M100 22 L106 36 L92 30 Z" fill="#FFC93C" stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />
+      <path d="M65 86 V96 M58 90 L65 97 L72 90" fill="none" stroke={INK} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  zoo: (
+    <>
+      <circle cx="24" cy="22" r="11" fill="#FFC93C" stroke={INK} strokeWidth="4" />
+      <path d="M6 104 H124" stroke={INK} strokeWidth="4" strokeLinecap="round" />
+      <path d="M12 104 V72 M24 104 V72 M6 80 H30 M6 94 H30" stroke="#8A5A3B" strokeWidth="5" strokeLinecap="round" />
+      <g fill="#F2B33D" stroke={INK} strokeWidth="3.5">
+        <rect x="48" y="72" width="8" height="32" rx="3" />
+        <rect x="60" y="72" width="8" height="32" rx="3" />
+        <rect x="82" y="72" width="8" height="32" rx="3" />
+        <rect x="94" y="72" width="8" height="32" rx="3" />
+      </g>
+      <path d="M44 64 L34 80" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
+      <rect x="42" y="54" width="64" height="26" rx="13" fill="#F2B33D" stroke={INK} strokeWidth="4.5" />
+      <path d="M90 60 L98 18 L110 20 L104 62 Z" fill="#F2B33D" stroke={INK} strokeWidth="4.5" strokeLinejoin="round" />
+      <path d="M100 12 L98 4 M108 12 L108 4" stroke={INK} strokeWidth="3.5" strokeLinecap="round" />
+      <ellipse cx="108" cy="18" rx="14" ry="8" fill="#F2B33D" stroke={INK} strokeWidth="4" />
+      <circle cx="107" cy="16" r="2.5" fill={INK} />
+      <g fill="#8A5A3B">
+        <circle cx="56" cy="64" r="5" />
+        <circle cx="74" cy="70" r="4.5" />
+        <circle cx="90" cy="64" r="4" />
+        <circle cx="101" cy="40" r="3.5" />
+        <circle cx="99" cy="52" r="3" />
+      </g>
+    </>
+  ),
+  beach: (
+    <>
+      <circle cx="104" cy="22" r="13" fill="#FFC93C" stroke={INK} strokeWidth="4" />
+      <path d="M4 84 C20 78 30 90 46 84 C62 78 72 90 88 84 C104 78 114 90 126 84 V108 H4 Z" fill="#7FB6E8" stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+      <path d="M40 76 L52 28" stroke={INK} strokeWidth="4.5" strokeLinecap="round" />
+      <path d="M18 38 C30 14 72 14 84 38 Z" fill="#E8577D" stroke={INK} strokeWidth="4.5" strokeLinejoin="round" />
+      <path d="M40 38 C44 26 50 20 51 18 M62 38 C60 26 55 20 51 18" fill="none" stroke={INK} strokeWidth="3" />
+      <circle cx="80" cy="74" r="10" fill="#FFFFFF" stroke={INK} strokeWidth="4" />
+      <path d="M71 70 C76 74 84 74 89 70" fill="none" stroke="#E8577D" strokeWidth="3.5" />
+    </>
+  ),
+  party: (
+    <>
+      <path d="M22 40 L36 6 L50 40 Z" fill="#FFC93C" stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+      <circle cx="36" cy="6" r="4" fill="#E8577D" />
+      <rect x="40" y="66" width="70" height="38" rx="5" fill={CREAM} stroke={INK} strokeWidth="4.5" />
+      <path d="M40 78 C52 86 60 72 75 80 C90 88 98 72 110 80" fill="none" stroke="#E8577D" strokeWidth="5" strokeLinecap="round" />
+      <g stroke={INK} strokeWidth="3.5">
+        <rect x="56" y="48" width="8" height="18" rx="2" fill="#7FB6E8" />
+        <rect x="72" y="48" width="8" height="18" rx="2" fill="#9CCB7A" />
+        <rect x="88" y="48" width="8" height="18" rx="2" fill="#E8577D" />
+      </g>
+      <g fill="#FFC93C" stroke={INK} strokeWidth="2.5">
+        <path d="M60 46 q-4 -6 0 -10 q4 4 0 10 Z" />
+        <path d="M76 46 q-4 -6 0 -10 q4 4 0 10 Z" />
+        <path d="M92 46 q-4 -6 0 -10 q4 4 0 10 Z" />
+      </g>
+      <path d="M8 104 C10 80 22 66 24 56" fill="none" stroke={INK} strokeWidth="2.5" />
+      <ellipse cx="22" cy="54" rx="12" ry="15" fill="#9CCB7A" stroke={INK} strokeWidth="4" />
+    </>
   )
 };
 

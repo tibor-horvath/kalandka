@@ -27,8 +27,9 @@ describe('Villámszem', () => {
         expect(r.count).toBeGreaterThanOrEqual(level.min);
         expect(r.count).toBeLessThanOrEqual(level.max);
         expect(r.seeds).toHaveLength(r.count);
-        expect(r.choices).toHaveLength(3);
-        expect(new Set(r.choices).size).toBe(3);
+        const buttons = r.level.four ? 4 : 3;
+        expect(r.choices).toHaveLength(buttons);
+        expect(new Set(r.choices).size).toBe(buttons);
         expect(r.choices).toContain(r.count);
         expect(r.choices.every((c) => c >= 1)).toBe(true);
         for (const s of r.seeds) {

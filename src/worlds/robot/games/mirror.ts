@@ -275,7 +275,14 @@ function buildTask(level: MirrorLevel, round: number, t: number, rand: () => num
 export function buildMirrorRound(levelIndex: number, round: number): MirrorRound {
   const level = MIRROR_LEVELS[Math.max(0, Math.min(MIRROR_LEVELS.length - 1, levelIndex))];
   const rand = rng(round * 37 + levelIndex * 1009 + 5);
-  return { level, tasks: Array.from({ length: level.tasks }, (_, t) => buildTask(level, round, t, rand)) };
+  // No task twice in a round (a level of pictures has only so many, so after a few tries one may come again).
+  const tasks: MirrorTask[] = [];
+  for (let t = 0; t < level.tasks; t++) {
+    let task = buildTask(level, round, t, rand);
+    for (let tries = 0; tries < 20 && tasks.some((p) => JSON.stringify(p) === JSON.stringify(task)); tries++) task = buildTask(level, round, t, rand);
+    tasks.push(task);
+  }
+  return { level, tasks };
 }
 
 /** The paint pots for a task: every colour its lamps use, in the usual order. */

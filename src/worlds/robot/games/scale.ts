@@ -1,3 +1,4 @@
+import { spreadChoices } from '../../../lib/choices';
 import { capitalize, numberCount } from '../../../lib/numbers';
 import type { Mood, Tone } from '../../../lib/types';
 import { rng } from '../../../lib/rng';
@@ -81,7 +82,7 @@ export interface ChooseTask {
   /** It is in a closed crate (otherwise a dashed gap). */
   secret: boolean;
   answer: number;
-  /** Three answers, ascending, one of them right. */
+  /** Four answers, ascending, one of them right. */
   choices: number[];
 }
 
@@ -93,7 +94,7 @@ export interface DifferenceTask {
   heavy: 'left' | 'right';
   /** How many more weights it has. */
   answer: number;
-  /** Three answers, ascending, one of them right. */
+  /** Four answers, ascending, one of them right. */
   choices: number[];
 }
 
@@ -142,10 +143,9 @@ function int(rand: () => number, min: number, max: number): number {
 
 /** Three answers around the right one, ascending, never below 1. */
 function choicesFor(answer: number, rand: () => number): number[] {
-  const near = [answer - 2, answer - 1, answer + 1, answer + 2].filter((n) => n >= 1);
-  const picked = new Set([answer]);
-  while (picked.size < 3) picked.add(near[Math.floor(rand() * near.length) % near.length]);
-  return [...picked].sort((a, b) => a - b);
+  // Four buttons: these are the workshop's last levels, where a guess should pay even less. The answers are
+  // small, so 0 is among the wrong ones too ("nothing missing", "the same"), or a 1 would always be the first button.
+  return spreadChoices(answer, [answer - 3, answer - 2, answer - 1, answer + 1, answer + 2, answer + 3].filter((n) => n >= 0), rand, false, 4);
 }
 
 function compareTask(level: ScaleLevel, same: boolean, rand: () => number): CompareTask {

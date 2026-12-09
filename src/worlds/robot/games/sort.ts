@@ -1,3 +1,4 @@
+import { freshTask } from '../../../lib/choices';
 import type { Mood, Tone } from '../../../lib/types';
 import { rng } from '../../../lib/rng';
 
@@ -238,6 +239,11 @@ export function isOdd(r: Round): r is OddRound {
 
 /** The same round every time for a level and round number. */
 export function buildRound(levelIndex: number, round: number): Round {
+  return freshTask(round, (r) => drawRound(levelIndex, r), (t) => JSON.stringify(t), `sort:${levelIndex}`);
+}
+
+/** The task buildRound starts from, before a repeat of the one before is drawn again. */
+function drawRound(levelIndex: number, round: number): Round {
   const level = SORT_LEVELS[Math.max(0, Math.min(SORT_LEVELS.length - 1, levelIndex))];
   const rand = rng(round * 31 + levelIndex * 977 + 5);
   return level.mode === 'odd' ? buildOddRound(level, round, rand) : buildSortRound(level, round, rand);

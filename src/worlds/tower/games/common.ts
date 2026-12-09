@@ -1,4 +1,5 @@
 import type { Mood, Tone } from '../../../lib/types';
+import type { ClockTime } from '../../../lib/time';
 
 // Helpers every Óratorony game shares: Kakukk's lines, the seeded shuffles and the "after two misses" rule.
 
@@ -39,3 +40,13 @@ export function sample<T>(items: readonly T[], n: number, rand: () => number): T
 
 /** A seed for one level's round, so every level draws its own tasks. */
 export const seedOf = (game: number, level: number, round: number) => game * 100_003 + level * 7_919 + round * 31 + 1;
+
+/** Two clocks that show the same time, for telling whether a task repeats the one before. */
+export const clockKey = (t: ClockTime): string => `${t.h}:${t.m}`;
+
+/** What makes two tasks look the same to a child: what is asked, not the order the cards lie in. */
+export const taskKey = (task: object): string =>
+  JSON.stringify(task, (k, v: unknown) => {
+    if (k === 'choices' || k === 'answer') return undefined;
+    return Array.isArray(v) && (k === 'pair' || k === 'trio') ? [...(v as string[])].sort() : v;
+  });

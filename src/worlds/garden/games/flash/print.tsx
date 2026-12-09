@@ -8,7 +8,7 @@ import { pickGrid, NumberCard } from '../../printKit';
 
 export const flash = spec<FlashRound>({
   id: 'flash',
-  rev: 2,
+  rev: 3,
   levels: FLASH_LEVELS.map((l) => l.name),
   current: (p) => ladderOf(p, 'flash').level,
   grid: (_, d) => pickGrid(d, [2, 4], [3, 4], [4, 5]),
@@ -25,11 +25,16 @@ export const flash = spec<FlashRound>({
           </At>
         </At>
       ))}
-      <Choices x={15} y={FIELD_H + 20} w={180} h={124} gap={15} pick={task.choices.indexOf(task.count)} answers={answers}>
+      <Choices x={15} y={FIELD_H + 20} w={cardW(task)} h={124} gap={15} pick={task.choices.indexOf(task.count)} answers={answers}>
         {task.choices.map((n) => (
-          <g key={n}>{NumberCard(n, 180, 124, task.level.dotChoices)}</g>
+          <g key={n}>{NumberCard(n, cardW(task), 124, task.level.dotChoices)}</g>
         ))}
       </Choices>
     </Pic>
   )
 });
+
+/** Three or four answer cards across the field, 15 apart. */
+function cardW(task: FlashRound): number {
+  return (FIELD_W - 30 - (task.choices.length - 1) * 15) / task.choices.length;
+}

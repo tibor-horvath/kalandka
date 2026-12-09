@@ -86,7 +86,7 @@ function ScaleBoard({ t, equal, answers }: { t: ScaleTask; equal: boolean; answe
         </Choices>
       )}
       {(t.kind === 'choose' || t.kind === 'difference') && (
-        <Choices x={380 - (3 * 110 + 2 * 20) / 2} y={352} w={110} h={64} gap={20} pick={t.choices.indexOf(t.answer)} answers={answers}>
+        <Choices x={380 - (t.choices.length * 110 + (t.choices.length - 1) * 20) / 2} y={352} w={110} h={64} gap={20} pick={t.choices.indexOf(t.answer)} answers={answers}>
           {t.choices.map((n) => (
             <Num key={n} x={55} y={32} n={n} size={52} />
           ))}
@@ -98,7 +98,7 @@ function ScaleBoard({ t, equal, answers }: { t: ScaleTask; equal: boolean; answe
 
 export const scale = spec<{ t: ScaleTask; equal: boolean }>({
   id: 'scale',
-  rev: 2,
+  rev: 3,
   levels: SCALE_LEVELS.map((l) => l.name),
   current: (p) => ladderOf(p, 'scale').level,
   grid: (_, d) => pickGrid(d, [2, 3], [2, 4], [3, 5]),

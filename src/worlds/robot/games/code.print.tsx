@@ -111,7 +111,7 @@ function PicLegend() {
 
 export const code = spec<CodeTask>({
   id: 'code',
-  rev: 2,
+  rev: 3,
   // Lamps are on every sheet but the dice one, in the code or in the answer.
   colorKey: (level) => CODE_LEVELS[level].kind !== 'dots',
   levels: CODE_LEVELS.map((l) => l.name),

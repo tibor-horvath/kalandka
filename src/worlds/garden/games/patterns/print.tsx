@@ -59,7 +59,7 @@ function BunchCard({ kind, n, w, h }: { kind: FlowerKind; n: number; w: number; 
 
 export const patterns = spec<PatternTask>({
   id: 'patterns',
-  rev: 3,
+  rev: 4,
   levels: PATTERN_SHEETS.map((s) => s.name),
   current: (p) => patternSheetOf(Math.min(PATTERN_LEVELS.length - 1, ladderOf(p, 'patterns').level)),
   grid: (_, d) => pickGrid(d, [1, 6], [1, 8], [2, 10]),

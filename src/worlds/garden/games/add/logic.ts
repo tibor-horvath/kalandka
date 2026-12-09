@@ -1,5 +1,6 @@
 import { article, capitalize, numberAttr, numberCount } from '../../../../lib/numbers';
 import type { Mood, Tone } from '../../../../lib/types';
+import { freshTask, spreadChoices } from '../../../../lib/choices';
 import { rng } from '../../../../lib/rng';
 
 // Méhkas: addition from "3 + 2" up to "38 + 25", and taking away from "5 − 2" up to "52 − 27". Two groups, "a + b = ?", the child picks the total.
@@ -36,6 +37,8 @@ export interface AddLevel {
   bundles: boolean;
   /** Wrong answers offered: near misses by one (and two), or by one and by ten. */
   distractors: 'small' | 'tens';
+  /** Four answer buttons instead of three: from 20 up, where a guess should pay even less. */
+  four?: true;
   make: (pick: Pick) => [number, number];
 }
 
@@ -57,9 +60,12 @@ export const ADD_LEVELS: AddLevel[] = [
     answers: 'dots',
     bundles: false,
     distractors: 'small',
+    // Drawn from what is left, so "one left" does not come every other time (it did, picking a and then b): it can
+    // only be the first button, so the leftovers lean to three and four to keep the right button's place a guess.
     make: (pick) => {
-      const a = pick(2, 5);
-      return [a, pick(1, a - 1)];
+      const left = [1, 2, 3, 3, 4, 4][pick(0, 5)];
+      const a = pick(left + 1, 5);
+      return [a, a - left];
     }
   },
   {
@@ -112,6 +118,7 @@ export const ADD_LEVELS: AddLevel[] = [
     answers: 'digits',
     bundles: true,
     distractors: 'small',
+    four: true,
     make: (pick) => {
       const x = pick(0, 5);
       return [10 + x, pick(1, 9 - x)];
@@ -123,6 +130,7 @@ export const ADD_LEVELS: AddLevel[] = [
     answers: 'digits',
     bundles: true,
     distractors: 'small',
+    four: true,
     make: (pick) => {
       const a = 10 + pick(1, 9);
       return [a, pick(1, a - 10)];
@@ -134,6 +142,7 @@ export const ADD_LEVELS: AddLevel[] = [
     answers: 'digits',
     bundles: true,
     distractors: 'small',
+    four: true,
     make: (pick) => {
       const a = pick(6, 9);
       return [a, pick(11 - a, 9)];
@@ -145,6 +154,7 @@ export const ADD_LEVELS: AddLevel[] = [
     answers: 'digits',
     bundles: true,
     distractors: 'small',
+    four: true,
     make: (pick) => {
       const oa = pick(1, 8);
       return [10 + oa, pick(oa + 1, 9)];
@@ -156,6 +166,7 @@ export const ADD_LEVELS: AddLevel[] = [
     answers: 'digits',
     bundles: true,
     distractors: 'tens',
+    four: true,
     make: (pick) => {
       const ta = pick(1, 5);
       return [ta * 10, pick(1, Math.min(5, 10 - ta)) * 10];
@@ -167,6 +178,7 @@ export const ADD_LEVELS: AddLevel[] = [
     answers: 'digits',
     bundles: true,
     distractors: 'tens',
+    four: true,
     make: (pick) => {
       const ta = pick(2, 5);
       return [ta * 10, pick(1, ta - 1) * 10];
@@ -178,6 +190,7 @@ export const ADD_LEVELS: AddLevel[] = [
     answers: 'digits',
     bundles: true,
     distractors: 'tens',
+    four: true,
     make: (pick) => {
       const ta = pick(1, 5);
       const oa = pick(1, 8);
@@ -191,6 +204,7 @@ export const ADD_LEVELS: AddLevel[] = [
     answers: 'digits',
     bundles: true,
     distractors: 'tens',
+    four: true,
     make: (pick) => {
       const ta = pick(2, 5);
       const oa = pick(1, 9);
@@ -203,6 +217,7 @@ export const ADD_LEVELS: AddLevel[] = [
     answers: 'digits',
     bundles: true,
     distractors: 'tens',
+    four: true,
     make: (pick) => {
       const ta = pick(1, 4);
       const oa = pick(2, 9);
@@ -216,6 +231,7 @@ export const ADD_LEVELS: AddLevel[] = [
     answers: 'digits',
     bundles: true,
     distractors: 'tens',
+    four: true,
     make: (pick) => {
       const ta = pick(2, 5);
       const oa = pick(0, 8);
@@ -379,6 +395,11 @@ export function gatheredSlots(r: AddRound, moved: number): Slot[] {
 }
 
 export function buildAddRound(round: number, levelIndex: number): AddRound {
+  return freshTask(round, (r) => drawAddRound(r, levelIndex), (t) => `${t.a},${t.b}`, `add:${levelIndex}`);
+}
+
+/** The task buildAddRound starts from, before a repeat of the one before is drawn again. */
+function drawAddRound(round: number, levelIndex: number): AddRound {
   const li = clampLevel(levelIndex);
   const level = ADD_LEVELS[li];
   const rand = rng(round + 503 + li * 7919);
@@ -392,16 +413,15 @@ export function buildAddRound(round: number, levelIndex: number): AddRound {
     ? toItems(layoutSlots(level.bundles ? Math.floor(a / 10) : 0, level.bundles ? a % 10 : a, LEFT_X, level.bundles ? TAKE_W : BOX_W, level.bundles ? 10 : 5), 'a')
     : [...(level.strategy === 'on' ? [] : placeGroup(a, 'a', LEFT_X, level.bundles)), ...placeGroup(b, 'b', RIGHT_X, level.bundles)];
 
-  const near = level.distractors === 'tens' ? [answer - 10, answer + 10, answer - 1, answer + 1] : [answer - 2, answer - 1, answer + 1, answer + 2];
+  const near =
+    level.distractors === 'tens'
+      ? [answer - 10, answer + 10, answer - 1, answer + 1, ...(level.four ? [answer - 2, answer + 2] : [])]
+      : [answer - 2, answer - 1, answer + 1, answer + 2, ...(level.four ? [answer - 3, answer + 3] : [])];
   const lowest = take ? 1 : 2;
-  const candidates = near.filter((n) => n >= lowest && n <= 100 && n !== answer);
-  const others: number[] = [];
-  while (others.length < 2 && candidates.length > 0) {
-    others.push(candidates.splice(Math.floor(rand() * candidates.length), 1)[0]);
-  }
+  const choices = spreadChoices(answer, near.filter((n) => n >= lowest && n <= 100), rand, false, level.four ? 4 : 3);
   const [petalA, petalB] = PETAL_PAIRS[Math.floor(rand() * PETAL_PAIRS.length)];
 
-  return { a, b, answer, levelIndex: li, level, items, choices: [answer, ...others].sort((x, y) => x - y), petalA, petalB };
+  return { a, b, answer, levelIndex: li, level, items, choices, petalA, petalB };
 }
 
 /** Gather and take levels: the child moves b flowers first, and only then are the answers shown. */

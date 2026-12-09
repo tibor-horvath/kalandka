@@ -16,7 +16,18 @@ export type ActivityId =
   | 'handwash'
   | 'shoes'
   | 'trip'
-  | 'oviDay';
+  | 'oviDay'
+  | 'blink'
+  | 'balloon'
+  | 'candle'
+  | 'kick'
+  | 'dress'
+  | 'comb'
+  | 'story'
+  | 'tidy'
+  | 'zoo'
+  | 'beach'
+  | 'party';
 
 /** The parts of the day Napirend asks about. */
 export type DayPart = 'reggel' | 'délben' | 'délután' | 'este';
@@ -57,7 +68,19 @@ export const ACTIVITIES: Record<ActivityId, Activity> = {
   shoes: { id: 'shoes', name: 'Cipőfelvétel', noun: 'cipőfelvétel', order: null, seconds: 90, span: 'perc' },
   trip: { id: 'trip', name: 'Kirándulás', noun: 'kirándulás', order: null, seconds: 4 * 3600, span: 'óra' },
   /** The whole day there, for Homokóra; Napirend's card is setting off (kindergarten). */
-  oviDay: { id: 'oviDay', name: 'Egy nap az oviban', noun: 'ovis nap', order: null, seconds: 7 * 3600, span: 'óra' }
+  oviDay: { id: 'oviDay', name: 'Egy nap az oviban', noun: 'ovis nap', order: null, seconds: 7 * 3600, span: 'óra' },
+  // More for Homokóra, so no one card is always the answer: things that are over at once, take a few minutes, or last for hours.
+  blink: { id: 'blink', name: 'Egy pislogás', noun: 'pislogás', order: null, seconds: 1, span: 'pillanat' },
+  balloon: { id: 'balloon', name: 'Lufi kipukkan', noun: 'lufi kipukkanása', order: null, seconds: 1, span: 'pillanat' },
+  candle: { id: 'candle', name: 'Gyertyaelfújás', noun: 'gyertyaelfújás', order: null, seconds: 2, span: 'pillanat' },
+  kick: { id: 'kick', name: 'Egy rúgás', noun: 'rúgás', order: null, seconds: 1, span: 'pillanat' },
+  dress: { id: 'dress', name: 'Felöltözés', noun: 'felöltözés', order: null, part: 'reggel', seconds: 5 * 60, span: 'perc' },
+  comb: { id: 'comb', name: 'Hajfésülés', noun: 'hajfésülés', order: null, seconds: 60, span: 'perc' },
+  story: { id: 'story', name: 'Esti mese', noun: 'esti mese', order: null, part: 'este', seconds: 10 * 60, span: 'perc' },
+  tidy: { id: 'tidy', name: 'Elpakolás', noun: 'elpakolás', order: null, seconds: 10 * 60, span: 'perc' },
+  zoo: { id: 'zoo', name: 'Állatkert', noun: 'állatkerti séta', order: null, seconds: 3 * 3600, span: 'óra' },
+  beach: { id: 'beach', name: 'Strandolás', noun: 'strandolás', order: null, seconds: 3 * 3600, span: 'óra' },
+  party: { id: 'party', name: 'Szülinapi zsúr', noun: 'szülinapi zsúr', order: null, seconds: 2 * 3600, span: 'óra' }
 };
 
 /** The day in order, as Napirend's cards come. */

@@ -261,9 +261,9 @@ export function buildCodeRound(levelIndex: number, round: number): CodeRound {
   const tasks: CodeTask[] = [];
   for (let t = 0; t < level.tasks; t++) {
     let task = buildTask(level, round, t, key, rand);
-    // Betűkód draws new signs for every word, so there the words are compared too.
-    const again = (x: CodeTask) => tasks.some((p, i) => (i === tasks.length - 1 && sameCode(x.code, p.code)) || (level.kind === 'letters' && sameCode(x.answer, p.answer)));
-    while (again(task)) task = buildTask(level, round, t, key, rand);
+    // No code twice in a round; Betűkód draws new signs for every word, so there the words are compared too.
+    const again = (x: CodeTask) => tasks.some((p) => sameCode(x.code, p.code) || (level.kind === 'letters' && sameCode(x.answer, p.answer)));
+    for (let tries = 0; tries < 40 && again(task); tries++) task = buildTask(level, round, t, key, rand);
     tasks.push(task);
   }
   return { level, tasks };

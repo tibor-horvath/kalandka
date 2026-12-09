@@ -1,4 +1,4 @@
-import { LADDER_GAMES, withRound } from './games';
+import { GAME_IDS, LADDER_GAMES, withRound, type GameId } from './games';
 import { LADDER_DEFS } from '../worlds/defs';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ladderOf, placeAt, withLadder, type LadderGame } from './ladder';
@@ -181,15 +181,33 @@ export function applyUpdate(s: Profiles, id: string, fn: (p: Progress) => Progre
   return { ...s, shared: sameShared(shared, s.shared) ? s.shared : shared, progress: { ...s.progress, [id]: omitShared(next) } };
 }
 
+/** Games whose round count says what comes next (numbers, plants, rows, digits in order, and old saves' levels): they start at 0. */
+const ORDERED: readonly GameId[] = ['learn', 'water', 'patterns', 'trace'];
+
+/**
+ * Every other game draws its tasks from its round count alone, so two children starting together would get the
+ * very same tasks in the same order, and a younger sibling watching could learn the answers. Each child starts
+ * those games at their own place instead, worked out from the child's id.
+ */
+export function ownRounds(p: Progress, id: string): Progress {
+  return GAME_IDS.filter((game) => !ORDERED.includes(game)).reduce((q, game) => withRound(q, game, q.games[game].round + hashOf(`${id}:${game}`) % 100_000), p);
+}
+
+function hashOf(text: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
 export function addKid(s: Profiles, kid: Omit<Kid, 'id'>, id = newId()): Profiles {
   if (s.kids.length >= MAX_KIDS) return s;
-  return { ...s, kids: [...s.kids, { ...kid, id }], progress: { ...s.progress, [id]: omitShared(startingProgress(kid.age)) } };
+  return { ...s, kids: [...s.kids, { ...kid, id }], progress: { ...s.progress, [id]: omitShared(ownRounds(startingProgress(kid.age), id)) } };
 }
 
 /** Names the first child on a new device: replaces the placeholder profile, with starting levels for their age. */
 export function firstKid(s: Profiles, kid: Omit<Kid, 'id'>): Profiles {
   const id = s.activeId;
-  return { ...s, kids: [{ ...kid, id }], progress: { [id]: omitShared(startingProgress(kid.age)) } };
+  return { ...s, kids: [{ ...kid, id }], progress: { [id]: omitShared(ownRounds(startingProgress(kid.age), id)) } };
 }
 
 export function editKid(s: Profiles, id: string, patch: Partial<Omit<Kid, 'id'>>): Profiles {

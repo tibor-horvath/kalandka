@@ -90,10 +90,10 @@ describe('Mérleg', () => {
           if (t.kind !== 'choose') throw new Error('expected choose');
           const at = chooseTotals(t, t.answer);
           expect(at.left).toBe(at.right);
-          expect(t.choices).toHaveLength(3);
-          expect(new Set(t.choices).size).toBe(3);
+          expect(t.choices).toHaveLength(4);
+          expect(new Set(t.choices).size).toBe(4);
           expect(t.choices).toContain(t.answer);
-          expect(t.choices.every((c) => c >= 1)).toBe(true);
+          expect(t.choices.every((c) => c >= 0)).toBe(true);
           expect([...t.choices].sort((a, b) => a - b)).toEqual(t.choices);
           for (const c of t.choices.filter((c) => c !== t.answer)) {
             const off = chooseTotals(t, c);
@@ -133,7 +133,7 @@ describe('Mérleg', () => {
     expect(chooseMissFeedback(crate, 4, 1).text).toContain('sok');
   });
 
-  it('Mennyivel több?: unequal sides up to 12, one to five apart, the answer among three choices', () => {
+  it('Mennyivel több?: unequal sides up to 12, one to five apart, the answer among four choices', () => {
     const level = SCALE_LEVELS.findIndex((l) => l.mode === 'difference');
     expect(level).toBe(SCALE_LEVELS.length - 1);
     for (let round = 0; round < ROUNDS; round++) {
@@ -147,8 +147,8 @@ describe('Mérleg', () => {
         expect(t.answer).toBeLessThanOrEqual(5);
         expect(heavier(l, r)).toBe(t.heavy);
         expect(t.choices).toContain(t.answer);
-        expect(t.choices).toHaveLength(3);
-        expect(t.choices.every((c) => c >= 1)).toBe(true);
+        expect(t.choices).toHaveLength(4);
+        expect(t.choices.every((c) => c >= 0)).toBe(true);
       }
     }
   });
