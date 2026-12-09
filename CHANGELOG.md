@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.23.1](https://github.com/tibor-horvath/kalandka/compare/v1.23.0...v1.23.1) (2026-12-09)
+
+
+### Fixed
+
+* improve voice selection and handling for tablet devices ([#121](https://github.com/tibor-horvath/kalandka/issues/121)) ([648b31e](https://github.com/tibor-horvath/kalandka/commit/648b31efd9c6ffbd26e882db31a4bb8cf0899ecc))
+
 ## [1.23.0](https://github.com/tibor-horvath/kalandka/compare/v1.22.0...v1.23.0) (2026-12-09)
 
 
