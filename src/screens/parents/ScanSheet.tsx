@@ -10,6 +10,7 @@ import { WORLDS } from '../../state/worlds';
 import { PageReceipt } from './PageReceipt';
 import { LevelTally, usePageCheck } from './PageCheck';
 import { Scanner } from './Scanner';
+import { PhotoCheck } from './PhotoCheck';
 
 type Opened = Extract<OpenedLink, { kind: 'page' }>;
 type Miss = Exclude<OpenedLink['kind'], 'page'> | 'foreign';
@@ -260,6 +261,7 @@ function CheckPage({ kid, opened, onMarked, onCamera, onClose }: { kid: Kid; ope
             </section>
           )}
           <main className="sc-page__body">
+            <PhotoCheck spec={spec} tasks={tasks} onJudge={judge} />
             <OtherAnswers spec={spec} level={ref.level} />
             <AnswerList spec={spec} tasks={tasks} judged={judged} onJudge={judge} />
           </main>

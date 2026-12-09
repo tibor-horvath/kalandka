@@ -6,6 +6,7 @@ import { earnedStickers, markPageDone, pageLevelStep, pageReward, pageTally, top
 import { balanceIn } from '../../state/balance';
 import type { WorldId } from '../../state/worlds';
 import { PageReceipt, type PageWin } from './PageReceipt';
+import { PhotoCheck } from './PhotoCheck';
 
 const CHECK = (
   <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -120,6 +121,7 @@ export function PageCheck({
           </button>
         )}
       </div>
+      <PhotoCheck spec={spec} tasks={tasks} onJudge={judge} />
       <div className="sc__list">
         <OtherAnswers spec={spec} level={level} />
         <AnswerList spec={spec} tasks={tasks} judged={judged} onJudge={judge} />

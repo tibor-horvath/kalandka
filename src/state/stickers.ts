@@ -9,6 +9,7 @@ import { FRIENDS, FRIEND_GIFTS_EACH, boughtCount, friendGiftCount, friendGiftsOf
 import { creditTasks, paidFor } from './pod';
 import { today } from './screenTime';
 import { VISITORS, decorCount, gardenDone, giftsOf } from './garden';
+import { PICTURES, framedPictures, partsPainted } from './gallery';
 import { BUILDINGS, STAGES, builtCount, giftCount, giftsOf as townGiftsOf, stageOf, upgradeCount } from './town';
 
 // The sticker album: a row per game and per reward place, level stickers, finished paper sheets, and which are new.
@@ -16,7 +17,7 @@ import { BUILDINGS, STAGES, builtCount, giftCount, giftsOf as townGiftsOf, stage
 // ---------- stickers ----------
 
 /** Each world's reward place (Kiskert, Robotépítő) and finished paper sheets have album rows of their own, next to the games. */
-export type StickerGameId = GameId | 'kiskert' | 'robotepito' | 'kisvaros' | 'paper-garden' | 'paper-robot' | 'paper-tower';
+export type StickerGameId = GameId | 'kiskert' | 'robotepito' | 'kisvaros' | 'kepar' | 'paper-garden' | 'paper-robot' | 'paper-tower' | 'paper-studio';
 
 export interface Sticker {
   id: string;
@@ -63,6 +64,10 @@ const PLACE_ROWS: Record<WorldId, StickerGame[]> = {
   tower: [
     { id: 'kisvaros', name: 'Kisváros', color: '#C8553D', ink: '#FFFFFF', world: 'tower' },
     { id: 'paper-tower', name: 'Feladat­lapok', color: '#E3DEF5', ink: '#10233A', world: 'tower' }
+  ],
+  studio: [
+    { id: 'kepar', name: 'Képtár', color: '#A8324A', ink: '#FFFFFF', world: 'studio' },
+    { id: 'paper-studio', name: 'Feladat­lapok', color: '#F7D9DE', ink: '#10233A', world: 'studio' }
   ]
 };
 
@@ -310,6 +315,10 @@ const OTHER_STICKERS: Sticker[] = [
   { id: 'kisvaros-every', game: 'kisvaros', mark: '10♥', label: 'Minden lakónak', praise: 'Mind a tíz lakó kapott tőled ajándékot!', earned: (p) => BUILDINGS.every((b) => townGiftsOf(p, b.id) >= 1) },
   { id: 'kisvaros-upgrade', game: 'kisvaros', mark: '↑', label: 'Első bővítés', praise: 'Kibővítetted az első házat!', earned: (p) => upgradeCount(p) >= 1 },
   { id: 'kisvaros-festive', game: 'kisvaros', mark: '★', label: 'Díszváros', praise: 'Minden ház a legszebb lett! Zászlók lengenek az egész Kisvárosban.', earned: (p) => BUILDINGS.every((b) => stageOf(p, b.id) === STAGES) },
+  { id: 'kepar-first', game: 'kepar', mark: '1', label: 'Első ecsetvonás', praise: 'Kifestetted a kép első részét a Képtárban!', earned: (p) => partsPainted(p) >= 1 },
+  { id: 'kepar-frame', game: 'kepar', mark: '▢', label: 'Első kép a falon', praise: 'Az első képed bekeretezve lóg a falon!', earned: (p) => framedPictures(p).length >= 1 },
+  { id: 'kepar-half', game: 'kepar', mark: '4', label: 'Fél kiállítás', praise: 'Már négy képed lóg a Képtár falán!', earned: (p) => framedPictures(p).length >= 4 },
+  { id: 'kepar-all', game: 'kepar', mark: String(PICTURES.length), label: 'Kész a kiállítás', praise: 'Kész a kiállítás! Minden kép a falon lóg.', earned: (p) => framedPictures(p).length >= PICTURES.length },
   { id: 'robotepito-shelf', game: 'robotepito', mark: '30', label: 'Teli polc', praise: 'Teli a polc! Minden robotbarát megkapta mind az öt ajándékát.', earned: (p) => friendGiftCount(p) === FRIENDS.length * FRIEND_GIFTS_EACH }
 ];
 

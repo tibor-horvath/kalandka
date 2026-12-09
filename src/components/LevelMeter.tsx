@@ -9,6 +9,8 @@ import { boltBalance, wishOf } from '../state/robotParts';
 import { bellBalance } from '../state/town';
 import type { WorldId } from '../state/worlds';
 import { Bell } from '../worlds/tower/art';
+import { PaintDrop } from '../worlds/studio/art';
+import { paintBalance } from '../state/gallery';
 
 type World = WorldId;
 
@@ -42,11 +44,16 @@ function MeterBell() {
   return <Bell size={30} />;
 }
 
+function MeterPaint() {
+  return <PaintDrop size={30} />;
+}
+
 /** Each world's reward in the meter: its icon, its balance, and the words for it. */
 const REWARD: Record<World, { icon: () => ReactNode; balance: (p: Progress) => number; have: string; next: string; its: string; store: string }> = {
   garden: { icon: MeterSeed, balance: (p) => seedBalance(p), have: 'magod', next: 'magig', its: 'magja', store: 'a Magtár' },
   robot: { icon: MeterBolt, balance: (p) => boltBalance(p), have: 'csavarod', next: 'csavarig', its: 'csavarja', store: 'a raktár' },
-  tower: { icon: MeterBell, balance: (p) => bellBalance(p), have: 'harangod', next: 'harangig', its: 'harangja', store: 'a Harangtár' }
+  tower: { icon: MeterBell, balance: (p) => bellBalance(p), have: 'harangod', next: 'harangig', its: 'harangja', store: 'a Harangtár' },
+  studio: { icon: MeterPaint, balance: (p) => paintBalance(p), have: 'festéked', next: 'festékig', its: 'festéke', store: 'a Festéktár' }
 };
 
 /** A resting pod: today's practice seeds or bolts are all paid. */

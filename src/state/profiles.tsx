@@ -6,6 +6,7 @@ import { announceAll } from './unlocks';
 import { DEFAULT_PROGRESS, ProgressContext, readProgress, type Progress, type Update } from './progress';
 import { markEarnedSeen } from './stickers';
 import { readKey, removeKeys, writeKey } from '../lib/storage';
+import { WORLD_IDS, currentWorld, type WorldId } from './worlds';
 
 // Several children can play on one device. Each child has a profile (name, figure, age) and their own
 // progress: garden, seeds, levels and screen time. Csepi's voice, the sounds and the evening rest
@@ -165,6 +166,19 @@ function loadProfiles(): Profiles {
     return parseProfiles(readKey(KEY) ?? null, readKey(LEGACY_KEY) ?? null);
   } catch {
     return fromProgress(DEFAULT_PROGRESS);
+  }
+}
+
+/**
+ * The world the active child is in, read straight from the save: for screens outside the providers (the crash
+ * screen, see Oops). Never throws; anything unreadable is the first world.
+ */
+export function savedWorld(): WorldId {
+  try {
+    const s = loadProfiles();
+    return currentWorld(progressOf(s, s.activeId));
+  } catch {
+    return WORLD_IDS[0];
   }
 }
 

@@ -9,11 +9,12 @@ import type { WorldId } from '../state/worlds';
 const LINES: Record<WorldId, string> = {
   garden: 'Kész a vegyes kör! Minden kertes játékból tudtál valamit.',
   robot: 'Bip-bup! Kész a vegyes kör! Minden gép működik.',
-  tower: 'Kakukk! Kész a vegyes kör! Ügyes voltál.'
+  tower: 'Kakukk! Kész a vegyes kör! Ügyes voltál.',
+  studio: 'Kész a vegyes kör! Milyen ügyes a kezed!'
 };
 
 /** The world's own button colour, as its games' "Következő". */
-const BUTTON: Record<WorldId, string> = { garden: 'big-btn', robot: 'big-btn big-btn--robot', tower: 'big-btn big-btn--tower' };
+const BUTTON: Record<WorldId, string> = { garden: 'big-btn', robot: 'big-btn big-btn--robot', tower: 'big-btn big-btn--tower', studio: 'big-btn big-btn--studio' };
 
 /**
  * The end of a Vegyes kör: the guide's line and every task of the round with its tick, so it is plain the round is

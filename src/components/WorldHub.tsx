@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Door, type DoorPlace } from './Door';
 import { KidChip, MapButton, ParentsButton, VoiceButton } from './hub';
 import { Island, MixArt, RewardDock, useEnter, useLeave, type Place, type RewardPlace } from './island';
@@ -45,7 +45,8 @@ export interface HubBubble {
 const LOOK: Record<WorldId, { className: string; guide: GuideId; accent?: string }> = {
   garden: { className: 'screen screen--home screen--island', guide: 'csepi' },
   robot: { className: 'screen screen--home screen--robot-home world--robot screen--island', guide: 'csavar', accent: '#0C6E6A' },
-  tower: { className: 'screen screen--home screen--tower-home world--tower screen--island', guide: 'kakukk', accent: '#5B4B9A' }
+  tower: { className: 'screen screen--home screen--tower-home world--tower screen--island', guide: 'kakukk', accent: '#5B4B9A' },
+  studio: { className: 'screen screen--home screen--studio-home world--studio screen--island', guide: 'potty', accent: '#D9485F' }
 };
 
 /**
@@ -64,7 +65,8 @@ export function WorldHub({
   onMap,
   onAlbum,
   onReview,
-  back
+  back,
+  note
 }: HubActions & {
   world: WorldId;
   places: Place[];
@@ -72,6 +74,8 @@ export function WorldHub({
   bubble: HubBubble;
   onReplay: () => void;
   sticker: Sticker | null;
+  /** A small sign of the world's own beside the guide (the Festőműhely's pen tip). */
+  note?: ReactNode;
 }) {
   const { progress, update } = useProgress();
   const { profiles } = useProfiles();
@@ -140,6 +144,7 @@ export function WorldHub({
             </div>
           </GuideBubble>
         </div>
+        {note}
 
         <Island
           world={world}

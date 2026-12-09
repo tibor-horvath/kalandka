@@ -2,12 +2,14 @@ import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { markResume } from '../app/resume';
 import { restartApp } from '../lib/update';
 import { canSpeak, speak } from '../lib/speech';
-import { Csepi } from './Csepi';
-import { SpeakerIcon } from './ui';
+import { savedWorld } from '../state/profiles';
+import { worldInfo, type WorldId } from '../state/worlds';
+import { GuideFigure, SpeakerIcon } from './ui';
+import { WORLD_LOOK } from './worldLook';
 
 const SAY_LOST = 'Hoppá, eltévedtem! Kezdjük újra együtt?';
 const SAY_GOING = 'Megvan az út! Indulunk haza.';
-/** Long enough for the child to see the pressed button and Csepi's smile before the page reloads. */
+/** Long enough for the child to see the pressed button and the guide's smile before the page reloads. */
 const RESTART_DELAY_MS = 700;
 
 function RestartIcon() {
@@ -28,37 +30,49 @@ function SavedIcon() {
   );
 }
 
-/**
- * Last resort when a screen throws while drawing: instead of a blank page, Csepi says (and reads aloud) that
- * they got lost, and one big button starts the app again, back on the home screen of the world the child was in
- * (no "Ki játszik?" picker in between, see app/resume). After the tap the button goes away and Csepi cheers,
- * so the child sees the tap worked and has nothing left to press while the page reloads. Progress is saved as it
- * happens, so nothing is lost; a quiet line on the grass tells the grown-up so.
- * It stands outside the Stage, so it still shows if the Stage itself is what broke, and it sizes itself.
- */
-export class Oops extends Component<{ children: ReactNode }, { broken: boolean; restarting: boolean }> {
-  state = { broken: false, restarting: false };
+interface OopsState {
+  broken: boolean;
+  restarting: boolean;
+  /** The world the child was in, read from the save when the crash happened: its guide is the one who got lost. */
+  world: WorldId;
+}
 
-  static getDerivedStateFromError() {
-    return { broken: true };
+/**
+ * Last resort when a screen throws while drawing: instead of a blank page, the guide of the world the child was in
+ * (Csepi, Csavar, Kakukk or Pötty) says, in their own voice, that they got lost, and one big button starts the app
+ * again, back on that world's home screen (no "Ki játszik?" picker in between, see app/resume). After the tap the
+ * button goes away and the guide cheers, so the child sees the tap worked and has nothing left to press while the
+ * page reloads. Progress is saved as it happens, so nothing is lost; a quiet line on the grass tells the grown-up so.
+ * It stands outside the Stage and the providers, so it still shows if they are what broke: it reads the world from
+ * the save itself (any trouble there falls back to the first world), and it sizes itself.
+ */
+export class Oops extends Component<{ children: ReactNode }, OopsState> {
+  state: OopsState = { broken: false, restarting: false, world: 'garden' };
+
+  static getDerivedStateFromError(): Partial<OopsState> {
+    return { broken: true, world: savedWorld() };
   }
 
   componentDidCatch(error: unknown, info: ErrorInfo) {
     console.error('Kalandka crashed', error, info.componentStack);
-    speak(SAY_LOST, { as: 'csepi' });
+    this.say(SAY_LOST);
+  }
+
+  say(text: string) {
+    speak(text, { as: worldInfo(this.state.world).speaker });
   }
 
   restart = () => {
     if (this.state.restarting) return;
     this.setState({ restarting: true });
-    speak(SAY_GOING, { as: 'csepi' });
+    this.say(SAY_GOING);
     markResume();
     window.setTimeout(restartApp, RESTART_DELAY_MS);
   };
 
   render() {
     if (!this.state.broken) return this.props.children;
-    const { restarting } = this.state;
+    const { restarting, world } = this.state;
     return (
       <div className="oops" role="alertdialog" aria-labelledby="oops-title" aria-describedby="oops-text">
         <svg className="oops__ground" aria-hidden="true" viewBox="0 0 1180 220" preserveAspectRatio="none">
@@ -68,7 +82,7 @@ export class Oops extends Component<{ children: ReactNode }, { broken: boolean; 
 
         <div className="oops__main">
           <div className="oops__guide">
-            <Csepi mood={restarting ? 'cheer' : 'oops'} width={200} className="oops__csepi" />
+            <GuideFigure guide={WORLD_LOOK[world].guide} mood={restarting ? 'cheer' : 'oops'} width={200} className="oops__figure" />
             <div className={`oops__bubble${restarting ? ' oops__bubble--going' : ''}`} role="status">
               <div className="oops__words">
                 <h1 id="oops-title" className="oops__title">
@@ -79,7 +93,7 @@ export class Oops extends Component<{ children: ReactNode }, { broken: boolean; 
                 </p>
               </div>
               {!restarting && canSpeak() && (
-                <button type="button" className="oops__voice" aria-label="Felolvasás újra" onClick={() => speak(SAY_LOST, { as: 'csepi' })}>
+                <button type="button" className="oops__voice" aria-label="Felolvasás újra" onClick={() => this.say(SAY_LOST)}>
                   <SpeakerIcon size={30} />
                 </button>
               )}
@@ -87,7 +101,7 @@ export class Oops extends Component<{ children: ReactNode }, { broken: boolean; 
           </div>
 
           {/* One tap is the whole way back: the button then steps aside (keeping its room, so nothing jumps) and only
-              Csepi's cheer stays, so nothing on screen looks like a second button to press. */}
+              the guide's cheer stays, so nothing on screen looks like a second button to press. */}
           <button
             type="button"
             className={`oops__btn${restarting ? ' oops__btn--gone' : ''}`}

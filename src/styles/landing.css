@@ -78,12 +78,14 @@
 .landing__highlights { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 15px; font-weight: 700; color: var(--ink-soft); }
 .landing__highlights li { display: inline-flex; align-items: center; gap: 6px; }
 .landing__highlights svg { color: var(--leaf); flex: none; }
-/* Three islands: the tower above, the garden and the workshop below it, like on the map. */
+/* Four islands two by two, like on the map: the tower and the studio above, the garden and the workshop below. */
 .landing__hero-art { flex: 1 1 360px; min-width: 0; display: grid; grid-template-columns: repeat(2, auto); justify-content: center; align-items: end; gap: 0 24px; }
 .landing__island { width: 200px; height: 200px; border-radius: 50%; display: grid; place-items: center; }
 .landing__island--garden { background: var(--grass); box-shadow: inset 0 -16px 0 var(--grass-deep); }
 .landing__island--robot { background: #c6d1db; box-shadow: inset 0 -16px 0 #9aa8b6; }
-.landing__island--tower { grid-column: 1 / -1; justify-self: center; margin-bottom: -28px; width: 180px; height: 180px; background: #c9bdf0; box-shadow: inset 0 -16px 0 #a796e0; }
+.landing__island--tower, .landing__island--studio { justify-self: center; margin-bottom: -6px; width: 160px; height: 160px; }
+.landing__island--tower { background: #c9bdf0; box-shadow: inset 0 -16px 0 #a796e0; }
+.landing__island--studio { background: #f4c7cf; box-shadow: inset 0 -16px 0 #e59aa8; }
 
 .landing__section { padding: 80px 16px; }
 .landing__section--soft { background: #f3f7f4; }
@@ -99,6 +101,10 @@
 .landing__world--tower h3 { color: #3a2e6b; }
 .landing__world--tower .landing__game-art { background: #ece7fb; }
 .landing__world--tower .landing__game-art > svg { width: 80px; height: auto; }
+.landing__world--studio { background: #fbe3e7; color: #6e2a3a; }
+.landing__world--studio h3 { color: #a8324a; }
+.landing__world--studio .landing__game-art { background: #fbe3e7; }
+.landing__world--studio .landing__game-art > svg { width: 80px; height: auto; }
 .landing__world-head { display: flex; align-items: center; gap: 16px; }
 .landing__world h3 { font-size: 32px; }
 .landing__world--garden h3 { color: var(--leaf-deep); }
@@ -293,8 +299,8 @@
   .landing__dialog-head > svg { display: none; }
   .landing__lead { font-size: 18px; }
   .landing__island { width: 150px; height: 150px; }
-  .landing__island--tower { width: 136px; height: 136px; margin-bottom: -20px; }
-  .landing__island--tower svg { width: 90px; }
+  .landing__island--tower, .landing__island--studio { width: 124px; height: 124px; margin-bottom: -4px; }
+  .landing__island--tower svg, .landing__island--studio svg { width: 86px; }
   .landing__island svg { width: 110px; height: auto; }
   .landing__paper { width: 104px; padding: 8px; }
   .landing__paper--mid { width: 112px; }

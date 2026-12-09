@@ -232,3 +232,31 @@ function Strap() {
 export function BellStore({ n }: { n: number }) {
   return <StoreRack n={n} className="store--bells" perRow={10} pack={<Strap />} one={() => <BrassBell />} packName="szíj" oneName="harang" frameName="Kampós tábla" />;
 }
+
+// ---------- the studio: tubes of paint and the drop palette ----------
+
+/** A small drop of paint, in one of the studio's colours by its place. */
+function PaintDot({ i }: { i: number }) {
+  const colors = ['#E5484D', '#FFC93C', '#2E86DE', '#3D8F3F', '#F59AB0', '#7A4FB5', '#F08A24', '#4FB7B3', '#E5484D', '#FFC93C'];
+  return (
+    <svg viewBox="0 0 16 18" aria-hidden="true">
+      <path d="M8 1 C11 6 14 9 14 12 a6 6 0 0 1 -12 0 C2 9 5 6 8 1 Z" fill={colors[i % colors.length]} stroke="#10233A" strokeWidth="1.3" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** A tube of paint: ten drops squeezed into one. */
+function Tube() {
+  return (
+    <svg className="store__tube" viewBox="0 0 18 44" aria-hidden="true">
+      <path d="M3 4 H15 V30 L11 36 H7 L3 30 Z" fill="#E9EEF4" stroke="#10233A" strokeWidth="1.6" strokeLinejoin="round" />
+      <rect x="3" y="10" width="12" height="14" fill="#D9485F" />
+      <rect x="6" y="36" width="6" height="6" rx="1.5" fill="#10233A" />
+    </svg>
+  );
+}
+
+/** The Festéktár: tubes of ten paint drops on two shelves, the rest on the palette. */
+export function PaintStore({ n }: { n: number }) {
+  return <StoreRack n={n} className="store--paint" perRow={10} pack={<Tube />} one={(i) => <PaintDot i={i} />} packName="tubus" oneName="festék" frameName="Paletta" />;
+}

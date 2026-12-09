@@ -166,7 +166,8 @@ function Game() {
     if (screen === 'review-done') backLayers.push({ key: 'review-done', close: () => go('home') });
   }
   if (!route.landing && inParents) backLayers.push({ key: parents === 'print' || parents === 'scan' ? parents : 'parents', close: () => setParents('closed') });
-  useBackLayers(backLayers);
+  // On the island, the map or the picker, Back stays in the app: one press is caught, so a child can't leave by accident.
+  useBackLayers(backLayers, !route.landing);
 
   // Each guide speaks in their world's voice (see the manifests); on the map Csepi talks.
   const speaking = worldOfScreen(screen, world, albumWorld);

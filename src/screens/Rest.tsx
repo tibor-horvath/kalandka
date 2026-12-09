@@ -19,6 +19,7 @@ import { currentWorld, type WorldId } from '../state/worlds';
 import { CsepiResting } from '../worlds/garden/art';
 import { Csavar, CsavarCharging } from '../worlds/robot/art';
 import { Kakukk, KakukkResting } from '../worlds/tower/art';
+import { Potty, PottyResting } from '../worlds/studio/art';
 
 interface RestGuide {
   name: string;
@@ -59,6 +60,15 @@ const GUIDES: Record<WorldId, RestGuide> = {
     accent: { fill: '#5B4B9A', deep: '#3A2E6B', tint: '#E3DEF5' },
     day: 'Kakukk is szundít egy kicsit.',
     evening: 'Este van, Kakukk is alszik a fészkében.'
+  },
+  studio: {
+    name: 'Pötty',
+    speaker: 'csepi',
+    Figure: Potty,
+    Scene: PottyResting,
+    accent: { fill: '#D9485F', deep: '#A8324A', tint: '#FBE3E7' },
+    day: 'Pötty is pihen egy kicsit az állvány alatt.',
+    evening: 'Este van, Pötty is alszik az állvány alatt.'
   }
 };
 
