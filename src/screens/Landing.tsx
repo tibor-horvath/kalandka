@@ -1,9 +1,11 @@
-import { Suspense, lazy, useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { Bee, PatternFlower, RoundFlower, Seed, SmallPot, Sprout } from '../worlds/garden/art';
 import { Csepi } from '../components/Csepi';
-import { Bolt, CodeArt, Csavar, FixArt, MirrorArt, PathArt, ScaleArt, SeqArt, SortArt } from '../worlds/robot/art';
+import { CodeArt, Csavar, FixArt, MirrorArt, PathArt, ScaleArt, SeqArt, SortArt } from '../worlds/robot/art';
 import { BeadsArt, CutArt, DotsArt, LinesArt, Potty, RoadArt } from '../worlds/studio/art';
-import { Bell, DayArt, DigiArt, Kakukk, ReadArt, SandArt, SeasonArt, SetArt, SleepArt } from '../worlds/tower/art';
+import { DayArt, DigiArt, Kakukk, ReadArt, SandArt, SeasonArt, SetArt, SleepArt } from '../worlds/tower/art';
+import type { Mood } from '../lib/types';
+import type { WorldId } from '../state/worlds';
 import { DotFace } from '../worlds/garden/seeds';
 import { Avatar } from '../components/avatars';
 import { KidFields, type KidDraft } from '../components/KidFields';
@@ -170,77 +172,64 @@ const PRINCIPLES: { title: string; text: string; tone: string; icon: ReactNode }
   }
 ];
 
-const PARENTS: { title: string; text: string; tone: string; icon: ReactNode }[] = [
+const PARENTS: { title: string; text: string }[] = [
   {
     title: 'Áttekintés',
-    text: 'Közérthető visszajelzés arról, mi megy jól és mi nehéz még, gyakorlati ötletekkel az otthoni fejlesztéshez.',
-    tone: 'drop',
-    icon: <path d="M4 20h16M7 16v-4M12 16V7M17 16v-6" />
+    text: 'Közérthető visszajelzés arról, mi megy jól és mi nehéz még, gyakorlati ötletekkel az otthoni fejlesztéshez.'
   },
   {
     title: 'Képernyőidő',
-    text: 'Beállítható napi keret. Két perccel a vége előtt az app figyelmeztet, így a feladat még nyugodtan befejezhető az esti pihenő előtt.',
-    tone: 'oops',
-    icon: (
-      <>
-        <circle cx="12" cy="13" r="8" />
-        <path d="M12 9v4l2.5 2.5M9.5 2.5h5" />
-      </>
-    )
+    text: 'Beállítható napi keret. Két perccel a vége előtt az app figyelmeztet, így a feladat még nyugodtan befejezhető az esti pihenő előtt.'
   },
   {
     title: 'Szintek testreszabása',
-    text: 'Játékonként megadható kezdőszint, hogy a kihívás mindig a gyerkőc tempójához igazodjon.',
-    tone: 'good',
-    icon: <path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 4v6M10 14v6" />
+    text: 'Játékonként megadható kezdőszint, hogy a kihívás mindig a gyerkőc tempójához igazodjon.'
   },
   {
     title: 'Nyomtatható feladatlapok',
-    text: 'Minden játék elérhető A4-es formátumban, a gyerkőc aktuális szintjére szabva. Fekete-fehér nyomtatón is tökéletesen olvasható.',
-    tone: 'sun',
-    icon: <path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z" />
+    text: 'Minden játék elérhető A4-es formátumban, a gyerkőc aktuális szintjére szabva. Fekete-fehér nyomtatón is tökéletesen olvasható.'
   }
 ];
 
-// "Miért Kalandka?": the name as a little story, short enough to read aloud to a child.
-const STORY: { title: string; text: string; tone: string; art: ReactNode }[] = [
+type Guide = (props: { mood?: Mood; width?: number; className?: string }) => ReactNode;
+
+/** The four islands, as the switcher and the hero show them: the guide (drawn a little smaller where the figure is wider), the theme, the reward and the games. */
+const WORLDS: { id: WorldId; name: string; Guide: Guide; scale: number; theme: string; reward: string; games: [string, string, ReactNode][] }[] = [
   {
-    title: 'A nagy kalandok néha túl nagyok.',
-    text: 'Egy egész hegy, egy egész erdő… az sok egyszerre egy kis felfedezőnek.',
-    tone: 'drop',
-    art: (
-      <svg width="150" height="92" viewBox="0 0 220 130" fill="none">
-        <path d="M10 130 90 20l40 50 25-25 55 85Z" fill="#9fb6cf" />
-        <path d="m90 20 18 25-10-4-8 10-8-9-9 4Z" fill="#ffffff" />
-        <circle cx="40" cy="116" r="8" fill="var(--leaf)" />
-      </svg>
-    )
-  },
-  { title: 'Ezért kicsiben kezdjük.', text: 'Egy kis feladat, egy kis bátorság, egy kis siker. Lépésről lépésre.', tone: 'good', art: <Sprout /> },
-  {
-    title: 'Minden sziget egy kis kaland.',
-    text: 'Csepi a Számkertben, Csavar a Műhelyben, Kakukk az Óratoronyban, Pötty a Festőműhelyben vár. Bármelyik szigetre evezhetsz, amelyikhez épp kedved van.',
-    tone: 'sky',
-    art: (
-      <>
-        <Csepi mood="smile" width={56} />
-        <Csavar mood="smile" width={56} />
-        <Kakukk mood="smile" width={48} />
-        <Potty mood="smile" width={44} />
-      </>
-    )
+    id: 'garden',
+    name: 'Számkertész',
+    Guide: Csepi,
+    scale: 1,
+    theme: 'Csepivel · számok, számolás és minták',
+    reward: 'minden jól megoldott feladat egy mag, amit a gyerkőc a saját Kiskertjébe ültethet, hogy új vendégeket csalogasson oda.',
+    games: GARDEN_GAMES
   },
   {
-    title: 'Sok kis kalandból lesz a nagy felfedező.',
-    text: 'Mag, csavar, harang vagy festék – minden jó megoldás gyűlik, és mind megmarad. Holnap jöhet a következő kaland.',
-    tone: 'sun',
-    art: (
-      <>
-        <Seed size={26} />
-        <Bolt size={28} />
-        <Bell size={28} />
-      </>
-    )
+    id: 'robot',
+    name: 'Robotműhely',
+    Guide: Csavar,
+    scale: 1,
+    theme: 'Csavarral · programozás és logika',
+    reward: 'minden négy sikeres kör egy csavart ér, amiből a gyerkőc saját robotot építhet a polcára.',
+    games: ROBOT_GAMES
+  },
+  {
+    id: 'tower',
+    name: 'Óratorony',
+    Guide: Kakukk,
+    scale: 0.82,
+    theme: 'Kakukkal · napszakok, napok és az óra',
+    reward: 'minden második jó válasz egy harangot ér, amiből a gyerkőc felépíti a Kisváros házait a toronyóra körül.',
+    games: TOWER_GAMES
+  },
+  {
+    id: 'studio',
+    name: 'Festőműhely',
+    Guide: Potty,
+    scale: 0.86,
+    theme: 'Pöttyel · ügyes kéz, vonalak, írás előtt',
+    reward: 'minden második feladat egy festéket ér, amivel a gyerkőc kifesti és bekeretezi a Képtár képeit. Tollal (stylusszal) a legjobb, de ujjal is megy.',
+    games: STUDIO_GAMES
   }
 ];
 
@@ -422,70 +411,45 @@ function SheetPreviews() {
   );
 }
 
-/** The paper way in, right under the start button: one tap on an age opens that age's sheets. */
-function HeroSheets({ onOpen, className = '', style }: { onOpen: (age: AgeBand) => void; className?: string; style?: CSSProperties }) {
-  return (
-    <div className={`landing__hero-sheets ${className}`} style={style} role="group" aria-labelledby="l-hero-sheets">
-      <p id="l-hero-sheets">
-        <PrinterIcon />
-        Inkább papíron? Nyomtatható feladatlapok:
-      </p>
-      <div className="landing__ages">
-        {AGE_BANDS.map((a) => (
-          <button key={a} type="button" className="landing__age" onClick={() => onOpen(a)}>
-            {a === '7+' ? '7' : a} éves
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 /** Every game on paper, at the starting level for the age picked here; no child needs to be named first. */
 function Sheets({ onOpen }: { onOpen: (age: AgeBand) => void }) {
   const [age, setAge] = useState<AgeBand>('6');
+  const years = (a: AgeBand) => (a === '7+' ? '7' : a);
 
   return (
-    <section id="l-sheets" className="landing__section landing__section--tight" aria-labelledby="l-sheets-title">
+    <section id="l-sheets" className="landing__section landing__section--white" aria-labelledby="l-sheets-title">
       <div className="landing__wrap landing__sheets landing__reveal">
+        <SheetPreviews />
         <div className="landing__sheets-text">
-          <p className="landing__tag landing__tag--sun">
-            <PrinterIcon />
-            Képernyő nélkül, papíron is
-          </p>
-          <h2 id="l-sheets-title">Nyomtatható feladatlapok percek alatt</h2>
+          <h2 id="l-sheets-title">Inkább papíron?</h2>
           <p className="landing__sheets-lead">
-            Mind a huszonhat játékunk kinyomtatható A4-es feladatlapként – regisztráció és profil nélkül, akár most rögtön. Csak válaszd ki, hány éves a gyerkőc, és máris a neki megfelelő
-            szintű feladatok nyílnak meg. A lapokat úgy terveztük, hogy fekete-fehér nyomtatón is tökéletesen olvashatók legyenek.
+            Mind a huszonhat játék kinyomtatható A4-es feladatlapként, profil nélkül, akár most rögtön. Válaszd ki, hány éves a gyerkőc, és a neki megfelelő szintű lapok nyílnak meg. Fekete-fehér
+            nyomtatón is jól olvashatók.
           </p>
           <div className="landing__ages" role="radiogroup" aria-labelledby="l-sheets-age">
             <span id="l-sheets-age">Hány éves a gyerkőc?</span>
             {AGE_BANDS.map((a) => (
               <button key={a} type="button" role="radio" aria-checked={age === a} className={`landing__age${age === a ? ' is-on' : ''}`} onClick={() => setAge(a)}>
-                {a === '7+' ? '7' : a} éves
+                {years(a)} éves
               </button>
             ))}
           </div>
-          <div className="landing__sheets-go">
-            <button type="button" className="landing__dark" onClick={() => onOpen(age)}>
-              <PrinterIcon />
-              Feladatlapok megnyitása
-            </button>
-            <p>Internet nélkül is nyomtatható.</p>
-          </div>
+          <button type="button" className="landing__dark" onClick={() => onOpen(age)}>
+            <PrinterIcon />
+            Lapok {years(age)} éveseknek
+          </button>
         </div>
-        <SheetPreviews />
       </div>
     </section>
   );
 }
 
-/** Why the name: kaland + -ka, then the same idea as a four-step story. */
+/** Why the name, as a sum: kaland + -ka = Kalandka. A warm closer near the end of the page. */
 function NameStory() {
   return (
-    <section className="landing__section landing__section--soft" aria-labelledby="l-name">
+    <section className="landing__section landing__name-band" aria-labelledby="l-name">
       <div className="landing__wrap landing__name">
-        <p className="landing__tag landing__reveal">Miért Kalandka?</p>
+        <p className="landing__kicker landing__reveal">Miért Kalandka?</p>
         <h2 id="l-name" className="landing__reveal">
           Mert minden napba belefér egy kis kaland.
         </h2>
@@ -505,80 +469,190 @@ function NameStory() {
             =
           </span>
           <div className="landing__name-part landing__name-part--whole">
-            <KalandkaWordmark size={40} color="#ffffff" accent="#9fd3ef" />
+            <KalandkaWordmark size={40} />
             <span>egy kis kaland, pont akkora, amekkora neked való</span>
           </div>
         </div>
-        <ol className="landing__story">
-          {STORY.map((s, i) => (
-            <li key={s.title} className="landing__reveal">
-              <span className={`landing__story-art landing__story-art--${s.tone}`} aria-hidden="true">
-                {s.art}
-              </span>
-              <span className="landing__story-step">{i + 1}.</span>
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
-            </li>
-          ))}
-        </ol>
       </div>
     </section>
   );
 }
 
-function Install() {
-  const state = useInstallState();
-  // Shown on this visit: when the browser reports the install, the card turns into a "done" moment instead of vanishing.
-  const [offered] = useState(state !== 'installed');
-  if (state === 'installed' && !offered) return null;
+/**
+ * The four islands as tabs: one island's games at a time, instead of all twenty-six in four long lists.
+ * Arrow keys move between the tabs, as in any tab list.
+ */
+function Islands({ world, onWorld }: { world: WorldId; onWorld: (id: WorldId) => void }) {
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const cur = WORLDS.find((w) => w.id === world) ?? WORLDS[0];
 
-  if (state === 'installed') {
-    return (
-      <section id="l-install" className="landing__section landing__section--tight">
-        <div className="landing__wrap landing__installed" role="status">
-          <span className="landing__done-ring">
-            <svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-              <path className="landing__done-check" d="M5 12.5l4.5 4.5L19 7.5" />
-            </svg>
-          </span>
-          <div>
-            <h2>Kész! Kalandka a kezdőképernyőn van.</h2>
-            <p>Mostantól a saját ikonjáról indul, teljes képernyőn.</p>
-          </div>
-        </div>
-      </section>
-    );
-  }
+  const onKey = (e: ReactKeyboardEvent, i: number) => {
+    const last = WORLDS.length - 1;
+    const to = { ArrowRight: i === last ? 0 : i + 1, ArrowDown: i === last ? 0 : i + 1, ArrowLeft: i === 0 ? last : i - 1, ArrowUp: i === 0 ? last : i - 1, Home: 0, End: last }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    onWorld(WORLDS[to].id);
+    tabs.current[to]?.focus();
+  };
 
   return (
-    <section id="l-install" className="landing__section landing__section--tight" aria-labelledby="l-install-title">
-      <div className="landing__wrap landing__install landing__reveal">
-        <KalandkaIcon size={96} />
-        <div className="landing__install-text">
-          <h2 id="l-install-title">Tegyétek a kezdőképernyőre!</h2>
-          <p>Saját ikonnal, teljes képernyőn, zavaró böngészősávok nélkül indul – és telepítés után internet sem kell hozzá.</p>
-          {state === 'ready' && (
-            <button type="button" className="landing__ghost" onClick={() => void promptInstall()}>
-              <DownloadIcon />
-              Kalandka telepítése
+    <section className="landing__section" aria-labelledby="l-worlds">
+      <div className="landing__wrap">
+        <h2 id="l-worlds" className="landing__reveal">
+          Négy sziget, huszonhat játék
+        </h2>
+        <p className="landing__intro landing__reveal">Nincsenek lezárt világok: a gyerkőc bármelyik szigetre evezhet, és az app ott nyílik meg, ahol legutóbb járt. Válassz egy szigetet!</p>
+        <div className="landing__tabs landing__reveal" role="tablist" aria-label="Szigetek">
+          {WORLDS.map((w, i) => (
+            <button
+              key={w.id}
+              ref={(el) => {
+                tabs.current[i] = el;
+              }}
+              type="button"
+              role="tab"
+              id={`l-tab-${w.id}`}
+              aria-selected={w.id === cur.id}
+              aria-controls="l-world-panel"
+              tabIndex={w.id === cur.id ? 0 : -1}
+              className={`landing__tab landing__tab--${w.id}`}
+              onClick={() => onWorld(w.id)}
+              onKeyDown={(e) => onKey(e, i)}
+            >
+              <span className="landing__tab-face" aria-hidden="true">
+                <w.Guide width={Math.round(30 * w.scale)} />
+              </span>
+              {w.name}
             </button>
-          )}
+          ))}
         </div>
-        {state === 'ios' && (
-          <ol className="landing__steps">
-            <li>Nyisd meg az oldalt a Safariban.</li>
-            <li>Koppints a Megosztás gombra.</li>
-            <li>Válaszd: Főképernyőhöz adás.</li>
-          </ol>
-        )}
-        {state === 'manual' && (
-          <ol className="landing__steps">
-            <li>Nyisd meg a böngésző menüjét (⋮).</li>
-            <li>Válaszd az Alkalmazás telepítése vagy a Hozzáadás a kezdőképernyőhöz lehetőséget.</li>
-          </ol>
-        )}
+        <div id="l-world-panel" role="tabpanel" aria-labelledby={`l-tab-${cur.id}`} className={`landing__world landing__world--${cur.id}`}>
+          <div className="landing__world-intro">
+            <cur.Guide mood="smile" width={Math.round(96 * cur.scale)} className="landing__world-guide" />
+            <h3>{cur.name}</h3>
+            <p className="landing__world-theme">{cur.theme}</p>
+            <p className="landing__reward">
+              <b>A jutalom:</b> {cur.reward}
+            </p>
+          </div>
+          <GameList games={cur.games} />
+        </div>
       </div>
     </section>
+  );
+}
+
+/** What the overview looks like, drawn small: an example, so a grown-up sees what they will get. */
+function ParentSample() {
+  return (
+    <figure className="landing__sample landing__reveal">
+      <div className="landing__sample-card" aria-hidden="true">
+        <div className="landing__sample-head">
+          <Avatar id="frog" size={40} />
+          <b>Panni · áttekintés</b>
+        </div>
+        <div className="landing__sample-good">
+          <b>Ez megy jól</b>
+          <span>Számok felismerése 10-ig, egyszerű minták folytatása.</span>
+        </div>
+        <div className="landing__sample-work">
+          <b>Ezen dolgozunk</b>
+          <span>A fél és a negyed órák. Ötlet: reggelinél nézzétek meg együtt a konyhai órát.</span>
+        </div>
+        <div className="landing__sample-time">
+          <span>
+            <b>Mai képernyőidő</b>
+            <b>18 / 30 perc</b>
+          </span>
+          <span className="landing__sample-bar">
+            <span />
+          </span>
+        </div>
+      </div>
+      <figcaption>Példa: így mutatja a Szülői sarok, hogy halad a gyerkőc.</figcaption>
+    </figure>
+  );
+}
+
+/** The last call to action, with the install offer beside it (the header's "Telepítés" scrolls here). */
+function End({ onStart, back }: { onStart: () => void; back?: string }) {
+  const state = useInstallState();
+  // Seen on this visit: when the browser reports the install, the card says so once instead of the offer vanishing.
+  const [offered] = useState(state !== 'installed');
+
+  return (
+    <section id="l-install" className="landing__section landing__end" aria-labelledby="l-end-title">
+      <div className="landing__wrap landing__end-card landing__reveal">
+        <div className="landing__end-faces" aria-hidden="true">
+          {WORLDS.map((w) => (
+            <w.Guide key={w.id} mood="cheer" width={Math.round(62 * w.scale)} />
+          ))}
+        </div>
+        <div className="landing__end-text">
+          <h2 id="l-end-title">Hova evezünk ma?</h2>
+          <div className="landing__end-actions">
+            <StartButton onStart={onStart}>{back}</StartButton>
+            {state === 'ready' && (
+              <button type="button" className="landing__ghost" onClick={() => void promptInstall()}>
+                <DownloadIcon />
+                Tedd a kezdőképernyőre
+              </button>
+            )}
+          </div>
+          {state === 'installed' && offered && (
+            <p className="landing__end-done" role="status">
+              <span className="landing__done-ring">
+                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <path className="landing__done-check" d="M5 12.5l4.5 4.5L19 7.5" />
+                </svg>
+              </span>
+              Kész! Kalandka a kezdőképernyőn van, mostantól a saját ikonjáról indul.
+            </p>
+          )}
+          {(state === 'ios' || state === 'manual') && (
+            <div className="landing__end-install">
+              <p>
+                <b>Tedd a kezdőképernyőre:</b> saját ikonnal, teljes képernyőn indul, és utána internet sem kell hozzá.
+              </p>
+              <ol className="landing__steps">
+                {state === 'ios' ? (
+                  <>
+                    <li>Nyisd meg az oldalt a Safariban.</li>
+                    <li>Koppints a Megosztás gombra.</li>
+                    <li>Válaszd: Főképernyőhöz adás.</li>
+                  </>
+                ) : (
+                  <>
+                    <li>Nyisd meg a böngésző menüjét (⋮).</li>
+                    <li>Válaszd az Alkalmazás telepítése vagy a Hozzáadás a kezdőképernyőhöz lehetőséget.</li>
+                  </>
+                )}
+              </ol>
+            </div>
+          )}
+          {state === 'ready' && <p className="landing__end-note">Saját ikonnal, teljes képernyőn indul, és telepítés után internet sem kell hozzá.</p>}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** On a phone the start button waits at the bottom, under the thumb, once the hero's own has scrolled away. */
+function Dock({ hero, onStart, back }: { hero: RefObject<HTMLDivElement | null>; onStart: () => void; back?: string }) {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = hero.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([e]) => setShown(!e.isIntersecting && e.boundingClientRect.top < 0));
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hero]);
+
+  if (!shown) return null;
+  return (
+    <div className="landing__dock">
+      <StartButton onStart={onStart}>{back}</StartButton>
+    </div>
   );
 }
 
@@ -757,7 +831,7 @@ function Header({ page, installed, onStart, back }: { page: RefObject<HTMLDivEle
               Telepítés
             </button>
           )}
-          <StartButton onStart={onStart}>
+          <StartButton onStart={onStart} className="landing__bar-start">
             <span className="landing__start-long">{back ?? 'Indítás'}</span>
             <span className="landing__start-short">{back ? 'Játék' : 'Indítás'}</span>
           </StartButton>
@@ -825,8 +899,12 @@ function Header({ page, installed, onStart, back }: { page: RefObject<HTMLDivEle
 }
 
 /** Below the last call to action: a wave into the dark footer, the page's links again, the legal links and the maker's badge. */
-function Footer({ page, installed, onLegal }: { page: RefObject<HTMLDivElement | null>; installed: boolean; onLegal: (view: LegalView) => void }) {
+function Footer({ page, installed, onLegal, onWorld }: { page: RefObject<HTMLDivElement | null>; installed: boolean; onLegal: (view: LegalView) => void; onWorld: (id: WorldId) => void }) {
   const top = () => scrollToTop(page);
+  const island = (id: WorldId) => {
+    onWorld(id);
+    scrollTo('l-worlds');
+  };
 
   return (
     <>
@@ -838,7 +916,10 @@ function Footer({ page, installed, onLegal }: { page: RefObject<HTMLDivElement |
           <div className="landing__foot-brand">
             <div className="landing__foot-mark">
               <div>
-                <KalandkaWordmark size={34} color="#ffffff" accent="#9fd3ef" />
+                <span className="landing__foot-logo">
+                  <KalandkaIcon size={40} />
+                  <KalandkaWordmark size={34} color="#ffffff" accent="#9fd3ef" />
+                </span>
                 <p>
                   Gondolkodós játékok 5–7 éveseknek<span className="landing__foot-more">, magyarul, tabletre és telefonra</span>
                 </p>
@@ -859,21 +940,13 @@ function Footer({ page, installed, onLegal }: { page: RefObject<HTMLDivElement |
           <nav className="landing__foot-col" aria-labelledby="l-foot-explore">
             <h3 id="l-foot-explore">Felfedezés</h3>
             <ul>
-              <li>
-                <button type="button" className="landing__foot-link" onClick={() => scrollTo('l-worlds')}>
-                  Számkertész
-                </button>
-              </li>
-              <li>
-                <button type="button" className="landing__foot-link" onClick={() => scrollTo('l-worlds')}>
-                  Robotműhely
-                </button>
-              </li>
-              <li>
-                <button type="button" className="landing__foot-link" onClick={() => scrollTo('l-worlds')}>
-                  Óratorony
-                </button>
-              </li>
+              {WORLDS.map((w) => (
+                <li key={w.id}>
+                  <button type="button" className="landing__foot-link" onClick={() => island(w.id)}>
+                    {w.name}
+                  </button>
+                </li>
+              ))}
               <li>
                 <button type="button" className="landing__foot-link" onClick={() => scrollTo('l-how')}>
                   Így működik
@@ -935,7 +1008,7 @@ function Footer({ page, installed, onLegal }: { page: RefObject<HTMLDivElement |
           </button>
           {/* The maker's badge, kept in public/badge so it works offline like the rest of the app. */}
           <a className="landing__badge" href="https://tiborhorvath.dev" lang="hu" target="_blank" rel="noopener">
-            <img src="/badge/built-by-hu-dark.svg" alt="Készítette: Horváth Tibor, portfólió megnyitása (új lapon)" width="167" height="50" />
+            <img src="/badge/built-by-hu-dark-transparent.svg" alt="Készítette: Horváth Tibor, portfólió megnyitása (új lapon)" width="167" height="50" />
           </a>
         </div>
       </footer>
@@ -951,10 +1024,12 @@ export function Landing({ onStart, onResume }: { onStart: (kid: KidDraft) => voi
   const [asking, setAsking] = useState(false);
   const [sheetsFor, setSheetsFor] = useState<AgeBand | null>(null);
   const [legal, setLegal] = useState<LegalView | null>(null);
+  const [world, setWorld] = useState<WorldId>('garden');
   const installed = useInstallState() === 'installed';
   const ask = onResume ?? (() => setAsking(true));
   const back = onResume ? 'Vissza a játékhoz' : undefined;
   const page = useRef<HTMLDivElement>(null);
+  const heroStart = useRef<HTMLDivElement>(null);
 
   return (
     <>
@@ -967,20 +1042,20 @@ export function Landing({ onStart, onResume }: { onStart: (kid: KidDraft) => voi
             <div className="landing__wrap landing__hero-row">
               <div className="landing__hero-text">
                 <p className="landing__tag landing__in" style={delay(120)}>
-                  5–7 éveseknek · magyarul
+                  5–7 éveseknek · magyarul · tabletre és telefonra
                 </p>
-                <h1 className="landing__in landing__in--solid">
-                  Számolás, logika, programozás és az óra – játszva, kudarc nélkül.
-                </h1>
+                <h1 className="landing__in landing__in--solid">Kis kalandok, nagy felfedezőknek.</h1>
                 <p className="landing__lead landing__in landing__in--solid" style={delay(280)}>
-                  Fejlesztő játékok tabletre és telefonra. Csepi, a vízcsepp a Számkertben, Csavar, a robot a Műhelyben, Kakukk, a kakukk az Óratoronyban, Pötty, a katica pedig a Festőműhelyben várja a gyerkőcöket. Ők választanak szigetet, a feladatok
-                  nehézsége pedig észrevétlenül alkalmazkodik hozzájuk.
+                  Számolás, logika, programozás, az óra és az ügyes kéz – huszonhat fejlesztő játék négy szigeten. Piros x és ketyegő óra nélkül, a gyerkőc saját tempójában.
                 </p>
-                <StartButton onStart={ask} className="landing__in" style={delay(360)}>
-                  {back}
-                </StartButton>
-                <HeroSheets onOpen={setSheetsFor} className="landing__in" style={delay(440)} />
-                <ul className="landing__highlights landing__in" style={delay(520)}>
+                <div className="landing__hero-actions landing__in" style={delay(360)} ref={heroStart}>
+                  <StartButton onStart={ask}>{back}</StartButton>
+                  <button type="button" className="landing__paper-link" onClick={() => scrollTo('l-sheets')}>
+                    <PrinterIcon />
+                    Inkább papíron? Feladatlapok
+                  </button>
+                </div>
+                <ul className="landing__highlights landing__in" style={delay(440)}>
                   {HIGHLIGHTS.map((h) => (
                     <li key={h}>
                       <Check />
@@ -990,95 +1065,26 @@ export function Landing({ onStart, onResume }: { onStart: (kid: KidDraft) => voi
                 </ul>
               </div>
               <div className="landing__hero-art" aria-hidden="true">
-                <div className="landing__island landing__island--tower landing__pop" style={delay(300)}>
-                  <Kakukk mood="cheer" width={124} className="landing__hop" />
-                </div>
-                <div className="landing__island landing__island--studio landing__pop" style={delay(360)}>
-                  <Potty mood="cheer" width={112} className="landing__hop landing__hop--late" />
-                </div>
-                <div className="landing__island landing__island--garden landing__pop" style={delay(420)}>
-                  <Csepi mood="cheer" width={150} className="landing__hop" />
-                </div>
-                <div className="landing__island landing__island--robot landing__pop" style={delay(540)}>
-                  <Csavar mood="cheer" width={150} className="landing__hop landing__hop--late" />
-                </div>
+                {WORLDS.map((w, i) => (
+                  <div key={w.id} className={`landing__island landing__island--${w.id} landing__pop`} style={delay(300 + i * 80)}>
+                    <w.Guide mood="cheer" width={Math.round(118 * w.scale)} className={`landing__hop${i % 2 ? ' landing__hop--late' : ''}`} />
+                    <span>{w.name}</span>
+                  </div>
+                ))}
               </div>
             </div>
           </section>
 
-          <NameStory />
+          <Islands world={world} onWorld={setWorld} />
 
-          <section className="landing__section" aria-labelledby="l-worlds">
-            <div className="landing__wrap">
-              <h2 id="l-worlds" className="landing__reveal">
-                Négy sziget, huszonhat játék
-              </h2>
-              <p className="landing__intro landing__reveal">Nincsenek lezárt világok, a gyerkőcök szabadon evezhetnek bármelyik szigetre. Az app mindig ott nyílik meg, ahol legutóbb jártak.</p>
-              <div className="landing__worlds">
-                <article className="landing__world landing__world--garden landing__reveal">
-                  <div className="landing__world-head">
-                    <Csepi mood="smile" width={64} />
-                    <div>
-                      <h3>Számkertész</h3>
-                      <p>Csepivel · számok, számolás és minták</p>
-                    </div>
-                  </div>
-                  <GameList games={GARDEN_GAMES} />
-                  <p>
-                    <b>A jutalom:</b> minden jól megoldott feladat egy mag, amit a gyerkőc a saját Kiskertjébe ültethet, hogy új vendégeket csalogasson oda.
-                  </p>
-                </article>
-                <article className="landing__world landing__world--robot landing__reveal">
-                  <div className="landing__world-head">
-                    <Csavar mood="smile" width={64} />
-                    <div>
-                      <h3>Robotműhely</h3>
-                      <p>Csavarral · programozás és logika</p>
-                    </div>
-                  </div>
-                  <GameList games={ROBOT_GAMES} />
-                  <p>
-                    <b>A jutalom:</b> minden négy sikeres kör egy csavart ér, amiből a gyerkőc saját robotot építhet a polcára.
-                  </p>
-                </article>
-                <article className="landing__world landing__world--tower landing__reveal">
-                  <div className="landing__world-head">
-                    <Kakukk mood="smile" width={56} />
-                    <div>
-                      <h3>Óratorony</h3>
-                      <p>Kakukkal · napszakok, napok és az óra</p>
-                    </div>
-                  </div>
-                  <GameList games={TOWER_GAMES} />
-                  <p>
-                    <b>A jutalom:</b> minden második jó válasz egy harangot ér, amiből a gyerkőc felépíti a Kisváros házait a toronyóra körül.
-                  </p>
-                </article>
-                <article className="landing__world landing__world--studio landing__reveal">
-                  <div className="landing__world-head">
-                    <Potty mood="smile" width={60} />
-                    <div>
-                      <h3>Festőműhely</h3>
-                      <p>Pöttyel · ügyes kéz, vonalak, írás előtt</p>
-                    </div>
-                  </div>
-                  <GameList games={STUDIO_GAMES} />
-                  <p>
-                    <b>A jutalom:</b> minden második feladat egy festéket ér, amivel a gyerkőc kifesti és bekeretezi a Képtár képeit. Tollal (stylusszal) a legjobb, de ujjal is megy.
-                  </p>
-                </article>
-              </div>
-            </div>
-          </section>
-
-          <section className="landing__section landing__section--soft" aria-labelledby="l-how">
+          <section className="landing__section landing__section--white" aria-labelledby="l-how">
             <div className="landing__wrap">
               <h2 id="l-how" className="landing__reveal">
                 Így tanulnak a gyerkőcök észrevétlenül
               </h2>
               <div className="landing__principles">
                 {PRINCIPLES.map((p) => (
-                  <div key={p.title} className="landing__principle landing__reveal">
+                  <div key={p.title} className={`landing__principle landing__principle--${p.tone} landing__reveal`}>
                     <span className={`landing__icon landing__icon--${p.tone}`}>
                       <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                         {p.icon}
@@ -1099,36 +1105,28 @@ export function Landing({ onStart, onResume }: { onStart: (kid: KidDraft) => voi
                 <p className="landing__intro">
                   Egy szorzós kapu védi, amit egy 5–7 éves még nem tud kinyitni. Egyetlen készüléken akár hat gyerkőc is játszhat, mindegyik a saját tempójában és profiljával.
                 </p>
+                <ul className="landing__features">
+                  {PARENTS.map((f) => (
+                    <li key={f.title}>
+                      <h3>{f.title}</h3>
+                      <p>{f.text}</p>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="landing__features">
-                {PARENTS.map((f) => (
-                  <li key={f.title} className="landing__reveal">
-                    <span className={`landing__icon landing__icon--${f.tone}`}>
-                      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                        {f.icon}
-                      </svg>
-                    </span>
-                    <h3>{f.title}</h3>
-                    <p>{f.text}</p>
-                  </li>
-                ))}
-              </ul>
+              <ParentSample />
             </div>
           </section>
 
           <Sheets onOpen={setSheetsFor} />
 
-          <Install />
+          <NameStory />
 
-          <section className="landing__section landing__section--tight landing__end">
-            <div className="landing__wrap landing__reveal">
-              <h2>Hova evezünk ma?</h2>
-              <StartButton onStart={ask}>{back}</StartButton>
-            </div>
-          </section>
+          <End onStart={ask} back={back} />
         </main>
 
-        <Footer page={page} installed={installed} onLegal={setLegal} />
+        <Footer page={page} installed={installed} onLegal={setLegal} onWorld={setWorld} />
+        <Dock hero={heroStart} onStart={ask} back={back} />
       </div>
 
       {sheetsFor && (
