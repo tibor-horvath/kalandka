@@ -39,8 +39,9 @@ describe('Méhkas (addition)', () => {
         expect(r.answer).toBe(take ? r.a - r.b : r.a + r.b);
         expect(r.answer).toBeGreaterThanOrEqual(1);
         expect(take ? r.a : r.answer).toBeLessThanOrEqual(LIMITS[li]);
-        expect(r.choices).toHaveLength(3);
-        expect(new Set(r.choices).size).toBe(3);
+        const buttons = level.four ? 4 : 3;
+        expect(r.choices).toHaveLength(buttons);
+        expect(new Set(r.choices).size).toBe(buttons);
         expect(r.choices).toContain(r.answer);
         expect(r.choices.every((c) => c >= 1 && c <= 100)).toBe(true);
         if (take) expect(r.items.reduce((s, i) => s + i.value, 0)).toBe(r.a);

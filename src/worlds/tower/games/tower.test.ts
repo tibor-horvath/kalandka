@@ -113,9 +113,11 @@ describe('the clock games', () => {
     const last = DIGI_LEVELS.length - 1;
     for (let r = 0; r < ROUNDS; r++) {
       const round = buildDigiRound(last, r);
-      expect(round.choices[round.answer]).toBe(`${round.time.h + 12}:00`);
+      const mm = String(round.time.m).padStart(2, '0');
+      expect([0, 30]).toContain(round.time.m);
+      expect(round.choices[round.answer]).toBe(`${round.time.h + 12}:${mm}`);
       // The usual slip: the twelve not added.
-      expect(round.choices).toContain(`${round.time.h}:00`);
+      expect(round.choices).toContain(`${round.time.h}:${mm}`);
     }
   });
 
@@ -170,7 +172,7 @@ describe('Kakukk alszik', () => {
           expect(new Set(round.times).size).toBe(3);
         } else {
           expect(round.choices[round.answer]).toBe(round.minutes);
-          expect(new Set(round.choices).size).toBe(3);
+          expect(new Set(round.choices).size).toBe(level.halves ? 4 : 3);
         }
       }
     }

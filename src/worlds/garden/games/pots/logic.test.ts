@@ -34,8 +34,9 @@ describe('Cserépbarátok', () => {
         expect(r.filled).toHaveLength(r.total);
         expect(r.filled.filter(Boolean)).toHaveLength(r.have);
         if (!r.level.scattered) expect(r.filled.slice(0, r.have).every(Boolean)).toBe(true);
-        expect(r.choices).toHaveLength(3);
-        expect(new Set(r.choices).size).toBe(3);
+        const buttons = r.level.four ? 4 : 3;
+        expect(r.choices).toHaveLength(buttons);
+        expect(new Set(r.choices).size).toBe(buttons);
         expect(r.choices).toContain(r.need);
         expect(r.choices.every((c) => c >= 1 && c < r.total)).toBe(true);
       }

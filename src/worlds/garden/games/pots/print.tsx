@@ -8,7 +8,7 @@ import { pickGrid, NumberCard } from '../../printKit';
 
 export const pots = spec<PotsRound>({
   id: 'pots',
-  rev: 3,
+  rev: 4,
   levels: POTS_LEVELS.slice(0, POTS_SHEET_LEVELS).map((l) => l.name),
   // Letakarva has no sheet, as paper cannot hide the box: it prints the ten friends in a row, the same task in sight.
   current: (p) => {
@@ -29,10 +29,12 @@ export const pots = spec<PotsRound>({
   tasks: (req) => Array.from({ length: req.count }, (_, i) => buildPotsRound(roundOf(req, i), req.level)),
   Task: ({ task: r, answers }) => {
     const box = boxSize(r.total);
-    const cw = 170;
-    const choicesW = 3 * cw + 2 * 24;
+    const n = r.choices.length;
+    const cw = n > 3 ? 140 : 170;
+    const choicesW = n * cw + (n - 1) * 24;
+    const width = Math.max(box.width, choicesW);
     return (
-      <Pic w={box.width} h={box.height + 150}>
+      <Pic w={width} h={box.height + 150}>
         {potCells(r.total).map((c, i) => (
           <g key={i}>
             {(r.filled[i] || answers) && (
@@ -47,7 +49,7 @@ export const pots = spec<PotsRound>({
             </At>
           </g>
         ))}
-        <Choices x={(box.width - choicesW) / 2} y={box.height + 20} w={cw} h={124} gap={24} pick={r.choices.indexOf(r.need)} answers={answers}>
+        <Choices x={(width - choicesW) / 2} y={box.height + 20} w={cw} h={124} gap={24} pick={r.choices.indexOf(r.need)} answers={answers}>
           {r.choices.map((n) => (
             <g key={n}>{NumberCard(n, cw, 124, r.level.dotChoices)}</g>
           ))}

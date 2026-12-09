@@ -54,7 +54,8 @@ describe('flower pattern game', () => {
   });
 
   it('talks about the growing bunches in correct Hungarian', () => {
-    const r = buildGrowRound(PATTERN_LEVELS.findIndex((l) => l.grow === 2), 1);
+    const level = PATTERN_LEVELS.findIndex((l) => l.grow === 2);
+    const r = Array.from({ length: 30 }, (_, i) => buildGrowRound(level, i)).find((g) => g.counts.join() === '2,4,6,8')!;
     expect(r.counts).toEqual([2, 4, 6, 8]);
     expect(growHintFeedback(r, 1).speech).toBe('Nézd csak: kettő, négy, hat, nyolc… mi jön ezután?');
     expect(growHintFeedback(r, 2).speech).toBe('Segítek: az utolsó csokorban nyolc virág van. Ha kettővel több jön, az hány?');

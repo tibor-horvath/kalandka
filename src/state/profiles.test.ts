@@ -5,7 +5,7 @@ import { PRINT_SHEETS } from '../print/catalog';
 import { LADDER_RULES, ladderOf, type LadderGame } from './ladder';
 import { DEFAULT_PROGRESS } from './progress';
 import { newStickers } from './stickers';
-import { AGE_BANDS, MAX_KIDS, addKid, applyUpdate, editKid, firstKid, freeAvatars, fromProgress, parseProfiles, progressOf, removeKid, setActive, startingProgress } from './profiles';
+import { AGE_BANDS, MAX_KIDS, addKid, applyUpdate, editKid, firstKid, freeAvatars, fromProgress, parseProfiles, progressOf, ownRounds, removeKid, setActive, startingProgress } from './profiles';
 
 const two = () => addKid(fromProgress(DEFAULT_PROGRESS, 'a'), { name: 'Lili', avatar: 'ladybug', age: '5' }, 'b');
 
@@ -127,5 +127,23 @@ describe('profiles', () => {
     expect(s.kids[0].name).toBe('Bence');
     expect(setActive(s, 'nobody').activeId).toBe('a');
     expect(setActive(s, 'b').activeId).toBe('b');
+  });
+});
+
+describe('each child their own tasks', () => {
+  it('starts brothers and sisters at different places in the games that draw tasks, and at the start of the ones in order', () => {
+    const a = ownRounds(DEFAULT_PROGRESS, 'kAAA');
+    const b = ownRounds(DEFAULT_PROGRESS, 'kBBB');
+    expect(a.games.add.round).not.toBe(b.games.add.round);
+    expect(a.games.sand.round).not.toBe(b.games.sand.round);
+    for (const game of ['learn', 'water', 'patterns', 'trace'] as const) expect(a.games[game].round).toBe(0);
+    expect(ownRounds(DEFAULT_PROGRESS, 'kAAA')).toEqual(a);
+    // The ladders do not move: only which tasks come.
+    expect(a.ladders).toEqual(DEFAULT_PROGRESS.ladders);
+  });
+
+  it('gives a newly added child their own start', () => {
+    const s = two();
+    expect(progressOf(s, 'b').games.add.round).toBe(ownRounds(DEFAULT_PROGRESS, 'b').games.add.round);
   });
 });

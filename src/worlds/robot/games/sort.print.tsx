@@ -53,7 +53,7 @@ function SortBoard({ r, answers }: { r: SortRound; answers: boolean }) {
 
 export const sort = spec<SortTask>({
   id: 'sort',
-  rev: 1,
+  rev: 2,
   colorKey: () => true,
   levels: SORT_LEVELS.map((l) => l.name),
   current: (p) => ladderOf(p, 'sort').level,

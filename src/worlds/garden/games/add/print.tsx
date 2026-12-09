@@ -10,7 +10,7 @@ const DIGIT_FREE = (r: AddRound) => r.level.answers === 'dots';
 
 export const add = spec<AddRound>({
   id: 'add',
-  rev: 2,
+  rev: 3,
   levels: ADD_LEVELS.map((l) => l.name),
   current: (p) => ladderOf(p, 'add').level,
   grid: (level, d) => (ADD_LEVELS[level].bundles ? pickGrid(d, [1, 5], [2, 5], [2, 7]) : pickGrid(d, [2, 3], [2, 5], [3, 6])),

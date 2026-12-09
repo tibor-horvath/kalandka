@@ -1,6 +1,7 @@
 import { article, numberAttr, numberCount } from '../../../../lib/numbers';
 import type { Mood, Tone } from '../../../../lib/types';
 import { layoutSeeds, type SeedPos } from '../flash/layout';
+import { spreadChoices } from '../../../../lib/choices';
 import { rng } from '../../../../lib/rng';
 
 // Számmagok: meet the numbers 1–20 in order. No timer: tap each seed, Csepi counts,
@@ -20,7 +21,7 @@ export const UNLOCK_FLASH_AFTER = 5;
 export interface LearnRound {
   count: number;
   seeds: SeedPos[];
-  /** Vegyesen: after counting, the child picks the numeral from these three, ascending. */
+  /** Vegyesen: after counting, the child picks the numeral from these four, ascending. */
   choices?: number[];
 }
 
@@ -35,16 +36,11 @@ export function mixNumbers(lap: number): number[] {
   return pool.slice(0, LEARN_MIX_ROUNDS);
 }
 
-/** The right number and two close to it (one or two away), all within 1–20, ascending. */
+/** The right number and three close to it (one to three away), all within 1–20, ascending; the right one on each button equally often. */
 export function mixChoices(count: number, round: number): number[] {
   const rand = rng(round * 17 + 5);
-  const near = [count - 2, count - 1, count + 1, count + 2].filter((n) => n >= 1 && n <= LEARN_MAX);
-  const picked: number[] = [];
-  while (picked.length < 2) {
-    const n = near[Math.floor(rand() * near.length)];
-    if (!picked.includes(n)) picked.push(n);
-  }
-  return [count, ...picked].sort((a, b) => a - b);
+  const near = [count - 3, count - 2, count - 1, count + 1, count + 2, count + 3].filter((n) => n >= 1 && n <= LEARN_MAX);
+  return spreadChoices(count, near, rand, false, 4);
 }
 
 /** Rounds go 1, 2, … 20, then five mixed numbers, and then start again at 1. */

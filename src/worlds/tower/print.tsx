@@ -85,7 +85,7 @@ const isNextLevel = (level: number) => DAY_LEVELS[level].given === 1 && DAY_LEVE
 
 export const daySheet = spec<DayRound>({
   id: 'day',
-  rev: 2,
+  rev: 3,
   levels: DAY_LEVELS.map((l) => l.name),
   current: (p) => ladderOf(p, 'day').level,
   grid: (_, d) => pickGrid(d, [1, 3], [2, 3], [2, 4]),
@@ -281,7 +281,7 @@ function DayChoice({ day, w }: { day: number; w: number }) {
 
 export const seasonSheet = spec<SeasonRound>({
   id: 'season',
-  rev: 1,
+  rev: 2,
   levels: SEASON_LEVELS.map((l) => l.name),
   current: (p) => ladderOf(p, 'season').level,
   grid: (_, d) => pickGrid(d, [1, 3], [2, 3], [2, 4]),
@@ -332,7 +332,7 @@ export const seasonSheet = spec<SeasonRound>({
 
 export const setSheet = spec<SetRound>({
   id: 'set',
-  rev: 1,
+  rev: 2,
   levels: SET_LEVELS.map((l) => l.name),
   current: (p) => ladderOf(p, 'set').level,
   grid: (_, d) => pickGrid(d, [2, 2], [2, 3], [3, 4]),
@@ -359,7 +359,7 @@ export const setSheet = spec<SetRound>({
 export const readSheet = spec<ReadRound>({
   id: 'read',
   // 2: the time is read aloud and the child circles the clock that shows it, as in the game (was: circle the words).
-  rev: 2,
+  rev: 3,
   levels: READ_LEVELS.map((l) => l.name),
   current: (p) => ladderOf(p, 'read').level,
   grid: (_, d) => pickGrid(d, [2, 2], [2, 3], [2, 4]),
@@ -382,7 +382,7 @@ export const readSheet = spec<ReadRound>({
 
 export const digiSheet = spec<DigiRound>({
   id: 'digi',
-  rev: 1,
+  rev: 2,
   levels: DIGI_LEVELS.map((l) => l.name),
   current: (p) => ladderOf(p, 'digi').level,
   grid: (_, d) => pickGrid(d, [2, 2], [2, 3], [2, 4]),
@@ -443,7 +443,7 @@ function PaperBlocks({ minutes, w, h }: { minutes: number; w: number; h: number 
 export const sleepSheet = spec<SleepRound>({
   id: 'sleep',
   // 2: hour blocks for how long and clocks for when he woke, as in the game (was: words to circle).
-  rev: 2,
+  rev: 3,
   levels: SLEEP_LEVELS.map((l) => l.name),
   current: (p) => ladderOf(p, 'sleep').level,
   grid: (_, d) => pickGrid(d, [1, 3], [2, 3], [2, 4]),
@@ -485,9 +485,9 @@ export const sleepSheet = spec<SleepRound>({
           ))}
         </Choices>
       ) : (
-        <Choices x={10} y={260} w={170} h={100} gap={15} pick={task.answer} answers={answers}>
+        <Choices x={10} y={260} w={blocksW(task)} h={100} gap={15} pick={task.answer} answers={answers}>
           {task.choices.map((m) => (
-            <PaperBlocks key={m} minutes={m} w={170} h={100} />
+            <PaperBlocks key={m} minutes={m} w={blocksW(task)} h={100} />
           ))}
         </Choices>
       )}
@@ -495,11 +495,16 @@ export const sleepSheet = spec<SleepRound>({
   )
 });
 
+/** Three or four how-long cards across the 540 wide row. */
+function blocksW(task: SleepRound): number {
+  return (540 - (task.choices.length - 1) * 15) / task.choices.length;
+}
+
 // ---------- Homokóra ----------
 
 export const sandSheet = spec<SandRound>({
   id: 'sand',
-  rev: 1,
+  rev: 2,
   levels: SAND_LEVELS.map((l) => l.name),
   current: (p) => ladderOf(p, 'sand').level,
   grid: (_, d) => pickGrid(d, [1, 3], [2, 3], [2, 4]),

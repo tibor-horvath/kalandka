@@ -34,7 +34,7 @@ function MirrorBoard({ task, answers }: { task: Exclude<MirrorTask, { mode: 'pic
 
 export const mirror = spec<MirrorTask>({
   id: 'mirror',
-  rev: 1,
+  rev: 2,
   // Only the coloured pictures ask for a colour; the other boards are one colour.
   colorKey: (level) => MIRROR_LEVELS[level].kind === 'paint' || MIRROR_LEVELS[level].kind === 'fix',
   levels: MIRROR_LEVELS.map((l) => l.name),

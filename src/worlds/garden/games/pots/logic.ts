@@ -1,5 +1,7 @@
+import { freshTask } from '../../../../lib/choices';
 import { article, capitalize, numberAttr, numberCount } from '../../../../lib/numbers';
 import type { Mood, Tone } from '../../../../lib/types';
+import { spreadChoices } from '../../../../lib/choices';
 import { rng } from '../../../../lib/rng';
 
 // Cserépbarátok: a window box of five or ten pots, some already in bloom. How many more fill the box?
@@ -25,15 +27,17 @@ export interface PotsLevel {
   dotChoices: boolean;
   /** A cover hides the box until a wrong pick or the right one: the friends come from memory, not counting. */
   hidden?: boolean;
+  /** Four answer buttons instead of three, on the levels after friends of ten. */
+  four?: true;
 }
 
 export const POTS_LEVELS: PotsLevel[] = [
   { name: 'Ötös barátok', total: 5, scattered: false, dotChoices: true },
   { name: 'Tízes barátok, sorban', total: 10, scattered: false, dotChoices: true },
   { name: 'Tízes barátok, szórva', total: 10, scattered: true, dotChoices: false },
-  { name: 'Hatos–kilences barátok', total: 9, totals: [6, 7, 8, 9], scattered: false, dotChoices: false },
-  { name: 'Húszas barátok', total: 20, minHave: 11, scattered: false, dotChoices: false },
-  { name: 'Tízes barátok, letakarva', total: 10, scattered: false, dotChoices: false, hidden: true }
+  { name: 'Hatos–kilences barátok', total: 9, totals: [6, 7, 8, 9], scattered: false, dotChoices: false, four: true },
+  { name: 'Húszas barátok', total: 20, minHave: 11, scattered: false, dotChoices: false, four: true },
+  { name: 'Tízes barátok, letakarva', total: 10, scattered: false, dotChoices: false, hidden: true, four: true }
 ];
 
 /** Levels with a printed sheet: all but the last, as paper cannot hide a box. */
@@ -97,7 +101,7 @@ export interface PotsRound {
   need: number;
   /** One flag per pot: true when it already flowers. */
   filled: boolean[];
-  /** Three distinct answers, ascending, one of them correct. */
+  /** Three distinct answers (four on the higher levels), ascending, one of them correct. */
   choices: number[];
   petal: string;
   friendPetal: string;
@@ -105,6 +109,11 @@ export interface PotsRound {
 
 /** A round on this level (0-based; the level comes from the game's ladder, see state/ladder.ts). */
 export function buildPotsRound(round: number, levelIndex: number): PotsRound {
+  return freshTask(round, (r) => drawPotsRound(r, levelIndex), (t) => `${t.total},${t.have}`, `pots:${levelIndex}`);
+}
+
+/** The task buildPotsRound starts from, before a repeat of the one before is drawn again. */
+function drawPotsRound(round: number, levelIndex: number): PotsRound {
   const level = POTS_LEVELS[Math.max(0, Math.min(POTS_LEVELS.length - 1, levelIndex))];
   const total = level.totals ? level.totals[Math.max(0, Math.floor(round)) % level.totals.length] : level.total;
   const rand = rng(round + 101);
@@ -123,12 +132,8 @@ export function buildPotsRound(round: number, levelIndex: number): PotsRound {
     filled = filled.map((_, i) => on.has(i));
   }
 
-  const candidates = [need - 2, need - 1, need + 1, need + 2].filter((n) => n >= 1 && n <= total - 1);
-  const picks: number[] = [];
-  while (picks.length < 2 && candidates.length > 0) {
-    picks.push(candidates.splice(Math.floor(rand() * candidates.length), 1)[0]);
-  }
-  const choices = [need, ...picks].sort((a, b) => a - b);
+  const near = [need - 2, need - 1, need + 1, need + 2, ...(level.four ? [need - 3, need + 3] : [])];
+  const choices = spreadChoices(need, near.filter((n) => n >= 1 && n <= total - 1), rand, false, level.four ? 4 : 3);
   const [petal, friendPetal] = PETAL_PAIRS[Math.max(0, Math.floor(round)) % PETAL_PAIRS.length];
 
   return { level, total, have, need, filled, choices, petal, friendPetal };

@@ -1,7 +1,8 @@
+import { freshTask } from '../../../lib/choices';
 import { rng } from '../../../lib/rng';
 import { dialHour, durationWords, minutesBetween, timeWords, type ClockTime } from '../../../lib/time';
 import { capital } from './activities';
-import { SHOW_AFTER, say, seedOf, shuffle, type Say } from './common';
+import { SHOW_AFTER, clockKey, say, seedOf, shuffle, type Say } from './common';
 
 // Kakukk alszik: how much time went by. Kakukk lay down at one time and woke at another; the child says how
 // long he slept. One to three hours first, then up to five, then over the twelve, then half hours; last the other
@@ -43,6 +44,11 @@ export interface SleepRound {
 }
 
 export function buildSleepRound(level: number, round: number): SleepRound {
+  return freshTask(round, (r) => drawSleepRound(level, r), (t) => `${clockKey(t.from)}-${clockKey(t.to)}`, `sleep:${level}`);
+}
+
+/** The task buildSleepRound starts from, before a repeat of the one before is drawn again. */
+function drawSleepRound(level: number, round: number): SleepRound {
   const l = SLEEP_LEVELS[Math.max(0, Math.min(SLEEP_LEVELS.length - 1, level))];
   const rand = rng(seedOf(6, level, round));
   const step = l.halves ? 30 : 60;
@@ -67,8 +73,9 @@ export function buildSleepRound(level: number, round: number): SleepRound {
     const times = wakeTimes.map(timeWords);
     return { level: l, from, to, minutes, choices: [], times, wakeTimes, answer: wakeTimes.indexOf(to) };
   }
-  const near = [minutes - step, minutes + step, minutes + 2 * step].filter((m) => m > 0 && m !== minutes);
-  const cards = shuffle([minutes, ...shuffle(near, rand).slice(0, 2)], rand);
+  // The half-hour level has four cards (two hours either way), the whole-hour ones three.
+  const near = [minutes - step, minutes + step, minutes + 2 * step, ...(l.halves ? [minutes - 2 * step] : [])].filter((m) => m > 0 && m !== minutes);
+  const cards = shuffle([minutes, ...shuffle(near, rand).slice(0, l.halves ? 3 : 2)], rand);
   return { level: l, from, to, minutes, choices: cards, times: [], wakeTimes: [], answer: cards.indexOf(minutes) };
 }
 
