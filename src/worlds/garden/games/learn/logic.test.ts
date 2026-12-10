@@ -21,15 +21,15 @@ describe('Számmagok', () => {
     expect(mixNumbers(1)).not.toEqual(mixNumbers(0));
   });
 
-  it('asks for the numeral among three close ones, in order', () => {
+  it('asks for the numeral among four close ones, in order', () => {
     for (let r = 20; r < 25 * 8; r += r % 25 === 24 ? 21 : 1) {
       const { count, choices, seeds } = buildLearnRound(r);
       expect(seeds).toHaveLength(count);
-      expect(choices).toHaveLength(3);
+      expect(choices).toHaveLength(4);
       expect(choices).toContain(count);
-      expect(new Set(choices).size).toBe(3);
+      expect(new Set(choices).size).toBe(4);
       expect(choices).toEqual([...choices!].sort((a, b) => a - b));
-      expect(choices!.every((n) => n >= 1 && n <= 20 && Math.abs(n - count) <= 2)).toBe(true);
+      expect(choices!.every((n) => n >= 1 && n <= 20 && Math.abs(n - count) <= 3)).toBe(true);
     }
   });
 

@@ -153,6 +153,12 @@ export interface Progress {
   townGifts: Partial<Record<string, number>>;
   /** Buildings whose resident has been welcomed with their card. */
   townWelcomed: string[];
+  /** The Képtár's pictures: each part's colour (null: not painted yet), by picture id (see state/gallery.ts). */
+  gallery: Record<string, (string | null)[]>;
+  /** Pictures framed and hung on the Képtár's wall, and the frame each hangs in. */
+  galleryFramed: Record<string, string>;
+  /** A pen or stylus has drawn in the Festőműhely: the parents' notes say so. */
+  penUsed: boolean;
   /** Szint-bemutatók seen (by idea, see worlds/tower/games/intros.ts): they no longer open by themselves. */
   introsSeen: string[];
   /** Recent solved tasks per game and whether they needed help, for the parents' notes (see taskLog.ts). */
@@ -232,6 +238,9 @@ export const DEFAULT_PROGRESS: Progress = {
   townStages: {},
   townGifts: {},
   townWelcomed: [],
+  gallery: {},
+  galleryFramed: {},
+  penUsed: false,
   introsSeen: [],
   taskLog: {},
   ladders: {},

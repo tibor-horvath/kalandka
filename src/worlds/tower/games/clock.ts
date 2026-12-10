@@ -1,7 +1,8 @@
+import { freshTask } from '../../../lib/choices';
 import { rng } from '../../../lib/rng';
 import { digital, dialHour, nextHour, timeWords, type ClockTime } from '../../../lib/time';
 import { numberAttr, numberCount } from '../../../lib/numbers';
-import { SHOW_AFTER, say, seedOf, shuffle, type Say } from './common';
+import { SHOW_AFTER, clockKey, say, seedOf, shuffle, type Say } from './common';
 import { capital } from './activities';
 
 // The three clock games: Óraállító (set the hands), Hány óra? (read the dial) and Digitóra (match the dial
@@ -22,7 +23,7 @@ const MINUTES: Record<ClockStep, number[]> = {
   half: [30],
   quarter: [15, 45],
   five: [5, 10, 20, 25, 35, 40, 50, 55],
-  afternoon: [0]
+  afternoon: [0, 30]
 };
 
 export const SET_LEVELS: ClockLevel[] = [
@@ -51,7 +52,7 @@ export const DIGI_LEVELS: ClockLevel[] = [
 
 const clampLevel = (levels: ClockLevel[], level: number) => levels[Math.max(0, Math.min(levels.length - 1, level))];
 
-/** A time for this step. The afternoon asks 1 … 8 o'clock (13:00 … 20:00), when a child is awake. */
+/** A time for this step. The afternoon asks 1 … 8 o'clock and the halves after them (13:00 … 20:30), when a child is awake. */
 export function timeFor(step: ClockStep, rand: () => number): ClockTime {
   const minutes = MINUTES[step];
   const h = step === 'afternoon' ? 1 + Math.floor(rand() * 8) : 1 + Math.floor(rand() * 12);
@@ -106,6 +107,11 @@ export interface SetRound {
 }
 
 export function buildSetRound(level: number, round: number): SetRound {
+  return freshTask(round, (r) => drawSetRound(level, r), (t) => clockKey(t.target), `set:${level}`);
+}
+
+/** The task buildSetRound starts from, before a repeat of the one before is drawn again. */
+function drawSetRound(level: number, round: number): SetRound {
   const l = clampLevel(SET_LEVELS, level);
   const rand = rng(seedOf(3, level, round));
   const target = timeFor(l.step, rand);
@@ -164,6 +170,11 @@ export interface ReadRound {
 }
 
 export function buildReadRound(level: number, round: number): ReadRound {
+  return freshTask(round, (r) => drawReadRound(level, r), (t) => clockKey(t.time), `read:${level}`);
+}
+
+/** The task buildReadRound starts from, before a repeat of the one before is drawn again. */
+function drawReadRound(level: number, round: number): ReadRound {
   const l = clampLevel(READ_LEVELS, level);
   const rand = rng(seedOf(4, level, round));
   const time = timeFor(l.step, rand);
@@ -205,6 +216,11 @@ export interface DigiRound {
 }
 
 export function buildDigiRound(level: number, round: number): DigiRound {
+  return freshTask(round, (r) => drawDigiRound(level, r), (t) => clockKey(t.time), `digi:${level}`);
+}
+
+/** The task buildDigiRound starts from, before a repeat of the one before is drawn again. */
+function drawDigiRound(level: number, round: number): DigiRound {
   const l = clampLevel(DIGI_LEVELS, level);
   const rand = rng(seedOf(5, level, round));
   const time = timeFor(l.step, rand);
@@ -212,7 +228,8 @@ export function buildDigiRound(level: number, round: number): DigiRound {
   if (pm) {
     // Délután: the 24-hour reading, against the morning reading (the twelve not added) and an hour off.
     const right = digital(time, true);
-    const off = rand() < 0.5 ? `${time.h + 11}:00` : `${time.h + 13}:00`;
+    const mm = String(time.m).padStart(2, '0');
+    const off = rand() < 0.5 ? `${time.h + 11}:${mm}` : `${time.h + 13}:${mm}`;
     const cards = shuffle([right, digital(time), off], rand);
     return { level: l, time, choices: cards, answer: cards.indexOf(right) };
   }

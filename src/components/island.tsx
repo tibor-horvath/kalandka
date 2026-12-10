@@ -1,3 +1,4 @@
+import { EaselLandmark } from '../worlds/studio/art';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { FitBox } from './FitBox';
 import { useForm, useWideStage, type Form } from './Stage';
@@ -10,7 +11,7 @@ import { DoneTick, GuideFigure, type GuideId } from './ui';
 // The tablet draws the island on the whole stage; phones draw a tall (portrait) or wide (landscape)
 // island in the room left under or beside Csepi, scaled to fit.
 
-export type IslandWorld = 'garden' | 'robot' | 'tower';
+export type IslandWorld = 'garden' | 'robot' | 'tower' | 'studio';
 
 /** What a place's badge asks: something new, something waiting for care, or how far the child got. One badge per place. */
 export type BadgeKind = 'new' | 'care' | 'level';
@@ -37,6 +38,8 @@ export interface Place {
   start?: boolean;
   /** A place still asleep: a ring round its window fills as it nears opening (`progress`, 0–1); the tap explains what opens it. */
   locked?: { progress: number; onTap: () => void };
+  /** A game still being made: shown on the trail with a "Hamarosan" tag; the tap says it is coming. */
+  soon?: () => void;
   onOpen?: () => void;
 }
 
@@ -358,10 +361,34 @@ const TOWER_TABLET: Geometry = {
   ]
 };
 
+/**
+ * The Festőműhely on the tablet: the garden's shore and trail, its five games and two still to come along it, and a
+ * soft pink square in the middle where Pötty's easel stands.
+ */
+const STUDIO_TABLET: Geometry = {
+  ...GARDEN_TABLET,
+  meadows: [{ x: 735, y: 460, rx: 70, ry: 28 }],
+  props: [
+    { x: 221, y: 378, r: 26 },
+    { x: 1014, y: 325, r: 24 },
+    { x: 330, y: 700, r: 22 }
+  ],
+  critters: [
+    { x: 560, y: 470, role: 0 },
+    { x: 610, y: 745, role: 1 },
+    { x: 700, y: 735, role: 2 }
+  ]
+};
+
+/** The Festőműhely's phone islands: the garden's, games still to come included. */
+const STUDIO_PORTRAIT: Geometry = { ...GARDEN_PORTRAIT, meadows: [] };
+const STUDIO_LANDSCAPE: Geometry = GARDEN_LANDSCAPE;
+
 const GEOMETRY: Record<IslandWorld, Record<Form, Geometry>> = {
   garden: { tablet: GARDEN_TABLET, portrait: GARDEN_PORTRAIT, landscape: GARDEN_LANDSCAPE },
   tower: { tablet: TOWER_TABLET, portrait: { ...GARDEN_PORTRAIT, meadows: [] }, landscape: { ...GARDEN_LANDSCAPE, meadows: [] } },
-  robot: { tablet: ROBOT_TABLET, portrait: mirrored(GARDEN_PORTRAIT), landscape: mirrored(GARDEN_LANDSCAPE) }
+  robot: { tablet: ROBOT_TABLET, portrait: mirrored(GARDEN_PORTRAIT), landscape: mirrored(GARDEN_LANDSCAPE) },
+  studio: { tablet: STUDIO_TABLET, portrait: STUDIO_PORTRAIT, landscape: STUDIO_LANDSCAPE }
 };
 
 /** How far the tablet island may be drawn out sideways on a wide stage. */
@@ -427,7 +454,8 @@ export interface Return {
 const COLORS = {
   garden: { sand: '#F3DFA8', ground: '#A6D676', meadow: '#B4DE88', path: '#EFD9A0', pathDots: '#E0B95E', islet: '#B4DE88', wave: '#D8F0FB', plank: '#5A3B26', deck: '#C99A6B' },
   robot: { sand: '#E6DCC4', ground: 'url(#island-tiles)', meadow: '', path: '#E9EEF4', pathDots: '#F2B33D', islet: '#DFE7F0', wave: '#DCEBF6', plank: '#4F5F72', deck: '#8FA3BA' },
-  tower: { sand: '#F3DFA8', ground: '#BFE08F', meadow: '#E7D7BC', path: '#EFD9A0', pathDots: '#C8A35E', islet: '#CFE8A8', wave: '#D8F0FB', plank: '#5A3B26', deck: '#C99A6B' }
+  tower: { sand: '#F3DFA8', ground: '#BFE08F', meadow: '#E7D7BC', path: '#EFD9A0', pathDots: '#C8A35E', islet: '#CFE8A8', wave: '#D8F0FB', plank: '#5A3B26', deck: '#C99A6B' },
+  studio: { sand: '#F3DFA8', ground: '#B9DE8C', meadow: '#F7D9DE', path: '#F3E3C3', pathDots: '#D9485F', islet: '#C7E6A4', wave: '#D8F0FB', plank: '#5A3B26', deck: '#C99A6B' }
 };
 
 /** A loose bolt lying in the workshop, centred on its point. */
@@ -524,6 +552,33 @@ function Townsperson({ hat }: { hat: boolean }) {
   );
 }
 
+/** Three paint pots on the Festőműhely's grass. */
+function PaintPots() {
+  return (
+    <g>
+      {['#E5484D', '#FFC93C', '#2E86DE'].map((c, i) => (
+        <g key={c} transform={`translate(${(i - 1) * 22} ${i === 1 ? -4 : 0})`}>
+          <path d="M-9 -18 H9 L7 0 H-7 Z" fill="#E9EEF4" stroke="#10233A" strokeWidth="2.5" strokeLinejoin="round" />
+          <ellipse cx="0" cy="-18" rx="9" ry="3" fill={c} stroke="#10233A" strokeWidth="2" />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/** A little ladybird walking in the grass, Pötty's friend. */
+function Ladybird({ flip }: { flip: boolean }) {
+  return (
+    <g transform={flip ? 'scale(-1 1)' : undefined}>
+      <circle cx="13" cy="-9" r="6" fill="#10233A" />
+      <path d="M-14 -2 C-14 -18 10 -18 10 -2 Z" fill="#D9485F" stroke="#10233A" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M-2 -16 V-2" stroke="#10233A" strokeWidth="2" />
+      <circle cx="-8" cy="-8" r="2.4" fill="#10233A" />
+      <circle cx="4" cy="-9" r="2.4" fill="#10233A" />
+    </g>
+  );
+}
+
 /** The Óratorony's own tower, standing in the square. */
 function TowerLandmark() {
   return (
@@ -544,6 +599,14 @@ function TowerLandmark() {
 /** One of the island's creatures, its feet on its point; phones draw them a little smaller. The Óratorony's townsfolk and lamp stand still. */
 function Critter({ world, at, k }: { world: IslandWorld; at: CritterSpot; k: number }) {
   const s = Math.max(k, 0.8);
+  if (world === 'studio') {
+    // Paint pots and a ladybird friend: they stand still, like the Óratorony's townsfolk.
+    return (
+      <g className="island__critter island__critter--still">
+        <g transform={`translate(${at.x} ${at.y}) scale(${s})`}>{at.role === 2 ? <PaintPots /> : <Ladybird flip={at.role === 1} />}</g>
+      </g>
+    );
+  }
   if (world === 'tower') {
     return (
       <g className="island__critter island__critter--still">
@@ -607,6 +670,11 @@ function Scene({ world, g }: { world: IslandWorld; g: Geometry }) {
               <circle cx={p.x} cy={p.y} r={p.r} fill={i % 2 ? '#3D8F3F' : '#2F7D32'} />
             </g>
           )
+        )}
+        {world === 'studio' && g.w > 1000 && (
+          <g transform={`translate(${g.meadows[0]?.x ?? g.w / 2} ${(g.meadows[0]?.y ?? 440) + 22}) scale(0.5)`}>
+            <EaselLandmark />
+          </g>
         )}
         {tower && g.w > 1000 && (
           <g transform={`translate(${g.meadows[0]?.x ?? g.w / 2} ${(g.meadows[0]?.y ?? 430) + 40}) scale(0.72)`}>
@@ -802,18 +870,22 @@ export function MixArt({ guide, size = 104 }: { guide: GuideId; size?: number })
 }
 
 function IslandSpot({ place, at, i, step, chosen, landed }: { place: Place; at: Pt; i: number; step: number; chosen: boolean; landed: Return | null }) {
-  const { locked, badge } = place;
-  const label = !locked && badge ? `${place.label} · ${badge.text}` : place.label;
+  const { locked, badge, soon } = place;
+  const label = !locked && !soon && badge ? `${place.label} · ${badge.text}` : place.label;
   return (
     <button
       type="button"
-      className={`spot${locked ? ' spot--locked' : ''}${place.start ? ' spot--start' : ''}${chosen ? ' is-chosen' : ''}${landed ? ' is-landing' : ''}`}
+      className={`spot${locked || soon ? ' spot--locked' : ''}${soon ? ' spot--soon' : ''}${place.start ? ' spot--start' : ''}${chosen ? ' is-chosen' : ''}${landed ? ' is-landing' : ''}`}
       style={spotStyle(at, i)}
-      onClick={locked ? locked.onTap : place.onOpen}
+      onClick={locked ? locked.onTap : soon ?? place.onOpen}
       aria-label={label}
       data-place={place.id}
     >
-      {locked ? (
+      {soon ? (
+        <span className="spot__badge spot__badge--soon" aria-hidden="true">
+          Hamarosan
+        </span>
+      ) : locked ? (
         <span className="spot__badge spot__badge--pic spot__badge--sleep" aria-hidden="true">
           <MoonIcon />
         </span>

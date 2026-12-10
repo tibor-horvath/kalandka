@@ -9,6 +9,7 @@ import './styles/kiskert.css';
 import './styles/stores.css';
 import './worlds/robot/robot.css';
 import './worlds/tower/tower.css';
+import './worlds/studio/studio.css';
 import './styles/island.css';
 // Here rather than in the parents' area, which loads later: the gate needs it too, and phone.css must come after it.
 import './styles/parents.css';

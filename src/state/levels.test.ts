@@ -79,7 +79,12 @@ describe('per-game level settings', () => {
       read: 'Óratorony. 4 jó válasz egymás után: nehezebb szint, 3 nehéz feladat egymás után: könnyebb. Ez alá nem lép vissza.',
       digi: 'Óratorony. 4 jó válasz egymás után: nehezebb szint, 3 nehéz feladat egymás után: könnyebb. Ez alá nem lép vissza.',
       sleep: 'Óratorony. 4 jó válasz egymás után: nehezebb szint, 3 nehéz feladat egymás után: könnyebb. Ez alá nem lép vissza.',
-      sand: 'Óratorony. 4 jó válasz egymás után: nehezebb szint, 3 nehéz feladat egymás után: könnyebb. Ez alá nem lép vissza.'
+      sand: 'Óratorony. 4 jó válasz egymás után: nehezebb szint, 3 nehéz feladat egymás után: könnyebb. Ez alá nem lép vissza.',
+      road: 'Festőműhely. 4 úton maradó út egymás után: nehezebb szint, 3 nehéz út egymás után: könnyebb (ha megmutattatta az utat, vagy a vonal több mint harmada kilógott). Ez alá nem lép vissza.',
+      lines: 'Festőműhely. 4 szép vonal egymás után: nehezebb szint, 3 nehéz vonal egymás után: könnyebb (ha megmutattatta az utat, vagy a vonal több mint harmada kilógott). Ez alá nem lép vissza.',
+      cut: 'Festőműhely. 4 pontos vágás egymás után: nehezebb szint, 3 nehéz vágás egymás után: könnyebb (ha megmutattatta az utat, vagy a vonal több mint harmada kilógott). Ez alá nem lép vissza.',
+      dots: 'Festőműhely. 4 kész kép egymás után: nehezebb szint, 3 nehéz kép egymás után: könnyebb (ha megmutattatta az utat, vagy a vonal több mint harmada kilógott). Ez alá nem lép vissza.',
+      beads: 'Festőműhely. 4 felfűzött sor egymás után: nehezebb szint, 3 nehéz sor egymás után: könnyebb (ha megmutattatta a következő gyöngyöt, vagy háromszor is visszagurult egy gyöngy). Ez alá nem lép vissza.'
     };
     for (const game of LADDER_GAMES) expect(ladderHint(game)).toBe(before[game]);
   });

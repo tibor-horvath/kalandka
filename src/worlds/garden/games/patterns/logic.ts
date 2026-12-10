@@ -1,4 +1,6 @@
+import { freshTask } from '../../../../lib/choices';
 import { numberAttr, numberCount } from '../../../../lib/numbers';
+import { rng } from '../../../../lib/rng';
 import type { Mood, Tone } from '../../../../lib/types';
 
 export type FlowerKind = 'tulip' | 'sun' | 'star';
@@ -171,17 +173,39 @@ export interface GrowRound {
 
 /** One more each step from 1, 2 or 3 (five bunches shown); two more from 1 or 2 (four shown). */
 export function buildGrowRound(level: number, round: number): GrowRound {
+  // Drawn again on a repeat keeps `round % 3`, so the right button's turn stays the same.
+  return freshTask(round, (r) => drawGrowRound(level, r), (g) => g.counts.join(), `grow:${level}`);
+}
+
+function drawGrowRound(level: number, round: number): GrowRound {
   const r = Math.max(0, Math.floor(round));
   const step = PATTERN_LEVELS[level].grow ?? 1;
-  const first = step === 1 ? 1 + (r % 3) : 1 + (r % 2);
-  const shown = step === 1 ? 5 : 4;
+  // The right bunch takes the first, middle and last button in turn, and each round takes a row that leaves room
+  // for that: bunches stay at ten flowers or fewer, so the biggest answers can only be the last button.
+  const slot = r % 3;
+  const near = (answer: number) =>
+    (step === 1 ? [answer - 1, answer + 1, answer - 2, answer + 2] : [answer - 1, answer - 2, answer + 1, answer + 2]).filter((n) => n >= 1 && n <= 10);
+  const fits = (answer: number) => near(answer).filter((n) => n < answer).length >= slot && near(answer).filter((n) => n > answer).length >= 2 - slot;
+  const rows = (step === 1 ? GROW_ONE : GROW_TWO).filter(({ first, shown }) => fits(first + shown * step));
+  const { first, shown } = rows[Math.floor(rng(r * 41 + level * 13 + 7)() * rows.length)];
   const counts = Array.from({ length: shown }, (_, i) => first + i * step);
   const answer = first + shown * step;
-  // The two slips children make: the last bunch again, or one more instead of two (or two more instead of one).
-  const slip = step === 1 ? answer + 1 : answer - 1;
-  const other = r % 2 === 0 && answer + 1 <= 10 && slip !== answer + 1 ? answer + 1 : answer - step;
-  return { step, counts, answer, choices: [answer, slip, other].sort((a, b) => a - b), flower: CHOICES[r % CHOICES.length] };
+  // The slips children make come first: the last bunch again, and one more instead of two (or two more instead of one).
+  const others = near(answer);
+  const choices = [...others.filter((n) => n < answer).slice(0, slot), answer, ...others.filter((n) => n > answer).slice(0, 2 - slot)].sort((a, b) => a - b);
+  return { step, counts, answer, choices, flower: CHOICES[r % CHOICES.length] };
 }
+
+/** The rows a growing level takes turns with: where the bunches start and how many stand in the row, the answer at most ten. */
+const GROW_ONE = [1, 2, 3, 4, 5].flatMap((first) => [{ first, shown: 5 }, { first, shown: 4 }]);
+const GROW_TWO = [
+  { first: 1, shown: 4 },
+  { first: 2, shown: 4 },
+  { first: 1, shown: 3 },
+  { first: 3, shown: 3 },
+  { first: 2, shown: 3 },
+  { first: 4, shown: 3 }
+];
 
 function more(step: 1 | 2): string {
   return step === 1 ? 'eggyel' : 'kettővel';

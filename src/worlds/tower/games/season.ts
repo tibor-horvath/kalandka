@@ -1,6 +1,7 @@
+import { freshTask } from '../../../lib/choices';
 import { rng } from '../../../lib/rng';
 import { capital } from './activities';
-import { SHOW_AFTER, say, seedOf, shuffle, type Say } from './common';
+import { SHOW_AFTER, say, seedOf, shuffle, taskKey, type Say } from './common';
 
 // Évszakok: the year and the week. Which season a tree shows, the seasons in their circle, the days of
 // the week in a row, yesterday and tomorrow, the day after and the day before, and last which season a
@@ -63,6 +64,11 @@ export function answerOf(r: SeasonRound): number {
 const day = (d: number) => ((d % 7) + 7) % 7;
 
 export function buildSeasonRound(level: number, round: number): SeasonRound {
+  return freshTask(round, (r) => drawSeasonRound(level, r), taskKey, `season:${level}`);
+}
+
+/** The task buildSeasonRound starts from, before a repeat of the one before is drawn again. */
+function drawSeasonRound(level: number, round: number): SeasonRound {
   const l = SEASON_LEVELS[Math.max(0, Math.min(SEASON_LEVELS.length - 1, level))];
   const rand = rng(seedOf(2, level, round));
   const int = (n: number) => Math.floor(rand() * n);

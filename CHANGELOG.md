@@ -1,5 +1,34 @@
 # Changelog
 
+## [1.23.3](https://github.com/tibor-horvath/kalandka/compare/v1.23.2...v1.23.3) (2026-12-09)
+
+
+### Fixed
+
+* increase timeout for answer links tests to improve reliability ([1df24eb](https://github.com/tibor-horvath/kalandka/commit/1df24eb0e6aafcb84e69363a47cf5415e5fcff99))
+
+## [1.23.2](https://github.com/tibor-horvath/kalandka/compare/v1.23.1...v1.23.2) (2026-12-09)
+
+
+### Fixed
+
+* Landing redesign ([#123](https://github.com/tibor-horvath/kalandka/issues/123)) ([3a16f02](https://github.com/tibor-horvath/kalandka/commit/3a16f028c3aac9d07e8ad3ded47e59091947b96d))
+
+## [1.23.1](https://github.com/tibor-horvath/kalandka/compare/v1.23.0...v1.23.1) (2026-12-09)
+
+
+### Fixed
+
+* improve voice selection and handling for tablet devices ([#121](https://github.com/tibor-horvath/kalandka/issues/121)) ([648b31e](https://github.com/tibor-horvath/kalandka/commit/648b31efd9c6ffbd26e882db31a4bb8cf0899ecc))
+
+## [1.23.0](https://github.com/tibor-horvath/kalandka/compare/v1.22.0...v1.23.0) (2026-12-09)
+
+
+### Added
+
+* add Festőműhely, a fine-motor world with photo-checked worksheets ([#120](https://github.com/tibor-horvath/kalandka/issues/120)) ([ad6cf91](https://github.com/tibor-horvath/kalandka/commit/ad6cf913d84b99039bb4e9c7c4dd71cddeb6a2df))
+* enhance task management and variety across games ([#118](https://github.com/tibor-horvath/kalandka/issues/118)) ([f9c7bd9](https://github.com/tibor-horvath/kalandka/commit/f9c7bd93700382ab11be7c7ca09231602bd04900))
+
 ## [1.22.0](https://github.com/tibor-horvath/kalandka/compare/v1.21.1...v1.22.0) (2026-12-06)
 
 

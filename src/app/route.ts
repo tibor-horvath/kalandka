@@ -66,7 +66,22 @@ function layerOf(state: unknown): number {
  * closes the innermost one the way its own back button does. Closing a layer in the app takes its entry off again,
  * so the entries always match the screen and Forward never reopens a closed one.
  */
-export function useBackLayers(layers: BackLayer[]) {
+export function useBackLayers(open: BackLayer[], guard = false) {
+  // With `guard`, the app's first screen gets an entry of its own too, so Back there stays in the app instead of
+  // leaving the site (or closing the installed app). A tap adds it: Chrome skips over entries a page added before
+  // anyone touched it, and Back would leave anyway. Back takes it off; the next tap puts it back.
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (!guard || armed) return;
+    const arm = () => setArmed(true);
+    window.addEventListener('pointerdown', arm, true);
+    window.addEventListener('keydown', arm, true);
+    return () => {
+      window.removeEventListener('pointerdown', arm, true);
+      window.removeEventListener('keydown', arm, true);
+    };
+  }, [guard, armed]);
+  const layers = guard && armed ? [{ key: 'guard', close: () => setArmed(false) }, ...open] : open;
   const latest = useRef(layers);
   latest.current = layers;
   // A reload on a layer's entry starts with nothing open: the entries left over are stepped back over at once.

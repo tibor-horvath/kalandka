@@ -1,6 +1,7 @@
+import { freshTask } from '../../../lib/choices';
 import { rng } from '../../../lib/rng';
 import { ACTIVITIES, SPANS, capital, the, type ActivityId, type Span } from './activities';
-import { SHOW_AFTER, say, seedOf, shuffle, type Say } from './common';
+import { SHOW_AFTER, say, seedOf, shuffle, taskKey, type Say } from './common';
 
 // Homokóra: a feeling for how long things take. Which of two takes longer, which is shorter, then the longest and
 // the shortest of three, and last whether something takes a moment, minutes or hours. No clock and no numbers, so
@@ -32,7 +33,15 @@ function farApart(a: ActivityId, b: ActivityId): boolean {
   return y >= x * 10;
 }
 
+/** Every two things far enough apart for Melyik tart tovább? and Melyik rövidebb?. */
+const PAIRS: [ActivityId, ActivityId][] = ALL.flatMap((a) => ALL.filter((b) => a < b && farApart(a, b)).map((b): [ActivityId, ActivityId] => [a, b]));
+
 export function buildSandRound(level: number, round: number): SandRound {
+  return freshTask(round, (r) => drawSandRound(level, r), taskKey, `sand:${level}`);
+}
+
+/** The task buildSandRound starts from, before a repeat of the one before is drawn again. */
+function drawSandRound(level: number, round: number): SandRound {
   const l = SAND_LEVELS[Math.max(0, Math.min(SAND_LEVELS.length - 1, level))];
   const rand = rng(seedOf(7, level, round));
   if (l.mode === 'span') {
@@ -55,9 +64,7 @@ export function buildSandRound(level: number, round: number): SandRound {
     const pick = l.mode === 'longest' ? Math.max(...secs) : Math.min(...secs);
     return { mode: l.mode, trio, answer: secs.indexOf(pick) };
   }
-  const pairs: [ActivityId, ActivityId][] = [];
-  for (const a of ALL) for (const b of ALL) if (a < b && farApart(a, b)) pairs.push([a, b]);
-  const pair = shuffle(pairs[Math.floor(rand() * pairs.length)], rand) as [ActivityId, ActivityId];
+  const pair = shuffle(PAIRS[Math.floor(rand() * PAIRS.length)], rand) as [ActivityId, ActivityId];
   const longer = ACTIVITIES[pair[0]].seconds > ACTIVITIES[pair[1]].seconds ? 0 : 1;
   return { mode: l.mode === 'longer' ? 'longer' : 'shorter', pair, answer: l.mode === 'longer' ? longer : 1 - longer };
 }

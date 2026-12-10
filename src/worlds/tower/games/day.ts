@@ -1,6 +1,7 @@
+import { freshTask } from '../../../lib/choices';
 import { rng } from '../../../lib/rng';
 import { ACTIVITIES, DAY, DAY_PARTS, capital, the, type ActivityId, type DayPart } from './activities';
-import { SHOW_AFTER, praise, say, seedOf, shuffle, type Say } from './common';
+import { SHOW_AFTER, praise, say, seedOf, shuffle, taskKey, type Say } from './common';
 
 // Napirend: the order of a day. First what comes next of two cards, then three and four cards to put in
 // order, then which part of the day a picture belongs to, and last which of two things came first. No
@@ -47,9 +48,14 @@ export interface BeforeRound {
 export type DayRound = SeqRound | PartRound | BeforeRound;
 
 /** Things with a clear part of the day, for Napszakok. */
-const WITH_PART = DAY.filter((id) => ACTIVITIES[id].part);
+const WITH_PART = (Object.keys(ACTIVITIES) as ActivityId[]).filter((id) => ACTIVITIES[id].part);
 
 export function buildDayRound(level: number, round: number): DayRound {
+  return freshTask(round, (r) => drawDayRound(level, r), taskKey, `day:${level}`);
+}
+
+/** The task buildDayRound starts from, before a repeat of the one before is drawn again. */
+function drawDayRound(level: number, round: number): DayRound {
   const l = DAY_LEVELS[Math.max(0, Math.min(DAY_LEVELS.length - 1, level))];
   const rand = rng(seedOf(1, level, round));
   if (l.mode === 'part') {

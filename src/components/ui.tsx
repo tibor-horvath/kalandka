@@ -3,6 +3,7 @@ import type { Mood, Tone } from '../lib/types';
 import { Csepi } from './Csepi';
 import { Csavar } from '../worlds/robot/art';
 import { Kakukk } from '../worlds/tower/art';
+import { Potty } from '../worlds/studio/art';
 
 const strokeProps = {
   fill: 'none',
@@ -92,13 +93,13 @@ export function RoundButton({ label, onClick, children, tint = 'white' }: { labe
   );
 }
 
-/** Each world's guide: Csepi in Számkertész, Csavar in Robotműhely, Kakukk in the Óratorony. */
-export type GuideId = 'csepi' | 'csavar' | 'kakukk';
+/** Each world's guide: Csepi in Számkertész, Csavar in Robotműhely, Kakukk in the Óratorony, Pötty in the Festőműhely. */
+export type GuideId = 'csepi' | 'csavar' | 'kakukk' | 'potty';
 
 /** The world's guide next to a speech bubble whose colour follows the tone. */
-/** A world's guide on their own: Csepi, Csavar or Kakukk. */
+/** A world's guide on their own: Csepi, Csavar, Kakukk or Pötty. */
 export function GuideFigure({ guide, mood = 'smile', width, className }: { guide: GuideId; mood?: Mood; width: number; className?: string }) {
-  const Guide = guide === 'csavar' ? Csavar : guide === 'kakukk' ? Kakukk : Csepi;
+  const Guide = guide === 'csavar' ? Csavar : guide === 'kakukk' ? Kakukk : guide === 'potty' ? Potty : Csepi;
   return <Guide mood={mood} width={width} className={className} />;
 }
 

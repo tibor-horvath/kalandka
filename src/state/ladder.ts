@@ -120,7 +120,13 @@ const ROUNDS_PER_LEVEL: Partial<Record<LadderGame, number>> = {
   read: 5,
   digi: 5,
   sleep: 5,
-  sand: 5
+  sand: 5,
+  // So had the Festőműhely.
+  road: 5,
+  lines: 5,
+  cut: 5,
+  dots: 5,
+  beads: 5
 };
 
 /** Games that walked a fixed order before their ladder: which level each round of that order belongs to. */

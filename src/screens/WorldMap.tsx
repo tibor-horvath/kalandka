@@ -7,6 +7,8 @@ import { ParentsButton } from '../components/hub';
 import { Bolt, Csavar } from '../worlds/robot/art';
 import { Bell, Kakukk, TowerMapArt } from '../worlds/tower/art';
 import { bellBalance } from '../state/town';
+import { PaintDrop, Potty, StudioMapArt } from '../worlds/studio/art';
+import { paintBalance } from '../state/gallery';
 import { PlayTimer, pausedLabel, useTimeLeft } from '../components/PlayTimer';
 import { useForm, useWideStage } from '../components/Stage';
 import { GuideBubble, KalandkaIcon, KalandkaWordmark, RoundButton, SpeakerIcon } from '../components/ui';
@@ -17,10 +19,10 @@ import { boltBalance } from '../state/robotParts';
 import { WORLDS, WORLD_IDS, currentWorld, type WorldId } from '../state/worlds';
 
 /** Where the child's boat waits, said the way the guide says it. */
-const DOCKED: Record<WorldId, string> = { garden: 'a kertnél', robot: 'a műhelynél', tower: 'a toronynál' };
+const DOCKED: Record<WorldId, string> = { garden: 'a kertnél', robot: 'a műhelynél', tower: 'a toronynál', studio: 'a festőműhelynél' };
 
 const speech = (last: WorldId | null) =>
-  `Hova evezünk ma?${last ? ` A hajód ${DOCKED[last]} vár.` : ''} A kert szigetén Csepi, a műhely szigetén Csavar, a robot, a torony szigetén Kakukk, a kakukk. Koppints az egyik szigetre!`;
+  `Hova evezünk ma?${last ? ` A hajód ${DOCKED[last]} vár.` : ''} A kert szigetén Csepi, a műhely szigetén Csavar, a robot, a torony szigetén Kakukk, a kakukk, a festőműhely szigetén Pötty, a katica. Koppints az egyik szigetre!`;
 
 /*
  * The trip after a tap (ms): the boat sets off, sails to the island while its guide hops to greet it,
@@ -61,7 +63,7 @@ interface MapLayout {
   mist: Mist[];
 }
 
-type Lane = 'garden-robot' | 'garden-tower' | 'robot-tower';
+type Lane = 'garden-robot' | 'garden-tower' | 'robot-tower' | 'garden-studio' | 'robot-studio' | 'studio-tower';
 const laneOf = (a: WorldId, b: WorldId) => [a, b].sort().join('-') as Lane;
 
 /** A way from `a` to `b` bending towards `via`. */
@@ -134,13 +136,21 @@ function bank(w: number, h: number, y: number, radii: number[], fromBottom = fal
 const WIDE: MapLayout = withRoutes({
   w: 1600,
   h: 840,
-  isles: { garden: { x: 330, y: 320 }, robot: { x: 1270, y: 320 }, tower: { x: 800, y: 660 } },
+  isles: { garden: { x: 330, y: 290 }, robot: { x: 1270, y: 290 }, tower: { x: 560, y: 650 }, studio: { x: 1040, y: 650 } },
   boat: {
-    garden: { x: 587, y: 466, flip: false },
-    robot: { x: 1013, y: 466, flip: true },
-    tower: { x: 566, y: 484, flip: false }
+    garden: { x: 587, y: 436, flip: false },
+    robot: { x: 1013, y: 436, flip: true },
+    tower: { x: 326, y: 474, flip: false },
+    studio: { x: 1274, y: 474, flip: true }
   },
-  lanes: { 'garden-robot': { x: 800, y: 380 }, 'garden-tower': { x: 600, y: 470 }, 'robot-tower': { x: 820, y: 390 } },
+  lanes: {
+    'garden-robot': { x: 800, y: 360 },
+    'garden-tower': { x: 450, y: 500 },
+    'robot-tower': { x: 800, y: 440 },
+    'garden-studio': { x: 800, y: 440 },
+    'robot-studio': { x: 1150, y: 500 },
+    'studio-tower': { x: 800, y: 470 }
+  },
   banks: [[bank(1600, 840, 86, [38, 26, 44, 30]), bank(1600, 840, 34, [30, 22, 34])]],
   mist: [
     { kind: 'peak', x: 130, y: 71, w: 170 },
@@ -157,41 +167,52 @@ function spread(map: MapLayout, extra: number): MapLayout {
   const d = Math.min(WIDE_SPREAD, Math.round(extra / 2));
   if (d <= 0) return map;
   const w = map.w + 2 * d;
-  const side: Record<WorldId, number> = { garden: -d, robot: d, tower: 0 };
+  const side: Record<WorldId, number> = { garden: -d, robot: d, tower: -d / 2, studio: d / 2 };
   const move = <T extends Pt>(p: T, dx: number): T => ({ ...p, x: p.x + d + dx });
   return withRoutes({
     ...map,
     w,
-    isles: { garden: move(map.isles.garden, side.garden), robot: move(map.isles.robot, side.robot), tower: move(map.isles.tower, side.tower) },
-    boat: { garden: move(map.boat.garden, side.garden), robot: move(map.boat.robot, side.robot), tower: move(map.boat.tower, side.tower) },
-    lanes: {
-      'garden-robot': move(map.lanes['garden-robot'], 0),
-      'garden-tower': move(map.lanes['garden-tower'], (side.garden + side.tower) / 2),
-      'robot-tower': move(map.lanes['robot-tower'], (side.robot + side.tower) / 2)
-    },
+    isles: Object.fromEntries(WORLD_IDS.map((w) => [w, move(map.isles[w], side[w])])) as MapLayout['isles'],
+    boat: Object.fromEntries(WORLD_IDS.map((w) => [w, move(map.boat[w], side[w])])) as MapLayout['boat'],
+    // Each sea lane moves half way between its two islands.
+    lanes: Object.fromEntries(
+      (Object.keys(map.lanes) as Lane[]).map((l) => {
+        const [a, b] = l.split('-') as [WorldId, WorldId];
+        return [l, move(map.lanes[l], (side[a] + side[b]) / 2)];
+      })
+    ) as MapLayout['lanes'],
     banks: [[bank(w, map.h, 86, [38, 26, 44, 30]), bank(w, map.h, 34, [30, 22, 34])]],
     mist: map.mist.map((m) => move(m, m.x < map.w / 3 ? -d : m.x > (map.w * 2) / 3 ? d : 0))
   });
 }
 
+/** Upright phones: the four islands two by two, the boat's ways in the sea between them. */
 const TALL: MapLayout = withRoutes({
-  w: 600,
-  h: 1520,
-  isles: { garden: { x: 300, y: 260 }, tower: { x: 300, y: 760 }, robot: { x: 300, y: 1260 } },
+  w: 1100,
+  h: 1240,
+  isles: { garden: { x: 270, y: 330 }, robot: { x: 830, y: 330 }, tower: { x: 270, y: 880 }, studio: { x: 830, y: 880 } },
   boat: {
-    garden: { x: 480, y: 500, flip: false },
-    tower: { x: 110, y: 556, flip: false },
-    robot: { x: 110, y: 1030, flip: true }
+    garden: { x: 527, y: 476, flip: false },
+    robot: { x: 573, y: 476, flip: true },
+    tower: { x: 36, y: 704, flip: false },
+    studio: { x: 1064, y: 704, flip: true }
   },
-  lanes: { 'garden-tower': { x: 300, y: 540 }, 'robot-tower': { x: -40, y: 800 }, 'garden-robot': { x: 600, y: 780 } },
+  lanes: {
+    'garden-robot': { x: 550, y: 540 },
+    'garden-tower': { x: 280, y: 610 },
+    'robot-studio': { x: 820, y: 610 },
+    'garden-studio': { x: 550, y: 630 },
+    'robot-tower': { x: 550, y: 630 },
+    'studio-tower': { x: 550, y: 660 }
+  },
   banks: [
-    [bank(600, 1520, 80, [34, 24, 40]), bank(600, 1520, 30, [26, 20, 30])],
-    [bank(600, 1520, 1455, [34, 26, 40], true), bank(600, 1520, 1495, [24, 30, 20], true)]
+    [bank(1100, 1240, 80, [34, 24, 40]), bank(1100, 1240, 30, [26, 20, 30])],
+    [bank(1100, 1240, 1175, [34, 26, 40], true), bank(1100, 1240, 1215, [24, 30, 20], true)]
   ],
   mist: [
-    { kind: 'peak', x: 105, y: 67, w: 170 },
-    { kind: 'tower', x: 494, y: 71, w: 180 },
-    { kind: 'grove', x: 300, y: 1480, w: 230 }
+    { kind: 'peak', x: 110, y: 70, w: 170 },
+    { kind: 'tower', x: 990, y: 72, w: 180 },
+    { kind: 'grove', x: 550, y: 1190, w: 230 }
   ]
 });
 
@@ -306,6 +327,22 @@ function WorkshopIsland({ at }: { at: Pt }) {
       <g transform="translate(46 -56)">
         <g className="map-hop">
           <Csavar mood="cheer" width={70} />
+        </g>
+      </g>
+    </g>
+  );
+}
+
+/** Pötty's island: the studio house with its skylight, the easel and paint pots, and Pötty. Only Pötty hops hello. */
+function StudioIsland({ at }: { at: Pt }) {
+  return (
+    <g transform={`translate(${at.x} ${at.y})`}>
+      <Shore d={GARDEN_SHORE} edge="#DDBF7A" sand="#F3DFA8" side="#9CCB72" top="#B9DE8C" />
+      <Dock dir={1} up deck="#C99A6B" post="#5A3B26" />
+      <StudioMapArt />
+      <g transform="translate(150 -90)">
+        <g className="map-hop">
+          <Potty mood="cheer" width={58} />
         </g>
       </g>
     </g>
@@ -495,14 +532,16 @@ export function WorldMap({ onPick, onParents }: { onPick: (world: WorldId) => vo
   const counts: Record<WorldId, { icon: ReactNode; n: number }> = {
     garden: { icon: <Seed size={28} />, n: seedBalance(progress) },
     robot: { icon: <Bolt size={28} />, n: boltBalance(progress) },
-    tower: { icon: <Bell size={28} />, n: bellBalance(progress) }
+    tower: { icon: <Bell size={28} />, n: bellBalance(progress) },
+    studio: { icon: <PaintDrop size={28} />, n: paintBalance(progress) }
   };
   // With a daily limit, each island shows the time left in its own gauge; the clock stands on the map, so it is paused here.
   const time = useTimeLeft();
   const faces: Record<WorldId, ReactNode> = {
     garden: <Csepi mood="cheer" width={40} />,
     robot: <Csavar mood="cheer" width={40} />,
-    tower: <Kakukk mood="cheer" width={40} />
+    tower: <Kakukk mood="cheer" width={40} />,
+    studio: <Potty mood="cheer" width={36} />
   };
 
   return (
@@ -572,6 +611,10 @@ export function WorldMap({ onPick, onParents }: { onPick: (world: WorldId) => vo
               <g {...isle('tower', 220)}>
                 <TowerIsland at={map.isles.tower} />
                 <ellipse cx={map.isles.tower.x} cy={map.isles.tower.y - 8} rx="226" ry="160" className="map-ring" />
+              </g>
+              <g {...isle('studio', 330)}>
+                <StudioIsland at={map.isles.studio} />
+                <ellipse cx={map.isles.studio.x} cy={map.isles.studio.y - 8} rx="226" ry="160" className="map-ring" />
               </g>
               {map.route[last].map((d) => (
                 <path key={d} d={d} className="map-route map-route--boat" />

@@ -13,7 +13,7 @@ import { DENSITIES, MAX_PAGES } from './sheet';
 
 describe('printable sheets', () => {
   it('has a sheet for every game', () => {
-    expect(PRINT_SHEETS.map((s) => s.id).sort()).toEqual([...GAME_IDS, 'mixgarden', 'mixrobot', 'mixtower'].sort());
+    expect(PRINT_SHEETS.map((s) => s.id).sort()).toEqual([...GAME_IDS, 'mixgarden', 'mixrobot', 'mixtower', 'mixstudio'].sort());
   });
 
   it('fills every page of every level and size', () => {
@@ -144,7 +144,9 @@ describe('answer links', () => {
         }
       }
     }
-  });
+    // Each link rebuilds its printout up to its page, so this walks every sheet many times over: ~3 s alone, more
+    // when the whole suite shares the CPU.
+  }, 30_000);
 
   it('fits a version 4 code on the real address, so the printed square stays about 20 mm', () => {
     const longest = PRINT_SHEETS.map((s) => `https://www.kalandka.hu/${linkHash(pageRef(s, { level: 9, density: 'normal', pages: 5, batch: 999_999 }, 4))}`);
@@ -203,5 +205,5 @@ describe('answer links', () => {
       // New tasks: raise `rev` in the game's PrintSpec and add this line to revisions.json, keeping the old lines.
       expect(`${key} ${known[key]}`, `${s.id}: its tasks changed, so old printed pages would show wrong answers`).toBe(`${key} ${fingerprint(s)}`);
     }
-  });
+  }, 30_000);
 });

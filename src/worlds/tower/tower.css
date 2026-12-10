@@ -270,6 +270,7 @@
 .is-phone .tower-choices--dials .tower-card { width: 112px; height: 112px; border-radius: 24px; }
 .is-phone .tower-choices--dials .tower-card svg { max-width: 96px; }
 .is-phone .tower-choices--hours .tower-card { width: 110px; height: 84px; }
+.stage--portrait:not(.stage--tall-tablet) .tower-choices--hours:has(> :nth-child(4)) { max-width: 270px; margin-inline: auto; } /* four half-hour cards: two rows of two, not three and one */
 .is-phone .hour-block { flex-basis: 14px; height: 26px; border-width: 2px; border-radius: 4px; }
 .is-phone .hour-blocks__row { gap: 3px; }
 .is-phone .hour-blocks__n { font-size: 15px; }
@@ -301,7 +302,10 @@
 .is-phone .week-row { flex-wrap: wrap; justify-content: center; gap: 6px; padding: 0 8px; }
 .is-phone .week-day { min-width: 0; height: 52px; font-size: 16px; padding: 0 8px; }
 .is-phone .sleep-play { gap: 8px; }
-.is-phone .sleep-clock svg { width: 120px; height: auto; }
+.is-phone .sleep-clock > svg { width: 120px; height: auto; } /* the dial only: the moon and sun in the caption keep their own size */
+.is-phone .sleep-clock { padding: 10px 8px; border-radius: 20px; }
+.is-phone .sleep-clock figcaption { font-size: 16px; gap: 4px; }
+.is-phone .sleep-clock figcaption svg { width: 24px; height: 24px; }
 .is-phone .sand-pair .tower-choices--pair { gap: 60px; }
 .is-phone .sand-glass svg { width: 60px; }
 .is-phone .town-bar { flex-direction: column; flex-wrap: nowrap; gap: 0; padding: 0; }
@@ -320,6 +324,44 @@
 .is-phone .town-card__gifts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .is-phone .town-count__card { max-width: 94vw; padding: 16px; }
 .is-phone .town-count__title { font-size: 24px; }
+
+/* ---------- sideways phones ----------
+   Where the cards would fall below the screen (Napirend's cards, Napszakok, Évszakok, Kakukk alszik, Homokóra's
+   spans), Kakukk and the scene stay on the left and the cards go down the right edge, two by two when there are four. */
+.stage--landscape .screen--tower:has(> .tower-choices:is(:not([class*='tower-choices--']), .tower-choices--parts, .tower-choices--hours, .tower-choices--wake, .tower-choices--spans)) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  column-gap: 14px;
+  align-content: start;
+}
+.stage--landscape .screen--tower:has(> .tower-choices:is(:not([class*='tower-choices--']), .tower-choices--parts, .tower-choices--hours, .tower-choices--wake, .tower-choices--spans)) > .topbar { grid-column: 1 / -1; }
+.stage--landscape .screen--tower:has(> .tower-choices:is(:not([class*='tower-choices--']), .tower-choices--parts, .tower-choices--hours, .tower-choices--wake, .tower-choices--spans)) > :not(.topbar):not(.tower-choices) { grid-column: 1; }
+.stage--landscape .screen--tower > .tower-choices:is(:not([class*='tower-choices--']), .tower-choices--parts, .tower-choices--hours, .tower-choices--wake, .tower-choices--spans) {
+  grid-column: 2; grid-row: 2 / span 2; align-self: center;
+  display: grid; grid-template-columns: auto; gap: 8px; margin: 0; padding: 0 0 4px;
+}
+.stage--landscape .screen--tower > .tower-choices:has(> :nth-child(4)) { grid-template-columns: auto auto; }
+.stage--landscape .screen--tower > .tower-choices:is(:not([class*='tower-choices--']), .tower-choices--parts, .tower-choices--wake, .tower-choices--spans) .tower-card { width: 112px; height: 92px; gap: 2px; }
+.stage--landscape .screen--tower > .tower-choices:is(:not([class*='tower-choices--']), .tower-choices--parts, .tower-choices--wake, .tower-choices--spans) .tower-card svg { max-height: 56px; width: auto; }
+.stage--landscape .screen--tower > .tower-choices:has(> :nth-child(4)) .tower-card { height: 120px; }
+.stage--landscape .screen--tower > .tower-choices:has(> :nth-child(4)) .tower-card svg { max-height: 72px; }
+/* Mikor ébredt?: the cards are clocks to read, so they get all the room the column has. */
+.stage--landscape .screen--tower > .tower-choices.tower-choices--wake .tower-card { width: 104px; height: 100px; }
+.stage--landscape .screen--tower > .tower-choices.tower-choices--wake .tower-card svg { max-height: 90px; max-width: 90px; }
+.stage--landscape .screen--tower:has(> .tower-choices:is(:not([class*='tower-choices--']), .tower-choices--parts, .tower-choices--hours, .tower-choices--wake, .tower-choices--spans)) .tower-guide { padding: 0; }
+.stage--landscape .screen--tower:has(> .tower-choices:is(:not([class*='tower-choices--']), .tower-choices--parts, .tower-choices--hours, .tower-choices--wake, .tower-choices--spans)) .tower-guide .bubble { font-size: 16px; }
+.stage--landscape .screen--tower:has(> .tower-choices:is(:not([class*='tower-choices--']), .tower-choices--parts, .tower-choices--hours, .tower-choices--wake, .tower-choices--spans)) :is(.day-row, .season-scene, .season-row, .day-single, .sleep-play) { margin-top: 6px; align-self: center; }
+/* Óraállító: the clock and its buttons side by side, the clock as tall as the room allows. */
+.stage--landscape .set-play { flex-wrap: nowrap; gap: 20px; }
+.stage--landscape .set-clock { width: auto; height: 100%; max-height: 230px; }
+.stage--landscape .set-side { width: 270px; gap: 6px; }
+.stage--landscape .set-target { padding: 4px 12px 6px; }
+.stage--landscape .set-target__kicker { font-size: 15px; }
+.stage--landscape .set-target__time { font-size: 22px; }
+.stage--landscape .set-nudge { font-size: 17px; }
+.stage--landscape .set-nudge .round-btn { width: 48px; height: 48px; }
+.stage--landscape .set-side .big-btn { height: 50px; }
 
 @media (prefers-reduced-motion: reduce) {
   .screen--town { transition: none; }

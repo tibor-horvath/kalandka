@@ -1,5 +1,7 @@
+import { freshTask } from '../../../../lib/choices';
 import { numberAttr, numberCount } from '../../../../lib/numbers';
 import type { Mood, Tone } from '../../../../lib/types';
+import { spreadChoices } from '../../../../lib/choices';
 import { rng } from '../../../../lib/rng';
 import { frameCells, layoutSeeds, type Layout, type SeedPos } from './layout';
 
@@ -18,6 +20,8 @@ export interface Level {
   flashMs: number;
   /** Show dot pictures under the numerals on the answer buttons. */
   dotChoices: boolean;
+  /** Four answer buttons instead of three (11–20). */
+  four?: true;
 }
 
 export const LEVELS: Level[] = [
@@ -26,7 +30,7 @@ export const LEVELS: Level[] = [
   { name: '1–5, szórva', min: 1, max: 5, layout: 'scatter', flashMs: 2500, dotChoices: false },
   { name: '6–10, csoportban', min: 6, max: 10, layout: 'groups', flashMs: 3000, dotChoices: false },
   { name: '6–10, tízes keretben', min: 6, max: 10, layout: 'frame', flashMs: 3000, dotChoices: false },
-  { name: '11–20, tízes keretben', min: 11, max: 20, layout: 'frame', flashMs: 3000, dotChoices: false }
+  { name: '11–20, tízes keretben', min: 11, max: 20, layout: 'frame', flashMs: 3000, dotChoices: false, four: true }
 ];
 
 export const FLASH_ROUNDS_PER_LEVEL = 4;
@@ -40,7 +44,7 @@ export interface FlashRound {
   count: number;
   level: Level;
   seeds: SeedPos[];
-  /** Three distinct answers, ascending, one of them correct. */
+  /** Three distinct answers (four on the higher levels), ascending, one of them correct. */
   choices: number[];
   /** Frame levels: every space of the ten-frames, drawn empty under the seeds. */
   cells?: SeedPos[];
@@ -48,17 +52,18 @@ export interface FlashRound {
 
 /** A round on this level (0-based; the level comes from the game's ladder, see state/ladder.ts). */
 export function buildFlashRound(round: number, levelIndex: number): FlashRound {
+  return freshTask(round, (r) => drawFlashRound(r, levelIndex), (t) => `${t.count}`, `flash:${levelIndex}`);
+}
+
+/** The task buildFlashRound starts from, before a repeat of the one before is drawn again. */
+function drawFlashRound(round: number, levelIndex: number): FlashRound {
   const level = LEVELS[Math.max(0, Math.min(LEVELS.length - 1, levelIndex))];
   const rand = rng(round + 1);
   const count = level.min + Math.floor(rand() * (level.max - level.min + 1));
   const seeds = layoutSeeds(count, level.layout, rand);
 
-  const candidates = [count - 2, count - 1, count + 1, count + 2].filter((n) => n >= Math.max(1, level.min - 1) && n <= level.max + 1);
-  const picks: number[] = [];
-  while (picks.length < 2 && candidates.length > 0) {
-    picks.push(candidates.splice(Math.floor(rand() * candidates.length), 1)[0]);
-  }
-  const choices = [count, ...picks].sort((a, b) => a - b);
+  const near = [count - 2, count - 1, count + 1, count + 2, ...(level.four ? [count - 3, count + 3] : [])].filter((n) => n >= Math.max(1, level.min - 1) && n <= level.max + 1);
+  const choices = spreadChoices(count, near, rand, false, level.four ? 4 : 3);
 
   return level.layout === 'frame' ? { count, level, seeds, choices, cells: frameCells(count) } : { count, level, seeds, choices };
 }

@@ -6,6 +6,8 @@ import type { Color } from '../worlds/robot/games/sort';
 import { GAMES, type GameId } from '../state/games';
 import type { Progress } from '../state/progress';
 import { WORLDS, type WorldId } from '../state/worlds';
+import { MARK_SIZE, markCenters } from './photo/markers';
+import type { PhotoTrace } from './photo/trace';
 
 // Printable sheets: every game's tasks on A4 paper, for play without a device.
 // The tasks come from the games' own generators, so a sheet matches the child's level in the app;
@@ -80,6 +82,11 @@ export interface PrintSpec<T> {
   tasks: (req: TaskRequest) => T[];
   /** One task as an SVG; `answers` marks the solution (shown on the tablet only, never printed). */
   Task: (props: { task: T; answers: boolean }) => ReactNode;
+  /**
+   * A drawing task's path, for checking a finished page from a photo (see print/photo): the task then carries the
+   * corner marks (PhotoMarks), and the sheet's tasks stand one under the other.
+   */
+  trace?: (task: T) => PhotoTrace | null;
   /** What the game explains before this level, for a magyarázó lap the grown-up may print in front of the sheets. */
   explain?: (level: number) => Explainer | null;
 }
@@ -113,6 +120,17 @@ export function flatTasks<T>(req: TaskRequest, round: (r: number) => T[]): T[] {
 }
 
 // ---------- drawing ----------
+
+/** The four solid corner squares a photo of the page is straightened by (see print/photo/markers.ts). */
+export function PhotoMarks({ w, h }: { w: number; h: number }) {
+  return (
+    <g fill="#000000">
+      {markCenters(w, h).map((c, i) => (
+        <rect key={i} x={c.x - MARK_SIZE / 2} y={c.y - MARK_SIZE / 2} width={MARK_SIZE} height={MARK_SIZE} />
+      ))}
+    </g>
+  );
+}
 
 export const INK = '#10233A';
 export const FAINT = '#B9CBD8';

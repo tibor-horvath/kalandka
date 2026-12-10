@@ -25,7 +25,9 @@ function pickVoice(): void {
   const s = synth();
   if (!s) return;
   const hu = s.getVoices().filter((v) => v.lang.toLowerCase().startsWith('hu'));
-  huVoices = hu;
+  const changed = hu.length !== huVoices.length || hu.some((v, i) => v.name !== huVoices[i]?.name);
+  // A fresh array each time would make the settings page re-render on every poll.
+  if (changed) huVoices = hu;
   const byName = (name: string) => (name ? hu.find((v) => v.name === name) : undefined);
   voice = byName(chosen.csepi) ?? hu.find((v) => !MALE.test(v.name)) ?? hu[0] ?? null;
   // Prefer a voice on the device: online voices (Edge's "Natural" ones) ignore pitch and lag on many short pieces.
@@ -41,7 +43,36 @@ function pickVoice(): void {
 const s0 = synth();
 if (s0) {
   pickVoice();
-  s0.addEventListener?.('voiceschanged', pickVoice);
+  if (typeof s0.addEventListener === 'function') s0.addEventListener('voiceschanged', pickVoice);
+  else s0.onvoiceschanged = pickVoice;
+
+  // Safari on iPad and some Android browsers fill the voice list late and never fire voiceschanged: keep looking for a while.
+  let tries = 0;
+  const poll = setInterval(() => {
+    if (huVoices.length > 0 || ++tries > 30) clearInterval(poll);
+    else pickVoice();
+  }, 500);
+
+  // Tablets only let a page speak once the user has tapped, and some only list their voices after that.
+  // A silent line on the first tap opens speech for the rest of the visit.
+  if (typeof window.addEventListener === 'function') {
+    const unlock = () => {
+      window.removeEventListener('pointerdown', unlock, true);
+      window.removeEventListener('keydown', unlock, true);
+      pickVoice();
+      try {
+        if (!s0.speaking) {
+          const u = new SpeechSynthesisUtterance(' ');
+          u.volume = 0;
+          s0.speak(u);
+        }
+      } catch {
+        // Nothing to unlock.
+      }
+    };
+    window.addEventListener('pointerdown', unlock, true);
+    window.addEventListener('keydown', unlock, true);
+  }
 }
 
 /** The Hungarian voices on this device; some browsers fill the list a moment after start. */
@@ -51,6 +82,8 @@ export function hungarianVoices(): SpeechSynthesisVoice[] {
 
 export function onVoicesChanged(fn: () => void): () => void {
   listeners.add(fn);
+  // Looking again when someone starts listening catches a list that filled in quietly.
+  pickVoice();
   return () => listeners.delete(fn);
 }
 

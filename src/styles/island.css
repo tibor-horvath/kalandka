@@ -51,6 +51,8 @@
 .spot--locked .spot__art { filter: grayscale(1); opacity: 0.55; }
 .spot--locked .spot__name { color: #34495e; }
 .spot--locked .spot__step { background: #e8edf1; color: #34495e; }
+/* A game still being made: asleep-grey like a locked place, its tag in words. */
+.spot__badge--soon { background: #e8edf1; color: #34495e; }
 
 /* The reward closes the trail: bigger, cream, the seeds or bolts on a tag. */
 .spot--reward { --disc-w: 150px; --disc-h: 150px; }
