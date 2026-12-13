@@ -4,6 +4,7 @@ import { AVATARS, Avatar } from '../components/avatars';
 import { PrintButton, ScanButton } from '../components/hub';
 import { Bolt } from '../worlds/robot/art';
 import { Bell } from '../worlds/tower/art';
+import { PaintDrop } from '../worlds/studio/art';
 import { KalandkaIcon, KalandkaWordmark, LockIcon, RoundButton, SpeakerIcon } from '../components/ui';
 import { useForm, useWideStage } from '../components/Stage';
 import { speak, stopSpeaking } from '../lib/speech';
@@ -12,6 +13,7 @@ import { remainingSeconds, today } from '../state/screenTime';
 import { seedBalance } from '../state/garden';
 import { boltBalance } from '../state/robotParts';
 import { bellBalance } from '../state/town';
+import { paintBalance } from '../state/gallery';
 
 const SPEECH = 'Szia! Ki indul ma kalandra? Koppints a képedre!';
 
@@ -97,6 +99,7 @@ export function Picker({
           const seeds = seedBalance(p);
           const bolts = boltBalance(p);
           const bells = bellBalance(p);
+          const paint = paintBalance(p);
           const state = picked ? (picked === kid.id ? ' is-picked' : ' is-dimmed') : '';
           return (
             <button
@@ -104,7 +107,7 @@ export function Picker({
               type="button"
               className={`kid-card${state}`}
               style={{ '--ring': AVATARS[kid.avatar].ring, '--i': i } as CSSProperties}
-              aria-label={`${name}, ${seeds} mag, ${bolts} csavar, ${bells} harang${resting ? ', mára pihen' : ''}`}
+              aria-label={`${name}, ${seeds} mag, ${bolts} csavar, ${bells} harang, ${paint} festék${resting ? ', mára pihen' : ''}`}
               onClick={() => choose(kid.id)}
             >
               {resting && <span className="kid-card__badge">Pihen</span>}
@@ -122,6 +125,10 @@ export function Picker({
                 <span className="kid-card__seeds kid-card__seeds--bells">
                   <Bell size={22} />
                   {bells}
+                </span>
+                <span className="kid-card__seeds kid-card__seeds--paint">
+                  <PaintDrop size={22} />
+                  {paint}
                 </span>
               </span>
             </button>

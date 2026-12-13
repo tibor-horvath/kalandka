@@ -107,10 +107,35 @@ function groupByGameAndWorld(raw: RawSave): RawSave {
   return { ...without(raw, moved), games, worlds };
 }
 
+/** A record keyed by game, without the beads game's entry. */
+function withoutBeads(v: unknown): unknown {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return v;
+  const { beads: _, ...rest } = v as Record<string, unknown>;
+  return rest;
+}
+
+/**
+ * Version 4: Gyöngyfűzés is gone, Formamásoló took its place as a game of its own (another skill, other levels: a
+ * threader's level would not fit a copier). The festék the beads earned stays in the world; the game's own round,
+ * ladder and recent tasks go, and so do its printed pages and their right answers (page keys start with the game's id).
+ */
+function dropBeads(raw: RawSave): RawSave {
+  const page = (key: unknown) => typeof key === 'string' && key.startsWith('beads.');
+  const sheetRight = withoutBeads(raw.sheetRight);
+  const keyed = Object.fromEntries((['games', 'ladders', 'taskLog'] as const).filter((k) => k in raw).map((k) => [k, withoutBeads(raw[k])]));
+  return {
+    ...raw,
+    ...keyed,
+    ...(Array.isArray(raw.pagesDone) ? { pagesDone: raw.pagesDone.filter((k) => !page(k)) } : {}),
+    ...(sheetRight && typeof sheetRight === 'object' ? { sheetRight: Object.fromEntries(Object.entries(sheetRight).filter(([k]) => !page(k))) } : {})
+  };
+}
+
 export const MIGRATIONS: readonly Migration[] = [
   { to: 1, about: 'the fixes made before saves had versions', run: beforeVersions },
   { to: 2, about: 'rounds and solved counts per game, task clocks and rewards per world', run: groupByGameAndWorld },
-  { to: 3, about: 'daily snacks are no longer collected: the snack pile count goes', run: (raw) => without(raw, ['snacks']) }
+  { to: 3, about: 'daily snacks are no longer collected: the snack pile count goes', run: (raw) => without(raw, ['snacks']) },
+  { to: 4, about: 'Gyöngyfűzés made way for Formamásoló: its round, level, recent tasks and printed pages go', run: dropBeads }
 ];
 
 /** The version a save is written at now. */

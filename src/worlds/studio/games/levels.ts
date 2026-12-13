@@ -19,7 +19,9 @@ export const ROAD_LEVELS: RoadLevel[] = [
   { name: 'Széles, kanyargós út', half: 48, bends: 3, swing: 0.5 },
   { name: 'Keskenyebb út', half: 38, bends: 3, swing: 0.6 },
   { name: 'Hullámos út', half: 31, bends: 5, swing: 0.7 },
-  { name: 'Szűk szerpentin', half: 26, bends: 0, swing: 0, hairpins: true }
+  { name: 'Szűk szerpentin', half: 26, bends: 0, swing: 0, hairpins: true },
+  { name: 'Keskeny hullámos út', half: 21, bends: 6, swing: 0.75 },
+  { name: 'Keskeny szerpentin', half: 17, bends: 0, swing: 0, hairpins: true }
 ];
 
 // ---------- lines ----------
@@ -30,14 +32,18 @@ export interface LinesLevel {
   name: string;
   kinds: LineKind[];
   half: number;
+  /** The kinds come in a mixed order instead of each in turn. */
+  mixed?: boolean;
 }
 
 export const LINES_LEVELS: LinesLevel[] = [
-  { name: 'Egyenes vonalak', kinds: ['flat', 'down', 'up', 'stand'], half: 34 },
+  { name: 'Egyenes vonalak', kinds: ['stand', 'flat', 'down', 'up'], half: 34 },
   { name: 'Ívek és hullámok', kinds: ['wave', 'bridges', 'cups'], half: 31 },
   { name: 'Cikcakk és lépcső', kinds: ['zigzag', 'steps', 'castle'], half: 28 },
   { name: 'Hurkok', kinds: ['loops', 'spring'], half: 26 },
-  { name: 'Csiga és vegyes vonalak', kinds: ['spiral', 'wave', 'zigzag', 'loops', 'castle', 'bridges'], half: 24 }
+  { name: 'Csiga és vegyes vonalak', kinds: ['spiral', 'wave', 'zigzag', 'loops', 'castle', 'bridges'], half: 24, mixed: true },
+  { name: 'Vegyes vonalak, vékony sáv', kinds: ['wave', 'zigzag', 'steps', 'loops', 'spring', 'castle', 'bridges'], half: 19, mixed: true },
+  { name: 'Csiga, hajszálvékony sáv', kinds: ['spiral', 'wave', 'zigzag', 'loops', 'spring', 'castle'], half: 15, mixed: true }
 ];
 
 // ---------- cut ----------
@@ -60,41 +66,110 @@ export const CUT_LEVELS: CutLevel[] = [
 
 // ---------- dots ----------
 
+/** What the dots are labelled with: counting on (1, 2, 3), counting in twos (2, 4, 6) or the ABC (A, B, C). */
+export type DotsLabels = 'count' | 'twos' | 'letters';
+
 export interface DotsLevel {
   name: string;
+  /** The level's pictures (see DOT_PICTURES in dots.ts): a visit draws a few of them, the paper sheets all. */
   pictures: string[];
   /** Half the band around each line, and the dots' radius. */
   half: number;
   dot: number;
+  /**
+   * How long the next dot waits before its ring (and the line to it) shows, in ms: 0 rings it at once and shows the
+   * whole way. On the first two levels the ring always leads (a five-year-old may not read the numbers yet); from the
+   * third the child looks for the number first, and the ring comes only after a pause, a slip, or when asked. The
+   * pause grows with the levels.
+   */
+  ringAfter: number;
+  /** Counting on unless said. */
+  labels?: DotsLabels;
 }
+
+const L5 = ['house', 'gem', 'tent', 'cup', 'flag', 'icecream'];
+const L9 = ['crown', 'fish', 'boat', 'bell', 'car', 'cat', 'umbrella', 'lighthouse'];
+const L12 = ['star', 'heart', 'mushroom', 'owl', 'candy', 'leaf'];
+const L15 = ['rocket', 'home', 'tree', 'apple', 'butterfly', 'train'];
+const L20 = ['sun', 'flower', 'castle', 'cactus', 'robot', 'hedgehog'];
 
 export const DOTS_LEVELS: DotsLevel[] = [
-  { name: '5–6 pont', pictures: ['house', 'gem', 'tent'], half: 42, dot: 26 },
-  { name: '7–9 pont', pictures: ['crown', 'fish', 'boat'], half: 36, dot: 23 },
-  { name: '10–12 pont', pictures: ['star', 'heart', 'mushroom'], half: 31, dot: 21 },
-  { name: '13–15 pont', pictures: ['rocket', 'home', 'tree'], half: 27, dot: 19 },
-  { name: '16–20 pont', pictures: ['sun', 'flower', 'castle'], half: 24, dot: 17 }
+  { name: '5–6 pont', pictures: L5, half: 42, dot: 26, ringAfter: 0 },
+  { name: '7–9 pont', pictures: L9, half: 36, dot: 23, ringAfter: 0 },
+  { name: '10–12 pont', pictures: L12, half: 31, dot: 21, ringAfter: 3000 },
+  { name: '13–15 pont', pictures: L15, half: 27, dot: 19, ringAfter: 4000 },
+  { name: '16–20 pont', pictures: L20, half: 24, dot: 17, ringAfter: 5000 },
+  { name: '10–15 pont, vékony sáv', pictures: [...L12, ...L15], half: 19, dot: 16, ringAfter: 5000 },
+  { name: '13–20 pont, hajszálvékony sáv', pictures: [...L15, ...L20], half: 15, dot: 14, ringAfter: 6000 },
+  { name: '10–15 pont, kettesével', pictures: [...L12, ...L15], half: 24, dot: 19, ringAfter: 5000, labels: 'twos' },
+  { name: '5–12 pont, betűkkel', pictures: [...L5, ...L9.slice(0, 6), 'owl', 'candy', 'leaf'], half: 24, dot: 19, ringAfter: 5000, labels: 'letters' },
+  { name: '9–17 pont, két részben', pictures: ['housewin', 'catface', 'crownjewel', 'rocketwin', 'snowman'], half: 22, dot: 16, ringAfter: 5000 }
 ];
 
-// ---------- beads ----------
+// ---------- copy ----------
 
-export interface BeadsLevel {
+export interface CopyLevel {
   name: string;
-  /** Beads to thread. */
-  count: number;
-  /** A bead's radius, and the landing ring's at the needle's tip. */
-  bead: number;
-  target: number;
-  /** Beads in the tray that are not on the card. */
-  extra: number;
-  /** The card repeats a short pattern (two or three colours over and over). */
-  repeat?: boolean;
+  /** The shapes of the level (see COPY_SHAPES in copy.ts), each in turn. */
+  shapes: string[];
+  /** How far, in the shape's 100 × 100 box, the copy may lie from the model and still be on it. */
+  tol: number;
 }
 
-export const BEADS_LEVELS: BeadsLevel[] = [
-  { name: 'Nagy gyöngyök, három', count: 3, bead: 44, target: 74, extra: 0 },
-  { name: 'Nagy gyöngyök, öt', count: 5, bead: 40, target: 60, extra: 1 },
-  { name: 'Kisebb gyöngyök', count: 5, bead: 32, target: 46, extra: 2 },
-  { name: 'Apró gyöngyök', count: 6, bead: 26, target: 36, extra: 3 },
-  { name: 'Ismétlődő minta, apró gyöngyök', count: 8, bead: 24, target: 32, extra: 3, repeat: true }
+/**
+ * In the order children copy shapes: lines and the circle (3), the cross and the square (4–5), slants, X and triangle
+ * (5–6), shapes built of those (6), the diamond and overlapping rings (7), the star last.
+ */
+export const COPY_LEVELS: CopyLevel[] = [
+  { name: 'Vonalak és kör', shapes: ['stand', 'lie', 'circle', 'parallel', 'corner'], tol: 16 },
+  { name: 'Kereszt, négyzet, téglalap', shapes: ['cross', 'square', 'tee', 'rect', 'ushape', 'circle'], tol: 14 },
+  { name: 'Ferde vonalak, háromszög', shapes: ['slash', 'backslash', 'ex', 'triangle', 'roof', 'vee', 'zig'], tol: 12 },
+  { name: 'Házikó, nyíl, fenyő', shapes: ['house', 'arrow', 'flag', 'pine', 'lollipop'], tol: 11 },
+  { name: 'Ablak, boríték, lépcső', shapes: ['window', 'envelope', 'boxx', 'stairs', 'house'], tol: 10 },
+  { name: 'Rombusz, hatszög, karikák', shapes: ['diamond', 'rings', 'hexagon', 'kite', 'envelope'], tol: 9 },
+  { name: 'Csillag, szív és vegyes formák', shapes: ['star', 'heart', 'rings', 'kite', 'hexagon', 'window', 'boxx'], tol: 8 }
+];
+
+// ---------- maze ----------
+
+export interface MazeLevel {
+  name: string;
+  /** The maze's cells across and down. */
+  cols: number;
+  rows: number;
+}
+
+export const MAZE_LEVELS: MazeLevel[] = [
+  { name: 'Kis útvesztő', cols: 4, rows: 3 },
+  { name: 'Több elágazás', cols: 6, rows: 4 },
+  { name: 'Hosszabb út', cols: 8, rows: 5 },
+  { name: 'Keskeny folyosók', cols: 10, rows: 6 },
+  { name: 'Nagy útvesztő', cols: 13, rows: 7 }
+];
+
+// ---------- colour ----------
+
+export interface ColourLevel {
+  name: string;
+  pictures: string[];
+  /** The crayon's half width, in board units. */
+  brush: number;
+  /**
+   * The share of a part to colour before it counts as done and fills in smoothly; and no white patch may be left in it
+   * either (see partDone in colour.ts), so a small tip left white keeps the part waiting.
+   */
+  need: number;
+  /**
+   * How deep, in coverage cells every way, an uncoloured patch must be before it keeps a part waiting (see partDone in
+   * colour.ts): the first level lets a five-year-old leave bigger gaps, so no one hunts for the last white speck.
+   */
+  patch: number;
+}
+
+export const COLOUR_LEVELS: ColourLevel[] = [
+  { name: 'Nagy foltok', pictures: ['ball', 'egg', 'leaf', 'cloud', 'apple', 'heart', 'star'], brush: 30, need: 0.75, patch: 4 },
+  { name: 'Két-három rész', pictures: ['house', 'fish', 'mushroom', 'icecream', 'balloon', 'pear', 'tent'], brush: 26, need: 0.88, patch: 2 },
+  { name: 'Több rész', pictures: ['tree', 'boat', 'car', 'snowman', 'spotty', 'cake', 'kite'], brush: 22, need: 0.88, patch: 2 },
+  { name: 'Apró részek', pictures: ['flower', 'ladybird', 'rocket', 'castle', 'owl', 'snail', 'robot'], brush: 18, need: 0.88, patch: 2 },
+  { name: 'Részletes kép', pictures: ['butterfly', 'train', 'turtle', 'cat', 'village', 'clown', 'peacock'], brush: 15, need: 0.88, patch: 2 }
 ];

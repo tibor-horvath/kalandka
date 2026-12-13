@@ -118,7 +118,7 @@ function SendPanel({ onClose }: { onClose: () => void }) {
   );
 }
 
-function KidList({ kids, tag }: { kids: Kid[]; tag?: (kid: Kid) => string }) {
+export function KidList({ kids, tag }: { kids: Kid[]; tag?: (kid: Kid) => string }) {
   return (
     <ul className="pa-transfer__kids" aria-label="Ezek a profilok kerülnek át">
       {kids.map((k) => (
@@ -133,7 +133,6 @@ function KidList({ kids, tag }: { kids: Kid[]; tag?: (kid: Kid) => string }) {
 }
 
 function ReceivePanel({ onCancel, onDone }: { onCancel: () => void; onDone: (counts: { added: number; updated: number }) => void }) {
-  const { profiles, change } = useProfiles();
   const [collected, setCollected] = useState<Collected | null>(null);
   const [incoming, setIncoming] = useState<Profiles | null>(null);
   const [broken, setBroken] = useState(false);
@@ -157,54 +156,7 @@ function ReceivePanel({ onCancel, onDone }: { onCancel: () => void; onDone: (cou
     };
   }, [collected]);
 
-  if (incoming) {
-    const plan = merge(profiles, incoming);
-    const isNew = new Set(plan.added.map((k) => k.id));
-    const accept = () => {
-      change((s) => merge(s, incoming).result);
-      onDone({ added: plan.added.length, updated: plan.updated.length });
-    };
-    return (
-      <div className="pa-transfer">
-        <p className="pa-muted">Ezek a profilok érkeztek, a kerttel, a matricákkal, a szintekkel és a beállításokkal együtt:</p>
-        <KidList kids={incoming.kids} tag={(k) => (isNew.has(k.id) ? 'új' : 'frissül')} />
-        {plan.tooMany ? (
-          <>
-            <p className="pa-muted">
-              Így több mint {MAX_KIDS} gyerkőc lenne ezen az eszközön, ennyi nem fér el. Előbb törölj egy profilt a <b>Gyerkőcök</b> oldalon, majd
-              olvasd be újra a kódot.
-            </p>
-            <div>
-              <button type="button" className="pa-btn pa-btn--quiet" onClick={onCancel}>
-                Rendben
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
-            {plan.refigured.length > 0 && (
-              <p className="pa-muted">
-                Új figurát kap, mert a figuráját egy érkező gyerkőc használja: {plan.refigured.map((k) => kidName(k)).join(', ')}.
-              </p>
-            )}
-            <div className="pa-confirm" role="alert">
-              <span>
-                {plan.updated.length > 0
-                  ? 'A „frissül” jelű gyerkőcök itteni haladását felülírja az érkező, a többi gyerkőc megmarad. Ez nem vonható vissza.'
-                  : 'Az érkező profilok a mostaniak mellé kerülnek, senki haladása nem vész el.'}
-              </span>
-              <button type="button" className="pa-btn pa-btn--quiet" onClick={onCancel}>
-                Mégse
-              </button>
-              <button type="button" className="pa-btn pa-btn--go" onClick={accept}>
-                Igen, átveszem
-              </button>
-            </div>
-          </>
-        )}
-      </div>
-    );
-  }
+  if (incoming) return <ImportReview incoming={incoming} onCancel={onCancel} onDone={onDone} again="olvasd be újra a kódot" />;
 
   return (
     <div className="pa-transfer">
@@ -240,6 +192,68 @@ function ReceivePanel({ onCancel, onDone }: { onCancel: () => void; onDone: (cou
           Mégse
         </button>
       </div>
+    </div>
+  );
+}
+
+/** What an import brings, and the parent's go-ahead before it changes anything: shared by the QR codes and the backup file. */
+export function ImportReview({
+  incoming,
+  onCancel,
+  onDone,
+  again
+}: {
+  incoming: Profiles;
+  onCancel: () => void;
+  onDone: (counts: { added: number; updated: number }) => void;
+  /** What to do once a profile is deleted, e.g. "olvasd be újra a kódot". */
+  again: string;
+}) {
+  const { profiles, change } = useProfiles();
+  const plan = merge(profiles, incoming);
+  const isNew = new Set(plan.added.map((k) => k.id));
+  const accept = () => {
+    change((s) => merge(s, incoming).result);
+    onDone({ added: plan.added.length, updated: plan.updated.length });
+  };
+  return (
+    <div className="pa-transfer">
+      <p className="pa-muted">Ezek a profilok érkeztek, a kerttel, a matricákkal, a szintekkel és a beállításokkal együtt:</p>
+      <KidList kids={incoming.kids} tag={(k) => (isNew.has(k.id) ? 'új' : 'frissül')} />
+      {plan.tooMany ? (
+        <>
+          <p className="pa-muted">
+            Így több mint {MAX_KIDS} gyerkőc lenne ezen az eszközön, ennyi nem fér el. Előbb törölj egy profilt a <b>Gyerkőcök</b> oldalon, majd
+            {again}.
+          </p>
+          <div>
+            <button type="button" className="pa-btn pa-btn--quiet" onClick={onCancel}>
+              Rendben
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          {plan.refigured.length > 0 && (
+            <p className="pa-muted">
+              Új figurát kap, mert a figuráját egy érkező gyerkőc használja: {plan.refigured.map((k) => kidName(k)).join(', ')}.
+            </p>
+          )}
+          <div className="pa-confirm" role="alert">
+            <span>
+              {plan.updated.length > 0
+                ? 'A „frissül” jelű gyerkőcök itteni haladását felülírja az érkező, a többi gyerkőc megmarad. Ez nem vonható vissza.'
+                : 'Az érkező profilok a mostaniak mellé kerülnek, senki haladása nem vész el.'}
+            </span>
+            <button type="button" className="pa-btn pa-btn--quiet" onClick={onCancel}>
+              Mégse
+            </button>
+            <button type="button" className="pa-btn pa-btn--go" onClick={accept}>
+              Igen, átveszem
+            </button>
+          </div>
+        </>
+      )}
     </div>
   );
 }

@@ -72,9 +72,10 @@ export function findSquares(photo: Gray): Blob[] {
       far = Math.max(far, (x - cx) ** 2 + ((i - x) / w - cy) ** 2);
     }
     // Area over the squared reach from the middle: 2 for a square however it is turned, about 3.1 for a dot, and
-    // far less for a ring, a digit or a pencil line.
+    // far less for a ring, a digit or a pencil line. A photo's blur rounds a mark's corners, which shortens its reach:
+    // a mark some 20 pixels wide in a slightly soft photo comes to 2.4–2.7, so only what is nearly round is left out.
     const solid = area / Math.max(1, far + 0.5);
-    if (solid < 1.55 || solid > 2.6) continue;
+    if (solid < 1.55 || solid > 2.85) continue;
     out.push({ x: cx, y: cy, area });
   }
   return out;

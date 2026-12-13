@@ -25,6 +25,12 @@ export function stageLevels(levels: number, stage: number): number[] {
   return Array.from({ length: hi - lo + 1 }, (_, k) => lo + k);
 }
 
+/**
+ * Games a world gained after its Vegyes kör sheet first went out. Each one changes the mixed tasks, so each moves the
+ * mixed sheet's revision on once: an older page's QR code then says its answers are gone instead of showing others.
+ */
+const LATE_GAMES: Partial<Record<WorldId, PrintId[]>> = { studio: ['maze', 'colour'] };
+
 const GRIDS: Record<Density, Grid> = { big: [2, 2], normal: [2, 3], many: [3, 3] };
 
 /** The world's Vegyes kör sheet, mixing these games' sheets (Számmagok walks its own order and stays out). */
@@ -73,7 +79,7 @@ export function mixSheet(world: WorldId, games: PrintSpec<unknown>[]): PrintSpec
   const spec: PrintSpec<MixTask> = {
     id: mixIdOf(world),
     // Its tasks are its games' tasks: it moves on whenever one of theirs does, so an old page never shows other answers.
-    rev: 1 + sheets.reduce((sum, s) => sum + s.rev - 1, 0),
+    rev: 1 + sheets.reduce((sum, s) => sum + s.rev - 1, 0) + sheets.filter((s) => LATE_GAMES[world]?.includes(s.id)).length,
     world,
     game: 'Vegyes kör',
     levels: MIX_STAGES,

@@ -121,10 +121,10 @@ export interface LinesRound {
   half: number;
 }
 
-/** The line for a round: each level's kinds in turn, a mixed order on the last level. */
+/** The line for a round: each level's kinds in turn, or in a mixed order on the mixed levels. */
 export function buildLines(level: number, round: number): LinesRound {
   const lv = LINES_LEVELS[level];
-  const kind = level === LINES_LEVELS.length - 1 ? lv.kinds[Math.floor(rng(round * 17 + 5)() * lv.kinds.length)] : lv.kinds[round % lv.kinds.length];
+  const kind = lv.mixed ? lv.kinds[Math.floor(rng(round * 17 + 5)() * lv.kinds.length)] : lv.kinds[round % lv.kinds.length];
   return { kind, pts: linePath(kind), half: lv.half };
 }
 

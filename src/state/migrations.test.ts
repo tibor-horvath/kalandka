@@ -53,6 +53,29 @@ describe('save migrations', () => {
     expect(readProgress({ ...rest, games: withoutFix }).games.fix).toEqual({ round: 0, solved: 0 });
   });
 
+  it('drops Gyöngyfűzés for Formamásoló, keeping the festék it earned and every other game', () => {
+    const v3 = {
+      version: 3,
+      games: { beads: { round: 9, solved: 8 }, maze: { round: 2, solved: 2 } },
+      ladders: { beads: { level: 3 }, maze: { level: 1 } },
+      taskLog: { beads: [{ d: '2026-12-01', h: 0 }], maze: [] },
+      pagesDone: ['beads.1.2.n.3.0', 'maze.1.0.n.1.0'],
+      sheetRight: { 'beads.1.2': 4, 'maze.1.0': 2 },
+      worlds: { studio: { tasks: 20, earned: 10, spent: 3, welcomed: true, opened: [] } }
+    };
+    const raw = migrateSave(v3);
+    expect(raw.games).toEqual({ maze: { round: 2, solved: 2 } });
+    expect(raw.ladders).toEqual({ maze: { level: 1 } });
+    expect(raw.taskLog).toEqual({ maze: [] });
+    expect(raw.pagesDone).toEqual(['maze.1.0.n.1.0']);
+    expect(raw.sheetRight).toEqual({ 'maze.1.0': 2 });
+    const p = readProgress(v3);
+    expect(p.worlds.studio.earned).toBe(10);
+    expect(p.games.copy).toEqual({ round: 0, solved: 0 });
+    // A save without those records gets none made up.
+    expect('ladders' in migrateSave({ version: 3 })).toBe(false);
+  });
+
   it('leaves a save from a newer app alone', () => {
     const newer = { version: SAVE_VERSION + 1, seeds: 99 };
     expect(migrateSave(newer)).toBe(newer);

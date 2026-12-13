@@ -9,7 +9,7 @@ import { FRIENDS, FRIEND_GIFTS_EACH, boughtCount, friendGiftCount, friendGiftsOf
 import { creditTasks, paidFor } from './pod';
 import { today } from './screenTime';
 import { VISITORS, decorCount, gardenDone, giftsOf } from './garden';
-import { PICTURES, framedPictures, partsPainted } from './gallery';
+import { framedPictures, fullRooms, partsPainted } from './gallery';
 import { BUILDINGS, STAGES, builtCount, giftCount, giftsOf as townGiftsOf, stageOf, upgradeCount } from './town';
 
 // The sticker album: a row per game and per reward place, level stickers, finished paper sheets, and which are new.
@@ -318,7 +318,8 @@ const OTHER_STICKERS: Sticker[] = [
   { id: 'kepar-first', game: 'kepar', mark: '1', label: 'Első ecsetvonás', praise: 'Kifestetted a kép első részét a Képtárban!', earned: (p) => partsPainted(p) >= 1 },
   { id: 'kepar-frame', game: 'kepar', mark: '▢', label: 'Első kép a falon', praise: 'Az első képed bekeretezve lóg a falon!', earned: (p) => framedPictures(p).length >= 1 },
   { id: 'kepar-half', game: 'kepar', mark: '4', label: 'Fél kiállítás', praise: 'Már négy képed lóg a Képtár falán!', earned: (p) => framedPictures(p).length >= 4 },
-  { id: 'kepar-all', game: 'kepar', mark: String(PICTURES.length), label: 'Kész a kiállítás', praise: 'Kész a kiállítás! Minden kép a falon lóg.', earned: (p) => framedPictures(p).length >= PICTURES.length },
+  { id: 'kepar-room', game: 'kepar', mark: '6', label: 'Teljes terem', praise: 'Megtelt egy egész terem a Képtárban a képeiddel!', earned: (p) => fullRooms(p) >= 1 },
+  { id: 'kepar-all', game: 'kepar', mark: '8', label: 'Nyolc kép a falon', praise: 'Már nyolc képed lóg a Képtár falán!', earned: (p) => framedPictures(p).length >= 8 },
   { id: 'robotepito-shelf', game: 'robotepito', mark: '30', label: 'Teli polc', praise: 'Teli a polc! Minden robotbarát megkapta mind az öt ajándékát.', earned: (p) => friendGiftCount(p) === FRIENDS.length * FRIEND_GIFTS_EACH }
 ];
 

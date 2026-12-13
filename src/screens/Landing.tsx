@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useRef, useState, type CSSProperties, type K
 import { Bee, PatternFlower, RoundFlower, Seed, SmallPot, Sprout } from '../worlds/garden/art';
 import { Csepi } from '../components/Csepi';
 import { CodeArt, Csavar, FixArt, MirrorArt, PathArt, ScaleArt, SeqArt, SortArt } from '../worlds/robot/art';
-import { BeadsArt, CutArt, DotsArt, LinesArt, Potty, RoadArt } from '../worlds/studio/art';
+import { CopyArt, CutArt, DotsArt, LinesArt, Potty, RoadArt } from '../worlds/studio/art';
 import { DayArt, DigiArt, Kakukk, ReadArt, SandArt, SeasonArt, SetArt, SleepArt } from '../worlds/tower/art';
 import type { Mood } from '../lib/types';
 import type { WorldId } from '../state/worlds';
@@ -109,7 +109,7 @@ const STUDIO_GAMES: [string, string, ReactNode][] = [
   ['Vonalvarázs', 'Írás előtti alapvonalak: hullám, cikcakk, hurok, csiga.', <LinesArt />],
   ['Ollócska', 'Vágás a vonalon: egyenes, hullámos, majd körbe.', <CutArt />],
   ['Pontról pontra', 'Számok sorban 20-ig, egyenes vonallal összekötve.', <DotsArt />],
-  ['Gyöngyfűzés', 'Minta másolása és pontos mozdulat a tűhegyig.', <BeadsArt />]
+  ['Formamásoló', 'Kereszt, négyzet, háromszög: minta után, vezetővonal nélkül.', <CopyArt />]
 ];
 
 const HIGHLIGHTS = ['Internet nélkül is működik', 'Nincs szükség fiókra', 'Minden adat a készüléken marad'];
@@ -119,7 +119,7 @@ const NAV: { id: string; label: string; sub: string; tone: string; icon: ReactNo
   {
     id: 'l-worlds',
     label: 'Játékok',
-    sub: 'Négy sziget, huszonhat játék',
+    sub: 'Négy sziget, huszonnyolc játék',
     tone: 'drop',
     icon: (
       <>
@@ -423,7 +423,7 @@ function Sheets({ onOpen }: { onOpen: (age: AgeBand) => void }) {
         <div className="landing__sheets-text">
           <h2 id="l-sheets-title">Inkább papíron?</h2>
           <p className="landing__sheets-lead">
-            Mind a huszonhat játék kinyomtatható A4-es feladatlapként, profil nélkül, akár most rögtön. Válaszd ki, hány éves a gyerkőc, és a neki megfelelő szintű lapok nyílnak meg. Fekete-fehér
+            Mind a huszonnyolc játék kinyomtatható A4-es feladatlapként, profil nélkül, akár most rögtön. Válaszd ki, hány éves a gyerkőc, és a neki megfelelő szintű lapok nyílnak meg. Fekete-fehér
             nyomtatón is jól olvashatók.
           </p>
           <div className="landing__ages" role="radiogroup" aria-labelledby="l-sheets-age">
@@ -499,7 +499,7 @@ function Islands({ world, onWorld }: { world: WorldId; onWorld: (id: WorldId) =>
     <section className="landing__section" aria-labelledby="l-worlds">
       <div className="landing__wrap">
         <h2 id="l-worlds" className="landing__reveal">
-          Négy sziget, huszonhat játék
+          Négy sziget, huszonnyolc játék
         </h2>
         <p className="landing__intro landing__reveal">Nincsenek lezárt világok: a gyerkőc bármelyik szigetre evezhet, és az app ott nyílik meg, ahol legutóbb járt. Válassz egy szigetet!</p>
         <div className="landing__tabs landing__reveal" role="tablist" aria-label="Szigetek">
@@ -1046,7 +1046,7 @@ export function Landing({ onStart, onResume }: { onStart: (kid: KidDraft) => voi
                 </p>
                 <h1 className="landing__in landing__in--solid">Kis kalandok, nagy felfedezőknek.</h1>
                 <p className="landing__lead landing__in landing__in--solid" style={delay(280)}>
-                  Számolás, logika, programozás, az óra és az ügyes kéz – huszonhat fejlesztő játék négy szigeten. Piros x és ketyegő óra nélkül, a gyerkőc saját tempójában.
+                  Számolás, logika, programozás, az óra és az ügyes kéz – huszonnyolc fejlesztő játék négy szigeten. Piros x és ketyegő óra nélkül, a gyerkőc saját tempójában.
                 </p>
                 <div className="landing__hero-actions landing__in" style={delay(360)} ref={heroStart}>
                   <StartButton onStart={ask}>{back}</StartButton>

@@ -15,12 +15,27 @@ export const COME_BACK = (back: string): GuideLine => say(`Gyere vissza ${back}!
 /** Untouched for a while: Pötty shows the way once. */
 export const SHOWN = say('Nézd, merre megy! Most te jössz.', 'Nézd, megmutatom, merre megy. Most te jössz!');
 
-/** The finished line, by its stars. */
-export function doneLine(stars: 1 | 2 | 3, what: string): GuideLine {
+/**
+ * The finished line, by its stars. A one-star line is still a finished one: it hears that first, then one concrete
+ * tip for the game (`tip`, "A kanyaroknál lassíts egy kicsit."), as help for the next time and never as blame.
+ * `lead` is how the finish is named ("Végigértél!", or "Kész a kép!" for a picture).
+ */
+export function doneLine(stars: 1 | 2 | 3, what: string, tip: string, lead = 'Végigértél!'): GuideLine {
   if (stars === 3) return say(`Csodás! Végig ${what} maradtál.`, `Csodás! Szinte végig ${what} maradtál. Nagyon ügyes a kezed!`, 'cheer', 'good');
   if (stars === 2) return say(`Ügyes! Szépen ${what} maradtál.`, `Ügyes vagy! Majdnem végig ${what} maradtál.`, 'cheer', 'good');
-  return say('Kész! Legközelebb lassan, figyelve!', `Kész! Végigértél. Legközelebb lassabban, és próbálj ${what} maradni.`, 'smile', 'plain');
+  return say(`${lead} ${tip}`, `${lead} Kitartottál a végéig. ${tip}`, 'smile', 'good');
 }
+
+/** Each game's one-star tip (see doneLine). */
+export const TIPS = {
+  road: 'A kanyaroknál lassíts egy kicsit.',
+  lines: 'Lassan haladj, és nézd a pöttyöket.',
+  cut: 'Lassan vágj, akkor az olló a vonalon marad.',
+  dots: 'Nézd meg a következő pontot, és egyenesen menj oda.',
+  maze: 'A falnál fordulj meg, ne menj át rajta.',
+  colour: 'A vonal mellett lassíts egy kicsit.',
+  copy: 'Nézd meg jól a mintát, mielőtt rajzolsz.'
+} as const;
 
 /** "három csillag": the stars as words, for screen readers. */
 export const starWords = (n: number) => `${['nulla', 'egy', 'két', 'három'][n]} csillag`;

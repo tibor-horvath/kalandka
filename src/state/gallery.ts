@@ -1,128 +1,49 @@
+import { rng } from '../lib/rng';
 import { balanceIn, spentIn } from './balance';
+import { SUBJECTS, THEMES, type PictureRegion, type Subject, type ThemeId } from './galleryPictures';
 import type { Progress } from './progress';
 
-// The Képtár: the Festőműhely's reward place. On Pötty's easel stands a picture in outline; paint earned in the
-// games colours it in, one part at a time, in whatever colours the child picks. A part already painted can be
-// painted over for free, so a choice is never wasted. Once every part has its colour, a frame hangs the picture on
-// the gallery wall and the next outline goes up on the easel. Nothing is ever taken down.
+export { THEMES, type PictureRegion, type ThemeId } from './galleryPictures';
 
-export interface PictureRegion {
-  /** As Pötty says it when tapped: "a vitorla". */
-  name: string;
-  /** The shape in the picture's 200 × 200 box. */
-  d: string;
-}
+// The Képtár: the Festőműhely's reward place. The child picks an outline for Pötty's easel (each day a few per
+// theme, every theme open, each picture with few or many parts) and colours it in with paint earned in the games:
+// a colour from the palette, lighter or darker, a pattern over it, or a colour of their own mixed from two. The first
+// paint on a part costs a drop; painting over it is free, so a choice is never wasted. Once every part has its
+// colour, a frame hangs the picture in its theme's room on the gallery wall. Nothing is ever taken down.
 
+/** One version of a picture: the easy one (`few` parts) or the harder one with more. */
 export interface Picture {
+  /** The subject's id for the easy version (the first eight pictures keep their old ids), `<id>+` for the harder one. */
   id: string;
+  subject: string;
   name: string;
+  theme: ThemeId;
+  level: 'few' | 'many';
   regions: PictureRegion[];
 }
 
-const r = (name: string, d: string): PictureRegion => ({ name, d });
+export const MANY_SUFFIX = '+';
 
-/** The pictures, in the order they go up on the easel. */
-export const PICTURES: Picture[] = [
-  {
-    id: 'boat',
-    name: 'Vitorlás',
-    regions: [
-      r('az ég', 'M0 0 H200 V130 H0 Z'),
-      r('a nap', 'M170 32 m-18 0 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0'),
-      r('a nagy vitorla', 'M98 24 V112 H40 Z'),
-      r('a kis vitorla', 'M106 40 V112 H150 Z'),
-      r('a hajó', 'M30 120 H170 L150 150 H50 Z'),
-      r('a víz', 'M0 140 Q25 130 50 140 T100 140 T150 140 T200 140 V200 H0 Z')
-    ]
-  },
-  {
-    id: 'house',
-    name: 'Házikó',
-    regions: [
-      r('a fal', 'M40 90 H160 V180 H40 Z'),
-      r('a tető', 'M28 92 L100 30 L172 92 Z'),
-      r('a kémény', 'M130 40 H148 V70 L130 56 Z'),
-      r('az ajtó', 'M88 128 H112 V180 H88 Z'),
-      r('a bal ablak', 'M52 106 H78 V132 H52 Z'),
-      r('a jobb ablak', 'M122 106 H148 V132 H122 Z'),
-      r('a fű', 'M0 180 H200 V200 H0 Z')
-    ]
-  },
-  {
-    id: 'flower',
-    name: 'Virág',
-    regions: [
-      r('a szirmok', 'M100 20 C120 20 124 44 112 56 C130 46 152 58 146 78 C142 96 120 96 112 88 C122 104 112 126 94 122 C76 118 78 96 86 88 C74 98 52 94 52 76 C52 56 74 48 88 56 C76 42 80 20 100 20 Z'),
-      r('a virág közepe', 'M100 72 m-16 0 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0'),
-      r('a szár', 'M96 120 H104 V170 H96 Z'),
-      r('a bal levél', 'M96 150 C80 130 56 136 54 146 C66 156 84 156 96 150 Z'),
-      r('a jobb levél', 'M104 140 C120 120 144 126 146 136 C134 146 116 146 104 140 Z'),
-      r('a cserép', 'M66 166 H134 L124 198 H76 Z')
-    ]
-  },
-  {
-    id: 'fish',
-    name: 'Halacska',
-    regions: [
-      r('a víz', 'M0 0 H200 V200 H0 Z'),
-      r('a hal teste', 'M30 100 C50 56 120 56 140 100 C120 144 50 144 30 100 Z'),
-      r('a farka', 'M138 100 L180 70 V130 Z'),
-      r('az uszonya', 'M70 70 C80 50 100 50 110 66 Z'),
-      r('a nagy buborék', 'M60 34 m-12 0 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0'),
-      r('a kis buborék', 'M40 14 m-7 0 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0'),
-      r('a homok', 'M0 176 Q50 164 100 176 T200 176 V200 H0 Z')
-    ]
-  },
-  {
-    id: 'balloon',
-    name: 'Hőlégballon',
-    regions: [
-      r('az ég', 'M0 0 H200 V200 H0 Z'),
-      r('a ballon', 'M100 14 C150 14 164 60 150 90 C140 110 116 124 100 128 C84 124 60 110 50 90 C36 60 50 14 100 14 Z'),
-      r('a csík', 'M86 16 C78 50 80 100 94 127 H106 C120 100 122 50 114 16 C106 14 94 14 86 16 Z'),
-      r('a kosár', 'M84 150 H116 V176 H84 Z'),
-      r('a felhő', 'M20 170 c0 -14 18 -18 26 -10 c6 -12 28 -10 30 4 c12 0 14 18 0 18 H26 c-8 0 -10 -8 -6 -12 Z'),
-      r('a nap', 'M172 30 m-16 0 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0')
-    ]
-  },
-  {
-    id: 'butterfly',
-    name: 'Pillangó',
-    regions: [
-      r('a bal felső szárny', 'M96 90 C70 30 20 30 24 70 C28 96 70 100 96 94 Z'),
-      r('a jobb felső szárny', 'M104 90 C130 30 180 30 176 70 C172 96 130 100 104 94 Z'),
-      r('a bal alsó szárny', 'M96 102 C70 104 40 120 48 150 C58 172 90 148 96 112 Z'),
-      r('a jobb alsó szárny', 'M104 102 C130 104 160 120 152 150 C142 172 110 148 104 112 Z'),
-      r('a teste', 'M100 60 C108 60 108 70 106 84 L104 150 C102 158 98 158 96 150 L94 84 C92 70 92 60 100 60 Z'),
-      r('a fű', 'M0 180 H200 V200 H0 Z')
-    ]
-  },
-  {
-    id: 'mushroom',
-    name: 'Gomba',
-    regions: [
-      r('a kalapja', 'M24 100 C24 40 176 40 176 100 Z'),
-      r('a nagy pötty', 'M80 70 m-12 0 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0'),
-      r('a kis pötty', 'M128 64 m-9 0 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0'),
-      r('a tönkje', 'M76 100 H124 L128 172 H72 Z'),
-      r('a fű', 'M0 172 H200 V200 H0 Z'),
-      r('a csiga háza', 'M164 160 m-14 0 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0')
-    ]
-  },
-  {
-    id: 'rocket',
-    name: 'Rakéta',
-    regions: [
-      r('az ég', 'M0 0 H200 V200 H0 Z'),
-      r('a rakéta teste', 'M80 60 C80 40 90 24 100 14 C110 24 120 40 120 60 V140 H80 Z'),
-      r('az ablak', 'M100 76 m-12 0 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0'),
-      r('a bal szárny', 'M80 110 L56 150 H80 Z'),
-      r('a jobb szárny', 'M120 110 L144 150 H120 Z'),
-      r('a láng', 'M84 142 H116 C114 160 106 176 100 186 C94 176 86 160 84 142 Z'),
-      r('a csillag', 'M40 40 l5 10 11 1 -8 8 2 11 -10 -5 -10 5 2 -11 -8 -8 11 -1 Z')
-    ]
-  }
-];
+/** Every picture, both versions of each subject. */
+export const PICTURES: Picture[] = SUBJECTS.flatMap((s) => [
+  { id: s.id, subject: s.id, name: s.name, theme: s.theme, level: 'few' as const, regions: s.few },
+  { id: s.id + MANY_SUFFIX, subject: s.id, name: s.name, theme: s.theme, level: 'many' as const, regions: [...s.few, ...s.more] }
+]);
+
+const BY_ID = new Map(PICTURES.map((p) => [p.id, p]));
+
+export function pictureById(id: string): Picture | undefined {
+  return BY_ID.get(id);
+}
+
+/** The two versions of a subject: [few, many]. */
+export function versionsOf(subject: string): [Picture, Picture] {
+  return [BY_ID.get(subject)!, BY_ID.get(subject + MANY_SUFFIX)!];
+}
+
+export function subjectsIn(theme: ThemeId): Subject[] {
+  return SUBJECTS.filter((s) => s.theme === theme);
+}
 
 /** The paint a part costs the first time it is coloured, and a frame for a finished picture. */
 export const PART_COST = 1;
@@ -131,34 +52,171 @@ export const FRAME_COST = 2;
 /** The colours on Pötty's palette. */
 export const PALETTE = ['#E5484D', '#F08A24', '#FFC93C', '#3D8F3F', '#4FB7B3', '#2E86DE', '#7A4FB5', '#F59AB0', '#8A5A3B', '#FFFFFF'];
 
-/** The frames a finished picture can hang in. */
+/** The patterns a part can wear over its colour. */
+export const PATTERNS = ['dots', 'stripes', 'checks', 'waves', 'stars'] as const;
+export type PatternId = (typeof PATTERNS)[number];
+
+/** Colours the child mixed and kept, newest first. */
+export const OWN_COLOURS_MAX = 5;
+
+/** The frames a finished picture can hang in; `paint` is the frame's CSS background. */
 export const FRAMES = [
-  { id: 'gold', name: 'arany keret', color: '#F2B33D' },
-  { id: 'wood', name: 'fakeret', color: '#A0693D' },
-  { id: 'rose', name: 'rózsaszín keret', color: '#F59AB0' }
+  { id: 'gold', name: 'Arany', paint: '#F2B33D' },
+  { id: 'wood', name: 'Fa', paint: '#A0693D' },
+  { id: 'rose', name: 'Rózsa', paint: '#F59AB0' },
+  { id: 'dots', name: 'Pöttyös', paint: 'radial-gradient(circle, #FFFFFF 0 3px, transparent 3.5px) 0 0 / 12px 12px, #2E86DE' },
+  { id: 'stripes', name: 'Csíkos', paint: 'repeating-linear-gradient(45deg, #E5484D 0 7px, #FFFFFF 7px 13px)' },
+  {
+    id: 'rainbow',
+    name: 'Szivárvány',
+    paint: 'linear-gradient(90deg, #E5484D 0 17%, #F08A24 17% 33%, #FFC93C 33% 50%, #3D8F3F 50% 67%, #2E86DE 67% 83%, #7A4FB5 83%)'
+  }
 ] as const;
 
 export type FrameId = (typeof FRAMES)[number]['id'];
+
+export function frameOf(id: string | undefined) {
+  return FRAMES.find((f) => f.id === id) ?? FRAMES[0];
+}
+
+// ---------- colours ----------
+
+/** A painted part: its colour, and a pattern over it or none. Saved as "#RRGGBB" or "#RRGGBB:dots". */
+export interface Fill {
+  color: string;
+  pattern: PatternId | null;
+}
+
+export function readFill(saved: string | null | undefined): Fill | null {
+  if (!saved) return null;
+  const [color, pattern] = saved.split(':');
+  return { color, pattern: (PATTERNS as readonly string[]).includes(pattern) ? (pattern as PatternId) : null };
+}
+
+export function writeFill(f: Fill): string {
+  return f.pattern ? `${f.color}:${f.pattern}` : f.color;
+}
+
+function rgb(hex: string): [number, number, number] {
+  return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) || 0) as [number, number, number];
+}
+
+function hex(c: number[]): string {
+  return '#' + c.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
+/** Two colours mixed, `t` of the way from the first to the second. */
+export function mixColours(a: string, b: string, t = 0.5): string {
+  const x = rgb(a);
+  const y = rgb(b);
+  return hex(x.map((v, i) => v + (y[i] - v) * t));
+}
+
+/**
+ * Two paints stirred together, as on a real palette: yellow and blue make green, red and yellow orange. A geometric
+ * mean per channel (softened, so a channel at zero does not blacken the mix) behaves like paint, not like light.
+ */
+export function paintMix(a: string, b: string): string {
+  const x = rgb(a);
+  const y = rgb(b);
+  return hex(x.map((v, i) => Math.sqrt((v + 20) * (y[i] + 20)) - 20));
+}
+
+export type Shade = 'light' | 'base' | 'dark';
+
+/** A palette colour made lighter (towards white) or darker (towards ink). */
+export function shadeOf(color: string, shade: Shade): string {
+  return shade === 'light' ? mixColours(color, '#FFFFFF', 0.5) : shade === 'dark' ? mixColours(color, '#10233A', 0.35) : color;
+}
+
+/** How light a colour looks, 0 … 1: a pattern over a light colour is drawn dark, over a dark one light. */
+export function lightness(color: string): number {
+  const [r, g, b] = rgb(color);
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+}
+
+// ---------- the save ----------
 
 export function paintBalance(p: Progress): number {
   return balanceIn(p, 'studio');
 }
 
-/** The colours given to a picture's parts so far (null: not yet painted). */
+/** The saved fills of a picture's parts (null: not yet painted). */
 export function colorsOf(p: Progress, id: string): (string | null)[] {
-  const pic = PICTURES.find((x) => x.id === id)!;
+  const pic = pictureById(id);
+  if (!pic) return [];
   const saved = p.gallery[id] ?? [];
   return pic.regions.map((_, i) => saved[i] ?? null);
 }
 
-/** The pictures already framed and hung, in order. */
-export function framedPictures(p: Progress): Picture[] {
-  return PICTURES.filter((x) => p.galleryFramed[x.id]);
+export function fillsOf(p: Progress, id: string): (Fill | null)[] {
+  return colorsOf(p, id).map(readFill);
 }
 
-/** The picture on the easel: the first one not framed yet, or null once every picture hangs on the wall. */
+/** The version of a subject framed on the wall, if any. */
+export function framedVersion(p: Progress, subject: string): Picture | null {
+  return versionsOf(subject).find((v) => p.galleryFramed[v.id]) ?? null;
+}
+
+/** The pictures already framed and hung, in the order of the themes. */
+export function framedPictures(p: Progress): Picture[] {
+  return SUBJECTS.map((s) => framedVersion(p, s.id)).filter((x): x is Picture => x !== null);
+}
+
+/** Parts painted on this picture so far. */
+export function paintedCount(p: Progress, id: string): number {
+  return colorsOf(p, id).filter((c) => c !== null).length;
+}
+
+/** A picture the child has started and not framed. */
+function started(p: Progress, pic: Picture): boolean {
+  return !framedVersion(p, pic.subject) && paintedCount(p, pic.id) > 0;
+}
+
+/**
+ * The picture on the easel: the one the child put there, unless it hangs on the wall by now. A save from before the
+ * picker has none chosen; its easel holds the first picture started, as it did then. Null: the child picks one.
+ */
 export function easelPicture(p: Progress): Picture | null {
-  return PICTURES.find((x) => !p.galleryFramed[x.id]) ?? null;
+  const chosen = p.galleryEasel ? pictureById(p.galleryEasel) : undefined;
+  if (chosen && !framedVersion(p, chosen.subject)) return chosen;
+  if (p.galleryEasel) return null;
+  return PICTURES.find((x) => started(p, x)) ?? null;
+}
+
+/** Puts a picture on the easel. Free: what was painted on the one before stays saved for later. */
+export function putOnEasel(p: Progress, id: string): Progress {
+  return { ...p, galleryEasel: id };
+}
+
+/** Pictures one visit (one day) offers per theme. */
+export const VISIT_PICTURES = 3;
+
+function dayNumber(day: string): number {
+  let h = 0;
+  for (const c of day) h = (h * 31 + c.charCodeAt(0)) % 1_000_003;
+  return h;
+}
+
+/**
+ * The pictures a theme offers today: those started and not framed come first, so nothing begun gets lost; the
+ * rest of the VISIT_PICTURES are picked by the day from the subjects not on the wall yet.
+ */
+export function todaysSubjects(p: Progress, theme: ThemeId, day: string): Subject[] {
+  const open = subjectsIn(theme).filter((s) => !framedVersion(p, s.id));
+  const begun = open.filter((s) => versionsOf(s.id).some((v) => paintedCount(p, v.id) > 0));
+  const r = rng(dayNumber(day) * 7 + THEMES.findIndex((t) => t.id === theme) * 131 + 3);
+  const rest = open
+    .filter((s) => !begun.includes(s))
+    .map((s) => ({ s, k: r() }))
+    .sort((a, b) => a.k - b.k)
+    .map((x) => x.s);
+  return [...begun, ...rest].slice(0, Math.max(VISIT_PICTURES, begun.length));
+}
+
+/** The theme whose turn it is today, for the picker to open on. */
+export function themeOfDay(day: string): ThemeId {
+  return THEMES[dayNumber(day) % THEMES.length].id;
 }
 
 /** What painting this part costs now: nothing to paint over a colour already there. */
@@ -170,36 +228,59 @@ export function canPaint(p: Progress, id: string, part: number): boolean {
   return paintBalance(p) >= paintCost(p, id, part);
 }
 
-/** Paints a part of the easel's picture. Callers check canPaint first. */
-export function paintPart(p: Progress, id: string, part: number, color: string): Progress {
+/** Paints a part ("#RRGGBB", or "#RRGGBB:pattern"). Callers check canPaint first. */
+export function paintPart(p: Progress, id: string, part: number, fill: string): Progress {
   const cost = paintCost(p, id, part);
   const colors = colorsOf(p, id);
-  colors[part] = color;
+  colors[part] = fill;
   return { ...p, gallery: { ...p.gallery, [id]: colors }, worlds: cost ? spentIn(p, 'studio', cost) : p.worlds };
+}
+
+/** Takes back the first paint on a part (the easel's undo): the part is white again and its drop of paint returns. */
+export function unpaintPart(p: Progress, id: string, part: number): Progress {
+  const colors = colorsOf(p, id);
+  if (colors[part] === null) return p;
+  colors[part] = null;
+  return { ...p, gallery: { ...p.gallery, [id]: colors }, worlds: spentIn(p, 'studio', -PART_COST) };
 }
 
 /** Every part of the picture has its colour. */
 export function pictureDone(p: Progress, id: string): boolean {
-  return colorsOf(p, id).every((c) => c !== null);
+  const colors = colorsOf(p, id);
+  return colors.length > 0 && colors.every((c) => c !== null);
 }
 
 export function canFrame(p: Progress, id: string): boolean {
-  return pictureDone(p, id) && !p.galleryFramed[id] && paintBalance(p) >= FRAME_COST;
+  const pic = pictureById(id);
+  return !!pic && pictureDone(p, id) && !framedVersion(p, pic.subject) && paintBalance(p) >= FRAME_COST;
 }
 
-/** Hangs a finished picture on the wall in the frame chosen. Callers check canFrame first. */
+/**
+ * Hangs a finished picture in its room in the frame chosen. The easel keeps its id, now framed, so it counts as
+ * empty (an easel never chosen would fall back to an older picture started). Callers check canFrame first.
+ */
 export function frame(p: Progress, id: string, frameId: FrameId): Progress {
-  return { ...p, galleryFramed: { ...p.galleryFramed, [id]: frameId }, worlds: spentIn(p, 'studio', FRAME_COST) };
+  return { ...p, galleryFramed: { ...p.galleryFramed, [id]: frameId }, galleryEasel: id, worlds: spentIn(p, 'studio', FRAME_COST) };
+}
+
+/** Keeps a mixed colour among the child's own, newest first. */
+export function keepOwnColour(p: Progress, color: string): Progress {
+  return { ...p, galleryColours: [color, ...p.galleryColours.filter((c) => c !== color)].slice(0, OWN_COLOURS_MAX) };
 }
 
 /** Parts painted across all pictures, for the album. */
 export function partsPainted(p: Progress): number {
-  return PICTURES.reduce((n, pic) => n + colorsOf(p, pic.id).filter((c) => c !== null).length, 0);
+  return PICTURES.reduce((n, pic) => n + paintedCount(p, pic.id), 0);
+}
+
+/** A whole room of the wall is full: every picture of a theme hangs in it. */
+export function fullRooms(p: Progress): number {
+  return THEMES.filter((t) => subjectsIn(t.id).every((s) => framedVersion(p, s.id))).length;
 }
 
 /** Something to do in the Képtár: a part to paint, or a finished picture to frame. */
 export function canCreate(p: Progress): boolean {
   const pic = easelPicture(p);
-  if (!pic) return false;
+  if (!pic) return paintBalance(p) >= PART_COST && framedPictures(p).length < SUBJECTS.length;
   return pictureDone(p, pic.id) ? canFrame(p, pic.id) : paintBalance(p) >= PART_COST;
 }

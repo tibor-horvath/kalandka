@@ -25,7 +25,7 @@ export const SOURCE = {
   notices: '/third-party-notices.txt'
 };
 
-const EFFECTIVE = '2026. október 14.';
+const EFFECTIVE = '2026. december 13.';
 
 /** `onLicenses` opens the licenses page in place; without it the link opens the plain-text notices. */
 export function LegalPage({ onLicenses }: { onLicenses?: () => void }) {
@@ -65,6 +65,12 @@ export function LegalPage({ onLicenses }: { onLicenses?: () => void }) {
           Az <b>Átköltözés új eszközre</b> funkció a profilokat QR-kódként mutatja meg, az új eszköz pedig a kamerájával olvassa be. Az adatok
           közvetlenül a két eszköz között, a képernyőn keresztül kerülnek át, internetre és szerverre nem jutnak. A kamera képét csak a kód
           felismeréséhez használjuk, nem rögzítjük és nem tároljuk.
+        </p>
+        <p className="pa-legal">
+          A <b>Mentés fájlba</b> funkció a profilokat, a haladást és a beállításokat egy fájlba menti, amelyet a szülő maga helyez el (például a
+          készülék Fájlok alkalmazásában, egy e-mailben vagy egy másik eszközre küldve), és később visszatölthet. A fájl a gyerekek becenevét,
+          korcsoportját és haladását tartalmazza, titkosítás nélkül. A fájlt mi nem kapjuk meg és nem tároljuk; arról, hogy hová kerül és ki
+          férhet hozzá, a szülő dönt, ezért érdemes csak saját tárhelyen tartani és nem megosztani másokkal.
         </p>
         <p className="pa-legal">
           A <b>Feloldás ujjlenyomattal</b> funkció a készülék saját képernyőzárát használja. Az ujjlenyomatot vagy az arcképet a készülék

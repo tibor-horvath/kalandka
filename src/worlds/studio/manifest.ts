@@ -15,6 +15,8 @@ export const studio = {
     { id: 'lines', name: 'Vonalvarázs' },
     { id: 'cut', name: 'Ollócska' },
     { id: 'dots', name: 'Pontról pontra' },
-    { id: 'beads', name: 'Gyöngyfűzés' }
+    { id: 'copy', name: 'Formamásoló' },
+    { id: 'maze', name: 'Útvesztő' },
+    { id: 'colour', name: 'Kifestő' }
   ]
 } as const satisfies WorldManifest;

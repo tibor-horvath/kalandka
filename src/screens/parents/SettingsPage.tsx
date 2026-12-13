@@ -6,6 +6,7 @@ import { checkForUpdate, useUpdateWaiting } from '../../lib/update';
 import { hungarianVoices, onVoicesChanged, speak, type Speaker } from '../../lib/speech';
 import { DEFAULT_PROGRESS, useProgress } from '../../state/progress';
 import { Check } from './controls';
+import { BackupCard } from './BackupCard';
 import { TransferCard } from './TransferCard';
 
 export function SettingsPage({ onLegal }: { onLegal: () => void }) {
@@ -95,6 +96,8 @@ export function SettingsPage({ onLegal }: { onLegal: () => void }) {
       <UnlockCard />
 
       <InstallCard />
+
+      <BackupCard />
 
       <TransferCard />
 

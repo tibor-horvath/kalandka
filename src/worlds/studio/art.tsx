@@ -235,18 +235,14 @@ export function DotsArt() {
   );
 }
 
-/** Gyöngyfűzés: a needle and a string with beads on it. */
-export function BeadsArt() {
+/** Formamásoló: a card with a shape on it, and the same shape drawn again beside it. */
+export function CopyArt() {
   return placeSvg(
     <>
-      <path d="M-60 0 C-20 -6 20 6 60 0" fill="none" stroke="#C98B50" strokeWidth="4" strokeLinecap="round" />
-      <path d="M-66 0 L-48 -2" stroke="#8FA3B8" strokeWidth="5" strokeLinecap="round" />
-      {PAINTS.slice(0, 5).map((c, i) => (
-        <g key={c}>
-          <circle cx={-30 + i * 20} cy={i % 2 ? 1 : -1} r="10" fill={c} stroke={INK} strokeWidth="3" />
-          <circle cx={-33 + i * 20} cy={i % 2 ? -2 : -4} r="2.5" fill="#FFFFFF" />
-        </g>
-      ))}
+      <rect x="-66" y="-34" width="56" height="64" rx="8" fill={PAPER} stroke={INK} strokeWidth="3" />
+      <path d="M-38 -22 V18 M-56 -2 H-20" stroke={INK} strokeWidth="5" strokeLinecap="round" />
+      <path d="M-2 -2 H10" stroke="#8FA3B8" strokeWidth="4" strokeLinecap="round" strokeDasharray="1 7" />
+      <path d="M38 -24 C37 -10 39 6 38 20 M18 -1 C30 -3 44 -1 58 -2" fill="none" stroke={PAINTS[2]} strokeWidth="6" strokeLinecap="round" />
     </>
   );
 }
@@ -358,22 +354,23 @@ export function StudioMapArt() {
   );
 }
 
-/** Csipeszke (still to come): two fingers pinching a pom-pom up from a bowl. */
-export function PinchArt() {
+/** Útvesztő: a little maze on paper, a red line finding its way to a paint pot. */
+export function MazeArt() {
   return placeSvg(
     <>
-      <path d="M-56 20 Q0 52 56 20 Z" fill="#8FC7E8" stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />
-      <circle cx="-26" cy="14" r="11" fill={PAINTS[1]} stroke={INK} strokeWidth="3" />
-      <circle cx="24" cy="12" r="11" fill={PAINTS[3]} stroke={INK} strokeWidth="3" />
-      <circle cx="2" cy="-14" r="12" fill={RED} stroke={INK} strokeWidth="3" />
-      <path d="M-34 -62 Q-26 -36 -12 -20" fill="none" stroke="#F2C9A5" strokeWidth="13" strokeLinecap="round" />
-      <path d="M36 -60 Q26 -34 15 -22" fill="none" stroke="#F2C9A5" strokeWidth="13" strokeLinecap="round" />
-      <path d="M-34 -62 Q-26 -36 -12 -20 M36 -60 Q26 -34 15 -22" fill="none" stroke={INK} strokeWidth="2.5" strokeLinecap="round" opacity="0.35" />
+      <rect x="-60" y="-56" width="120" height="96" rx="10" fill={PAPER} stroke={INK} strokeWidth="3.5" />
+      <path d="M-44 -40 H44 M-44 24 H20 M-20 -40 V0 M4 -16 V24 M28 -40 V0 M-44 -40 V-12 M-44 8 V24 M44 -40 V24" fill="none" stroke="#A0693D" strokeWidth="6" strokeLinecap="round" />
+      <path d="M-56 -2 H-32 V12 H-8 V-28 H16 V12 H36 V-12" fill="none" stroke={RED} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="-56" cy="-2" r="6" fill="#2F7D32" />
+      <g transform="translate(36 -26)">
+        <path d="M-10 0 H10 L8 16 H-8 Z" fill="#E9EEF4" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+        <ellipse cx="0" cy="0" rx="10" ry="3.5" fill={PAINTS[1]} stroke={INK} strokeWidth="2.5" />
+      </g>
     </>
   );
 }
 
-/** Kifestő (still to come): a crayon colouring a flower, the colour kept inside its outline. */
+/** Kifestő: a crayon colouring a flower, the colour kept inside its outline. */
 export function ColourArt() {
   return placeSvg(
     <>
