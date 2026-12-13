@@ -157,6 +157,59 @@ export function follow(pts: Pt[], idx: number, finger: Pt, reach: number, onBand
   return { idx: next, strayed, off: strayed || nearestD > onBand, done: next === last };
 }
 
+/** How far beyond the progress point a line back on the band may pull it on, when it followed the way there. */
+const CATCH_UP = 420;
+/** The share of the path between the progress point and the line's place that the line must have followed. */
+const FOLLOWED = 0.6;
+
+/**
+ * A line that left the band once and carried on along the path (beside it, then back on it) catches the progress up:
+ * where the finger is on the band further along, within CATCH_UP, and the child's line passed near most of the path
+ * on the way there, the progress jumps to it. A line cutting across a loop or a spiral's turn missed the stretch it
+ * skipped, so it never catches up there. The end itself catches a line within `near`, not only on the band, and from
+ * any way back: a line that followed the whole way beside the path and stops just beside the end has finished (the
+ * car drives on off the road; that stretch counts as outside). Gives the new progress point, or null.
+ */
+export function catchUp(pts: Pt[], idx: number, finger: Pt, onBand: number, ink: Pt[], near: number): number | null {
+  const from = idx + Math.round(LOOKAHEAD / STEP);
+  const to = Math.min(pts.length - 1, idx + Math.round(CATCH_UP / STEP));
+  let best = -1;
+  let bestD = Infinity;
+  const end = pts.length - 1;
+  for (let i = from; i <= to; i++) {
+    const d = Math.hypot(pts[i].x - finger.x, pts[i].y - finger.y);
+    if (d <= (i === end ? Math.max(onBand, near) : onBand) && d < bestD) {
+      bestD = d;
+      best = i;
+    }
+  }
+  if (best < 0 && end > idx && Math.hypot(pts[end].x - finger.x, pts[end].y - finger.y) <= Math.max(onBand, near)) best = end;
+  if (best < 0) return null;
+  let followed = 0;
+  let checked = 0;
+  for (let i = idx; i <= best; i += 2) {
+    checked++;
+    if (ink.some((q) => Math.hypot(q.x - pts[i].x, q.y - pts[i].y) <= near)) followed++;
+  }
+  if (followed < FOLLOWED * checked) return null;
+  return last(pts, best);
+}
+
+/** The progress point, snapped to the end when it is that close. */
+function last(pts: Pt[], i: number): number {
+  return pts.length - 1 - i <= Math.round(END_SNAP / STEP) ? pts.length - 1 : i;
+}
+
+/**
+ * After a catch-up, the line's points that were judged against the stretch where the progress waited are judged again
+ * against the stretch it caught up over (`from` … `to`, sample indexes): a point on the band there is inside after all.
+ */
+export function rejudge(line: Ink[], pts: Pt[], from: number, to: number, half: number): Ink[] {
+  const a = Math.max(0, from - Math.round(LOOKBACK / STEP));
+  const b = Math.min(pts.length - 1, to + Math.round(LOOKBACK / STEP));
+  return line.map((q) => (q.inside || distanceTo(pts, q, a, b) > half ? q : { ...q, inside: true }));
+}
+
 /**
  * The points a moving pen passed between two reports, at most `gap` apart, ending at `to`. A quick hand or a
  * skipped frame moves the pen further between two reports than the progress may jump: stepped through, the
@@ -185,23 +238,38 @@ export interface Ink extends Pt {
 }
 
 /**
- * Adds the finger's new position to the line: a point every STEP of movement, so a slow hand and a quick one
- * count the same, each marked inside or outside the band (`half` either side of the path). `near` limits the
- * check to the stretch of path around the progress point, so a line crossing another part of the path
- * (a loop, a spiral) is not counted as on it.
+ * Decides whether a point of the line counts as inside, where the band alone is not the measure (the maze: a turn into
+ * a dead end is a try, not a slip). Gets the point, the line's point before it (null at a stroke's start) and whether
+ * the point is on the band.
  */
-export function addInk(line: Ink[], pts: Pt[], at: Pt, half: number, near?: { idx: number }): Ink[] {
+export type InkJudge = (q: Pt, prev: Pt | null, onBand: boolean) => boolean;
+
+/**
+ * Adds the finger's new position to the line: a point every STEP of movement, so a slow hand and a quick one
+ * count the same, each marked inside or outside the band (`half` either side of the path), or as `judge` says.
+ * `near` limits the check to the stretch of path around the progress point, so a line crossing another part of
+ * the path (a loop, a spiral) is not counted as on it.
+ */
+export function addInk(line: Ink[], pts: Pt[], at: Pt, half: number, near?: { idx: number }, judge?: InkJudge): Ink[] {
   const prev = line.at(-1);
   const from = near ? Math.max(0, near.idx - Math.round((LOOKAHEAD * 1.5) / STEP)) : 0;
   const to = near ? Math.min(pts.length - 1, near.idx + Math.round((LOOKAHEAD * 1.5) / STEP)) : pts.length - 1;
-  const mark = (q: Pt): Ink => ({ x: q.x, y: q.y, inside: distanceTo(pts, q, from, to) <= half });
-  if (!prev) return [mark(at)];
+  const mark = (q: Pt, before: Pt | null): Ink => {
+    const onBand = distanceTo(pts, q, from, to) <= half;
+    return { x: q.x, y: q.y, inside: judge ? judge(q, before, onBand) : onBand };
+  };
+  if (!prev) return [mark(at, null)];
   const d = Math.hypot(at.x - prev.x, at.y - prev.y);
   if (d < STEP) return line;
   // A quick flick leaves gaps between events: fill them so every stretch of the line is counted.
   const n = Math.floor(d / STEP);
   const added: Ink[] = [];
-  for (let k = 1; k <= n; k++) added.push(mark({ x: prev.x + ((at.x - prev.x) * k) / n, y: prev.y + ((at.y - prev.y) * k) / n }));
+  let before: Pt = prev;
+  for (let k = 1; k <= n; k++) {
+    const q = { x: prev.x + ((at.x - prev.x) * k) / n, y: prev.y + ((at.y - prev.y) * k) / n };
+    added.push(mark(q, before));
+    before = q;
+  }
   return [...line, ...added];
 }
 

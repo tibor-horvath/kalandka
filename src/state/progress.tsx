@@ -157,6 +157,10 @@ export interface Progress {
   gallery: Record<string, (string | null)[]>;
   /** Pictures framed and hung on the Képtár's wall, and the frame each hangs in. */
   galleryFramed: Record<string, string>;
+  /** The picture the child put on the Képtár's easel; null in a save from before the picker (see easelPicture). */
+  galleryEasel: string | null;
+  /** Colours the child mixed and kept in the Képtár, newest first. */
+  galleryColours: string[];
   /** A pen or stylus has drawn in the Festőműhely: the parents' notes say so. */
   penUsed: boolean;
   /** Szint-bemutatók seen (by idea, see worlds/tower/games/intros.ts): they no longer open by themselves. */
@@ -240,6 +244,8 @@ export const DEFAULT_PROGRESS: Progress = {
   townWelcomed: [],
   gallery: {},
   galleryFramed: {},
+  galleryEasel: null,
+  galleryColours: [],
   penUsed: false,
   introsSeen: [],
   taskLog: {},

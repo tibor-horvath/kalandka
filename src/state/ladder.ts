@@ -126,7 +126,9 @@ const ROUNDS_PER_LEVEL: Partial<Record<LadderGame, number>> = {
   lines: 5,
   cut: 5,
   dots: 5,
-  beads: 5
+  copy: 5,
+  maze: 5,
+  colour: 5
 };
 
 /** Games that walked a fixed order before their ladder: which level each round of that order belongs to. */

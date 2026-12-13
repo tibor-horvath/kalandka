@@ -2,6 +2,7 @@ import { LEARN_MAX } from '../worlds/garden/games/learn/logic';
 import { LADDER_DEFS } from '../worlds/defs';
 import { GAMES, LADDER_GAMES } from './games';
 import { LADDER_LEVELS, LADDER_RULES, ladderOf } from './ladder';
+import { penNote } from './levels';
 import type { Progress } from './progress';
 import { recentMarks, type LoggedGame } from './taskLog';
 import { WORLD_IDS, type WorldId } from './worlds';
@@ -95,7 +96,9 @@ function gameNote(p: Progress, g: GameText, day: string): Insight {
   const lastRun = marks.slice(-HARD_RUN);
   const hard = (lastRun.length === HARD_RUN && lastRun.every((m) => m.h)) || helped * 2 > marks.length;
   const art = article(level);
-  if (hard) return { ...base, tone: 'tip', title: `${g.where} ${art} „${level}” még nehéz.`, short: 'Még nehéz, itt segíthetsz.', text: g.hard, home: g.home };
+  // On the levels thinner than a fingertip, a child who has never used a pen may be fighting the finger, not the line.
+  const pen = !p.penUsed && ladder.level >= (LADDER_DEFS[g.id].penFrom ?? Infinity) ? penNote(g.id) : '';
+  if (hard) return { ...base, tone: 'tip', title: `${g.where} ${art} „${level}” még nehéz.`, short: 'Még nehéz, itt segíthetsz.', text: g.hard + pen, home: g.home };
 
   return {
     ...base,

@@ -7,7 +7,7 @@ import { useProgress } from '../../../state/progress';
 import { Car, RED } from '../art';
 import { BOARD_H, BOARD_W, buildRoad } from '../games/road';
 import { heading, pathData } from '../games/track';
-import { say } from '../games/words';
+import { TIPS, say } from '../games/words';
 import { Board, DemoDot, InkLine, NextButton, PottySays, StartDot, Stars, WayBack, useDrawing } from './kit';
 
 const FIRST = say('Vezesd az autót a zászlóig! Maradj az úton.', 'Tedd az ujjad vagy a tollad az autóra, és vezesd végig az úton a zászlóig. Vigyázz, maradj az úton!');
@@ -26,6 +26,7 @@ export function Road({ onBack }: { onBack: () => void }) {
     start: 'az autónál',
     first: FIRST,
     demoFirst: level === 0,
+    tip: TIPS.road,
     onDone: ({ helped }) => {
       win(helped);
     }

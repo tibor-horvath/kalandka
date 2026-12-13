@@ -11,6 +11,8 @@ export const studioScreens: WorldScreens<'studio'> = {
     lines: studioScreen('Lines'),
     cut: studioScreen('Cut'),
     dots: studioScreen('Dots'),
-    beads: studioScreen('Beads')
+    copy: studioScreen('Copy'),
+    maze: studioScreen('Maze'),
+    colour: studioScreen('Colour')
   }
 };

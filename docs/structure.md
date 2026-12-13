@@ -65,6 +65,22 @@ worlds/tower/             Óratorony, Kakukk's world
   art.tsx                   Kakukk, the clock face, bells, the day's pictures, seasons, the places and the Kisváros buildings
   print.tsx                 the Óratorony's sheets
   tower.css                 the Óratorony's styles
+
+worlds/studio/            Festőműhely, Pötty's world
+  games/levels.ts           every game's level table (read on first load, apart from the games)
+  games/track.ts            the drawing games' engine: a guide path with a band, the child's own line, the share inside it, stars
+  games/road.ts             Kanyargós út roads (and the board's size)
+  games/lines.ts            Vonalvarázs pre-writing strokes
+  games/cut.ts              Ollócska cut lines and shapes
+  games/dots.ts             Pontról pontra pictures
+  games/copy.ts             Formamásoló shapes, fitting a copy onto the model and scoring it
+  games/maze.ts             Útvesztő mazes, their walls and the one way through
+  games/colour.ts           Kifestő pictures (parts, top one first), which part a point is in, how much of a part is coloured
+  games/words.ts            Pötty's lines every game shares
+  screens/                  StudioHome, Gallery (Képtár), Road, Lines, Cut, Dots, Copy, Maze, Colour, and the drawing kit; a chunk of their own (lazy.ts)
+  art.tsx                   Pötty, the paint drop, the island's places, the car and scissors
+  print.tsx                 the Festőműhely's sheets (drawing sheets carry corner marks for the photo check)
+  studio.css                the Festőműhely's styles
 ```
 
 ## Shared code

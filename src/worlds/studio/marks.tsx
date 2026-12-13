@@ -8,7 +8,7 @@ function SheetMark() {
 }
 
 // One task as it looks on the printed sheet, drawn tiny for the print shelf's card: a road, a dotted line, a cut
-// line, dots and beads read at a glance where a single character would shrink to a squiggle.
+// line, dots, a shape to copy, a maze and a picture to colour read at a glance where a single character would shrink to a squiggle.
 
 const START = '#2F7D32';
 
@@ -60,15 +60,28 @@ const SHEET_TASKS: Record<GameIdOf<'studio'>, ReactNode> = {
       ))}
     </>
   ),
-  beads: mini(
+  copy: mini(
     <>
-      <path d="M6 10 H42 M6 23 H42" stroke="#C98B50" strokeWidth="1.2" strokeLinecap="round" />
-      {['#E5484D', '#FFC93C', '#2E86DE'].map((c, i) => (
-        <circle key={c} cx={14 + i * 10} cy="10" r="3.6" fill={c} stroke={INK} strokeWidth="0.9" />
-      ))}
-      <circle cx="14" cy="23" r="3.6" fill="#E5484D" stroke={INK} strokeWidth="0.9" />
-      <circle cx="24" cy="23" r="3.6" fill="#FFFFFF" stroke={INK} strokeWidth="0.9" strokeDasharray="1.6 1.2" />
-      <circle cx="34" cy="23" r="3.6" fill="#FFFFFF" stroke={INK} strokeWidth="0.9" strokeDasharray="1.6 1.2" />
+      <rect x="5" y="5" width="17" height="22" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="0.9" />
+      <path d="M13.5 9 V23 M8 16 H19" stroke={INK} strokeWidth="1.6" strokeLinecap="round" />
+      <rect x="26" y="5" width="17" height="22" rx="2" fill="#FFFFFF" stroke={INK} strokeWidth="0.9" strokeDasharray="1.6 1.2" />
+      <path d="M34.5 9.5 C34 14 35 18 34.5 22.5 M29 16.5 C33 15.5 36 16 40 15.8" fill="none" stroke="#2E86DE" strokeWidth="1.6" strokeLinecap="round" />
+    </>
+  ),
+  maze: mini(
+    <>
+      <path d="M6 5 H42 V27 H6 Z M18 5 V17 M30 15 V27 M6 16 H12 M36 16 H42" fill="none" stroke={INK} strokeWidth="1.3" strokeLinejoin="round" />
+      <path d="M2 11 H12 V22 H24 V10 H36 V21 H46" fill="none" stroke={START} strokeWidth="1.2" strokeDasharray="1.6 1.6" strokeLinecap="round" />
+    </>
+  ),
+  colour: mini(
+    <>
+      <path d="M8 22 L20 10 L32 22 Z M10 22 H30 V29 H10 Z" fill="none" stroke={INK} strokeWidth="1.2" strokeLinejoin="round" />
+      <path d="M12 21 L20 13 L28 21 Z" fill="#E5484D" opacity="0.85" />
+      <g transform="translate(38 14) rotate(35)">
+        <rect x="-2.2" y="-8" width="4.4" height="12" rx="1" fill="#7A4FB5" stroke={INK} strokeWidth="0.8" />
+        <path d="M-2.2 4 L0 8 L2.2 4 Z" fill="#F2D3A8" stroke={INK} strokeWidth="0.8" strokeLinejoin="round" />
+      </g>
     </>
   )
 };

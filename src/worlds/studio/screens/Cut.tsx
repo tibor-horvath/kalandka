@@ -8,7 +8,7 @@ import { PAINTS, Scissors } from '../art';
 import { CUT_SHAPES, PAPER, buildCut, halves } from '../games/cut';
 import { BOARD_H, BOARD_W } from '../games/road';
 import { heading, pathData } from '../games/track';
-import { say } from '../games/words';
+import { TIPS, say } from '../games/words';
 import { Board, DemoDot, InkLine, NextButton, PottySays, Stars, WayBack, useDrawing } from './kit';
 
 const SHEETS = ['#FFF1C4', '#DDF0FA', '#F7D9DE', '#DFF3DC', '#ECE7FB'];
@@ -31,6 +31,7 @@ export function Cut({ onBack }: { onBack: () => void }) {
       ? say(`Vágjunk ki egy ${shape}! Vezesd körbe az ollót.`, `Vágjunk ki egy ${shape}! Tedd az ujjad vagy a tollad az ollóra, és vezesd körbe a szaggatott vonalon, lassan.`)
       : say('Vágd ketté a papírt a szaggatott vonalon!', 'Tedd az ujjad vagy a tollad az ollóra, és vezesd végig a szaggatott vonalon, lassan, ahogy igazi ollóval vágnánk.'),
     demoFirst: level === 0,
+    tip: TIPS.cut,
     onDone: ({ helped }) => {
       win(helped);
     }

@@ -80,11 +80,13 @@ describe('per-game level settings', () => {
       digi: 'Óratorony. 4 jó válasz egymás után: nehezebb szint, 3 nehéz feladat egymás után: könnyebb. Ez alá nem lép vissza.',
       sleep: 'Óratorony. 4 jó válasz egymás után: nehezebb szint, 3 nehéz feladat egymás után: könnyebb. Ez alá nem lép vissza.',
       sand: 'Óratorony. 4 jó válasz egymás után: nehezebb szint, 3 nehéz feladat egymás után: könnyebb. Ez alá nem lép vissza.',
-      road: 'Festőműhely. 4 úton maradó út egymás után: nehezebb szint, 3 nehéz út egymás után: könnyebb (ha megmutattatta az utat, vagy a vonal több mint harmada kilógott). Ez alá nem lép vissza.',
-      lines: 'Festőműhely. 4 szép vonal egymás után: nehezebb szint, 3 nehéz vonal egymás után: könnyebb (ha megmutattatta az utat, vagy a vonal több mint harmada kilógott). Ez alá nem lép vissza.',
+      road: 'Festőműhely. 4 úton maradó út egymás után: nehezebb szint, 3 nehéz út egymás után: könnyebb (ha megmutattatta az utat, vagy a vonal több mint harmada kilógott). Ez alá nem lép vissza. Telefonon a 6. szinttől érintőtollal érdemes: ott a vonal vékonyabb az ujjbegynél, és az ujj eltakarja.',
+      lines: 'Festőműhely. 4 szép vonal egymás után: nehezebb szint, 3 nehéz vonal egymás után: könnyebb (ha megmutattatta az utat, vagy a vonal több mint harmada kilógott). Ez alá nem lép vissza. Telefonon a 6. szinttől érintőtollal érdemes: ott a vonal vékonyabb az ujjbegynél, és az ujj eltakarja.',
       cut: 'Festőműhely. 4 pontos vágás egymás után: nehezebb szint, 3 nehéz vágás egymás után: könnyebb (ha megmutattatta az utat, vagy a vonal több mint harmada kilógott). Ez alá nem lép vissza.',
-      dots: 'Festőműhely. 4 kész kép egymás után: nehezebb szint, 3 nehéz kép egymás után: könnyebb (ha megmutattatta az utat, vagy a vonal több mint harmada kilógott). Ez alá nem lép vissza.',
-      beads: 'Festőműhely. 4 felfűzött sor egymás után: nehezebb szint, 3 nehéz sor egymás után: könnyebb (ha megmutattatta a következő gyöngyöt, vagy háromszor is visszagurult egy gyöngy). Ez alá nem lép vissza.'
+      dots: 'Festőműhely. 4 kész kép egymás után: nehezebb szint, 3 nehéz kép egymás után: könnyebb (ha megmutattatta az utat, vagy a vonal több mint harmada kilógott). Ez alá nem lép vissza. Telefonon a 6. szinttől érintőtollal érdemes: ott a vonal vékonyabb az ujjbegynél, és az ujj eltakarja.',
+      copy: 'Festőműhely. 4 jó másolat egymás után: nehezebb szint, 3 nehéz forma egymás után: könnyebb (ha megmutattatta, hogyan kell rajzolni, vagy a rajz kevéssé hasonlított a mintára). Ez alá nem lép vissza.',
+      maze: 'Festőműhely. 4 megtalált út egymás után: nehezebb szint, 3 nehéz útvesztő egymás után: könnyebb (ha megmutattatta az utat, vagy a vonal több mint harmada átment a falon; a zsákutcába tévedés nem számít). Ez alá nem lép vissza. Telefonon a 5. szinttől érintőtollal érdemes: ott a vonal vékonyabb az ujjbegynél, és az ujj eltakarja.',
+      colour: 'Festőműhely. 4 szépen kiszínezett kép egymás után: nehezebb szint, 3 nehéz kép egymás után: könnyebb (ha megmutattatta, mi maradt, vagy a szín több mint harmada kiment a vonalon). Ez alá nem lép vissza.'
     };
     for (const game of LADDER_GAMES) expect(ladderHint(game)).toBe(before[game]);
   });

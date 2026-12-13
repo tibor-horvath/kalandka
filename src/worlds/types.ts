@@ -91,6 +91,11 @@ export interface LadderDef {
   readonly notes: { readonly where: string; readonly unit: string; readonly hard: string; readonly home: string };
   /** What the overview counts on the game's line ("virág"); without it the line shows the level alone. */
   readonly counted?: string;
+  /**
+   * From this level (0-based) the line to stay on is thinner than a fingertip on a phone: the finger hides it, so the
+   * parents' notes advise a pen on small screens. Left out: a finger does on every level.
+   */
+  readonly penFrom?: number;
   /** Where a new child of this age starts (0-based); left out: the bottom. */
   readonly ageStart?: Partial<Record<'6' | '7+', number>>;
   /** One sticker per level or group of levels, easiest first. */

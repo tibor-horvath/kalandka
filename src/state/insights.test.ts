@@ -41,7 +41,7 @@ describe('notes per game', () => {
       'Számmagok', 'Locsolás', 'Virágsor', 'Villámszem', 'Méhkas', 'Mézút', 'Cserépbarátok',
       'Robotút', 'Válogatógép', 'Mérleg', 'Mintagép', 'Tükörgép', 'Kódzár', 'Hibavadász',
       'Napirend', 'Évszakok', 'Óraállító', 'Hány óra?', 'Digitóra', 'Kakukk alszik', 'Homokóra',
-      'Kanyargós út', 'Vonalvarázs', 'Ollócska', 'Pontról pontra', 'Gyöngyfűzés'
+      'Kanyargós út', 'Vonalvarázs', 'Ollócska', 'Pontról pontra', 'Formamásoló', 'Útvesztő', 'Kifestő'
     ]);
   });
 

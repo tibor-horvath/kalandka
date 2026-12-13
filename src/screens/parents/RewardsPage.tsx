@@ -12,7 +12,8 @@ import { Seed } from '../../worlds/garden/art';
 import { Bolt } from '../../worlds/robot/art';
 import { Bell } from '../../worlds/tower/art';
 import { PaintDrop } from '../../worlds/studio/art';
-import { FRAME_COST, PART_COST, PICTURES, paintBalance } from '../../state/gallery';
+import { FRAME_COST, PART_COST, VISIT_PICTURES, paintBalance } from '../../state/gallery';
+import { SUBJECTS, THEMES } from '../../state/galleryPictures';
 import { BUILDINGS, GIFTS_EACH, STAGES, bellBalance } from '../../state/town';
 import { WorldGroup } from './controls';
 
@@ -279,11 +280,12 @@ export function RewardsPage() {
             rule={`Minden ${ORDINAL[tasksPerReward('studio')]} megoldott feladat 1 festék.`}
             spendTitle="Mire költheti a Képtárban"
             spend={[
-              [`Egy képrész kifestése (${PICTURES.length} kép közül bármelyiken)`, `${PART_COST} festék`],
-              ['Egy már kifestett rész átfestése más színre', 'ingyen'],
+              [`Egy képrész kifestése (${SUBJECTS.length} kép közül, kevés vagy sok résszel)`, `${PART_COST} festék`],
+              ['Átfestés más színre, árnyalatra vagy mintára, radír, visszavonás', 'ingyen'],
+              ['Saját szín keverése két színből', 'ingyen'],
               ['Keret a kész képre, és a kép felkerül a falra', `${FRAME_COST} festék`]
             ]}
-            note="A Képtárban a gyerek maga választja a színeket: nincs jó vagy rossz szín, a kép az övé. A bekeretezett képek a falon maradnak, és a matricákhoz is számítanak."
+            note={`A Képtárban a gyerek maga választja a képet és a színeket: nincs jó vagy rossz szín, a kép az övé. ${THEMES.length} téma mindig nyitva, naponta témánként ${VISIT_PICTURES} kép közül választhat; a nehezebb változat a nagyobbaknak szól. A bekeretezett képek a téma termében maradnak a falon, és a matricákhoz is számítanak.`}
           />
         </div>
         <div className="pa-rw-note">

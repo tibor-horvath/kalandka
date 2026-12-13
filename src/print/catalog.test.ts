@@ -190,11 +190,15 @@ describe('answer links', () => {
     expect(openLink(readLink('#lap2=code.1.0.n.1.0')!).kind).toBe('newer');
   });
 
-  /** A short fingerprint of everything the game puts on paper. */
+  /**
+   * A short fingerprint of everything the game puts on paper. Numbers count to 10 digits: Math.sin and Math.cos may
+   * differ in the last digit between Node versions, which changes no drawing but would change the fingerprint.
+   */
   function fingerprint(s: (typeof PRINT_SHEETS)[number]): string {
     const pages = s.levels.flatMap((_, level) => DENSITIES.flatMap(({ id: density }) => [0, 1, 9_999].map((batch) => buildPages(s, { level, density, pages: 2, batch }))));
+    const json = JSON.stringify(pages, (_key, v: unknown) => (typeof v === 'number' && !Number.isInteger(v) ? Number(v.toPrecision(10)) : v));
     let h = 0x811c9dc5;
-    for (const c of JSON.stringify(pages)) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193);
+    for (const c of json) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193);
     return (h >>> 0).toString(16);
   }
 

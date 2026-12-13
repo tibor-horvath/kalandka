@@ -53,7 +53,16 @@ export function ladderHint(game: LadderGame): string {
   const home = GAMES[game].world;
   const world = home === 'garden' ? '' : `${WORLDS.find((w) => w.id === home)!.name}. `;
   const note = words.note ? ` (${words.note})` : '';
-  return `${world}${up} ${words.good} egymás után${longerRow(game)}: nehezebb szint, ${down} ${words.hard} egymás után: könnyebb${note}. Ez alá nem lép vissza.`;
+  return `${world}${up} ${words.good} egymás után${longerRow(game)}: nehezebb szint, ${down} ${words.hard} egymás után: könnyebb${note}. Ez alá nem lép vissza.${penNote(game)}`;
+}
+
+/**
+ * The pen advice for a game whose upper levels are thinner than a fingertip on a phone, as " Telefonon a 6. szinttől…";
+ * empty for the other games.
+ */
+export function penNote(game: LadderGame): string {
+  const from = LADDER_DEFS[game].penFrom;
+  return from === undefined ? '' : ` Telefonon a ${from + 1}. szinttől érintőtollal érdemes: ott a vonal vékonyabb az ujjbegynél, és az ujj eltakarja.`;
 }
 
 /** The longer row some levels want, as " (a vegyes szinteken 7)"; empty where every level wants the same. */

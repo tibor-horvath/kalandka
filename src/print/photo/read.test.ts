@@ -147,6 +147,50 @@ describe('photo check', () => {
     if (upside.ok) expect(upside.tasks[0].result.right).toBe(true);
   });
 
+  it('reads a page of eight tasks two to a row, photographed whole and a little turned', () => {
+    // A Sok, kisebb sheet as a phone sees it: the page fills a 1800×2400 photo, so a task's corner mark is only some
+    // 20 pixels wide, its corners softened by the lens; the page is turned a little on the table.
+    const board = template(1);
+    const pencil = PATH.map((p) => ({ x: p.x, y: p.y + 6 }));
+    line(board, pencil, 2.5, 0.35);
+    const [k, a, ox, oy] = [0.55, 0.02, 300, 260];
+    const [c, s] = [Math.cos(a), Math.sin(a)];
+    let g = gray(1800, 2400, 0.5);
+    for (let y = 0; y < g.h; y++)
+      for (let x = 0; x < g.w; x++) {
+        // Photo pixel back to page units: undo the shift, the turn and the scale.
+        const [dx, dy] = [x - ox, y - oy];
+        const u = (dx * c + dy * s) / k;
+        const v = (-dx * s + dy * c) / k;
+        if (u < -60 || v < -60 || u > 2160 || v > 2560) continue;
+        let value = 0.95;
+        const col = Math.floor(u / 1100);
+        const row = Math.floor(v / 640);
+        const [bx, by] = [Math.floor(u - col * 1100), Math.floor(v - row * 640)];
+        if (col >= 0 && col < 2 && row >= 0 && row < 4 && bx < W && by < H) value = board.data[by * W + bx] * 0.95;
+        g.data[y * g.w + x] = value * (1 - (0.2 * x) / g.w);
+      }
+    // A slightly soft lens: three passes of a 3×3 blur.
+    for (let pass = 0; pass < 3; pass++) {
+      const soft = gray(g.w, g.h, 0.5);
+      for (let y = 1; y < g.h - 1; y++)
+        for (let x = 1; x < g.w - 1; x++) {
+          let sum = 0;
+          for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) sum += g.data[(y + j) * g.w + x + i];
+          soft.data[y * g.w + x] = sum / 9;
+        }
+      g = soft;
+    }
+
+    const t = template(UNIT);
+    const page = readPage(g, Array(8).fill(t), Array(8).fill(TRACE));
+    expect(page.ok).toBe(true);
+    if (page.ok) {
+      expect(page.tasks).toHaveLength(8);
+      page.tasks.forEach((task) => expect(task.result.right).toBe(true));
+    }
+  });
+
   it('says so when the marks are not in the photo', () => {
     expect(readPage(gray(600, 400), [template(UNIT)], [TRACE])).toEqual({ ok: false, reason: 'marks' });
   });

@@ -8,8 +8,12 @@ import { findPencil, scoreTrace, type PhotoTrace, type TraceResult } from './tra
 
 /** Board units per pixel of a straightened task. */
 export const UNIT = 2;
-/** The photo is searched for marks at about this size, which is plenty and quick. */
-const FIND_SIDE = 1400;
+/**
+ * The photo is searched for marks at up to this size. Not less: on a page of two tasks to a row a mark is only some
+ * 3 mm wide, and at half this size it is a blob of about 10 pixels whose corners the blur rounds off, so it no longer
+ * reads as a square (see findSquares) and the page cannot be read.
+ */
+const FIND_SIDE = 2400;
 /** How alike the straightened photo and the printed task must be to trust the fit. */
 const MIN_LIKENESS = 0.2;
 

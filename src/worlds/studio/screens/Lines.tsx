@@ -8,8 +8,10 @@ import { PAINTS } from '../art';
 import { LINE_NAMES, LINE_STORY, buildLines } from '../games/lines';
 import { BOARD_H, BOARD_W } from '../games/road';
 import { pathData } from '../games/track';
-import { say } from '../games/words';
+import { TIPS, say } from '../games/words';
 import { Board, DemoDot, InkLine, NextButton, PottySays, StartDot, Stars, WayBack, useDrawing } from './kit';
+
+const LINE_PAINTS = PAINTS.slice(0, 6).filter((c) => c !== '#FFC93C');
 
 /** Vonalvarázs: paint the strokes that come before writing along a dotted guide line. */
 export function Lines({ onBack }: { onBack: () => void }) {
@@ -17,7 +19,8 @@ export function Lines({ onBack }: { onBack: () => void }) {
   const { level, step, win, meter, goNext } = useLadderRound('lines');
   const [round] = useState(() => buildLines(level, progress.games.lines.round));
   const { pts, half, kind } = round;
-  const color = PAINTS[progress.games.lines.round % 6];
+  // Every paint but the yellow, which would barely show on the pale lane.
+  const color = LINE_PAINTS[progress.games.lines.round % LINE_PAINTS.length];
   const story = LINE_STORY[kind];
   const d = useDrawing({
     pts,
@@ -27,6 +30,7 @@ export function Lines({ onBack }: { onBack: () => void }) {
     start: 'a zöld pöttynél',
     first: say(story, `${story} Kezdd a zöld pöttynél, és fesd végig a pöttyös vonalat.`),
     demoFirst: level <= 1,
+    tip: TIPS.lines,
     onDone: ({ helped }) => {
       win(helped);
     }
