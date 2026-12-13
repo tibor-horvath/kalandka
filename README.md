@@ -1,11 +1,14 @@
 # Kalandka
 
-Hungarian thinking games for children aged 5–7, built as an offline-capable tablet PWA.
-Kalandka is the umbrella brand with three worlds, each an island on the Kalandka map:
+Hungarian thinking games for 5–7 year olds, as an offline-capable tablet PWA.
+Kalandka is the umbrella brand with four worlds, each an island on the Kalandka map:
 
-- **Számkertész**: the counting garden, guided by Csepi the water drop.
-- **Robotműhely**: the robot workshop for the bigger ones, guided by Csavar the robot.
-- **Óratorony**: times of day, the week, the seasons and the clock, guided by Kakukk the cuckoo.
+- **Számkertész**: a counting garden, guided by Csepi the water drop.
+- **Robotműhely**: a robot workshop for logic, sorting and coding, guided by Csavar the robot.
+- **Óratorony**: a clock tower for time, days and seasons, guided by Kakukk the cuckoo.
+- **Festőműhely**: a painting studio for steady lines and careful fingers before writing, guided by Pötty the ladybird.
+
+Levels adapt to each child, with printable sheets.
 
 Every world is open to every child; the boat waits at the island chosen last, and the app opens there. Foggy islands stand for worlds still to come.
 
