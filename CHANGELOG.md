@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.24.0](https://github.com/tibor-horvath/kalandka/compare/v1.23.3...v1.24.0) (2026-12-13)
+
+
+### Added
+
+* enhance drawing functionality and UI components ([#127](https://github.com/tibor-horvath/kalandka/issues/127)) ([502af12](https://github.com/tibor-horvath/kalandka/commit/502af123cf50c5ee655e7ed3e534d2f6faf78eb6))
+
 ## [1.23.3](https://github.com/tibor-horvath/kalandka/compare/v1.23.2...v1.23.3) (2026-12-09)
 
 
