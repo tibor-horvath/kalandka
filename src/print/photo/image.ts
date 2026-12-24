@@ -59,6 +59,14 @@ export function halve(g: Gray): Gray {
   return out;
 }
 
+/** Twice the size, the new pixels blended from their neighbours. */
+export function double(g: Gray): Gray {
+  const out = gray(g.w * 2, g.h * 2);
+  const inside = (v: number, n: number) => Math.min(n - 1, Math.max(0, (v + 0.5) / 2 - 0.5));
+  for (let y = 0; y < out.h; y++) for (let x = 0; x < out.w; x++) out.data[y * out.w + x] = sample(g, inside(x, g.w), inside(y, g.h));
+  return out;
+}
+
 /**
  * The paper's own brightness everywhere, so a shadow across the page does not look like pencil: the picture in
  * blocks of `block` pixels, each block's bright end (most of a block is paper), smoothed between block middles.

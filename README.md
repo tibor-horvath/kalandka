@@ -29,8 +29,9 @@ npm run build    # type-check + production build with service worker, then the o
 | [Számkertész games](docs/garden-games.md) | The seven garden games and how each plays |
 | [Robotműhely games](docs/robot-games.md) | The seven workshop machines and how each plays |
 | [Óratorony games](docs/tower-games.md) | The seven clock-tower games, the Kisváros and how Hungarian clock times are said |
+| [Festőműhely games](docs/studio-games.md) | The seven studio games, how a line is measured, finger or pen |
 | [Levels](docs/levels.md) | The shared difficulty ladder: when a game steps up or down |
-| [Rewards](docs/rewards.md) | The reward pod, Kiskert, visitors and gifts, the robot builder and friends, the Kisváros, stickers |
+| [Rewards](docs/rewards.md) | The reward pod, Kiskert, visitors and gifts, the robot builder and friends, the Kisváros, the Képtár, stickers |
 | [For parents](docs/parents.md) | The parents' area, printable sheets and screen time |
 | [Design rules](docs/design.md) | The rules every screen keeps: no failure, praise effort, colour-blind friendly, touch sizes, stages |
 | [Code structure](docs/structure.md) | Where each world, game and piece of state lives in `src/` |
@@ -41,7 +42,7 @@ npm run build    # type-check + production build with service worker, then the o
 ## Not done yet
 
 - Recorded Hungarian voices for the guides (the browser voice is a stand-in).
-- Parents' overview of stickers and the garden.
+- Parents' overview of the garden.
 
 ## Contributing
 

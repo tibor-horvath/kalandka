@@ -1,4 +1,5 @@
 import { AVATAR_IDS, MAX_KIDS, parseProfiles, progressOf, type AvatarId, type Kid, type Profiles } from './profiles';
+import { WORLD_IDS } from './worlds';
 
 // Moving every profile to a new device without a server: the old device shows its whole save as QR
 // codes and the new one reads them with its camera. The save is packed, then cut into numbered pieces
@@ -95,7 +96,7 @@ export interface Merge {
 /** The unnamed profile a new device starts with, never played: it makes way for the sent children. */
 function isBlank(s: Profiles, kid: Kid): boolean {
   const p = progressOf(s, kid.id);
-  return !kid.name.trim() && p.worlds.garden.earned === 0 && p.worlds.robot.earned === 0 && !Object.keys(p.playHistory).length;
+  return !kid.name.trim() && WORLD_IDS.every((w) => p.worlds[w].earned === 0) && !Object.keys(p.playHistory).length;
 }
 
 /**

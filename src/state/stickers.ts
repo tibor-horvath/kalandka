@@ -317,7 +317,7 @@ const OTHER_STICKERS: Sticker[] = [
   { id: 'kisvaros-festive', game: 'kisvaros', mark: '★', label: 'Díszváros', praise: 'Minden ház a legszebb lett! Zászlók lengenek az egész Kisvárosban.', earned: (p) => BUILDINGS.every((b) => stageOf(p, b.id) === STAGES) },
   { id: 'kepar-first', game: 'kepar', mark: '1', label: 'Első ecsetvonás', praise: 'Kifestetted a kép első részét a Képtárban!', earned: (p) => partsPainted(p) >= 1 },
   { id: 'kepar-frame', game: 'kepar', mark: '▢', label: 'Első kép a falon', praise: 'Az első képed bekeretezve lóg a falon!', earned: (p) => framedPictures(p).length >= 1 },
-  { id: 'kepar-half', game: 'kepar', mark: '4', label: 'Fél kiállítás', praise: 'Már négy képed lóg a Képtár falán!', earned: (p) => framedPictures(p).length >= 4 },
+  { id: 'kepar-half', game: 'kepar', mark: '4', label: 'Négy kép a falon', praise: 'Már négy képed lóg a Képtár falán!', earned: (p) => framedPictures(p).length >= 4 },
   { id: 'kepar-room', game: 'kepar', mark: '6', label: 'Teljes terem', praise: 'Megtelt egy egész terem a Képtárban a képeiddel!', earned: (p) => fullRooms(p) >= 1 },
   { id: 'kepar-all', game: 'kepar', mark: '8', label: 'Nyolc kép a falon', praise: 'Már nyolc képed lóg a Képtár falán!', earned: (p) => framedPictures(p).length >= 8 },
   { id: 'robotepito-shelf', game: 'robotepito', mark: '30', label: 'Teli polc', praise: 'Teli a polc! Minden robotbarát megkapta mind az öt ajándékát.', earned: (p) => friendGiftCount(p) === FRIENDS.length * FRIEND_GIFTS_EACH }

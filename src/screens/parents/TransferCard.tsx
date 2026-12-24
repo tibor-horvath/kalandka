@@ -223,7 +223,7 @@ export function ImportReview({
       {plan.tooMany ? (
         <>
           <p className="pa-muted">
-            Így több mint {MAX_KIDS} gyerkőc lenne ezen az eszközön, ennyi nem fér el. Előbb törölj egy profilt a <b>Gyerkőcök</b> oldalon, majd
+            Így több mint {MAX_KIDS} gyerkőc lenne ezen az eszközön, ennyi nem fér el. Előbb törölj egy profilt a <b>Gyerkőcök</b> oldalon, majd{' '}
             {again}.
           </p>
           <div>

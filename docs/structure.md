@@ -101,11 +101,12 @@ state/progress.tsx        a child's save: games and worlds (rounds, task clocks,
 state/migrations.ts       the save's numbered versions: each step brings an older save up to the next
 state/testSave.ts         for tests: a save written with the short flat names (seeds, pathSolved)
 state/profiles.tsx        several children on one device, each with their own progress
-state/transfer.ts         moving every profile to a new device by QR codes
+state/transfer.ts         moving every profile to a new device by QR codes, and merging what arrives with the children already here
+state/backup.ts           every profile as a file a parent keeps, and reading it back
 state/ladder.ts           the shared difficulty ladder (each game's levels and rule come from its definition), stepping up and down
 state/levelMeter.ts       what the in-game level meter shows
 state/unlocks.ts          which garden games open after Számmagok progress (inside the garden only)
-state/pod.ts              the reward pod: solved tasks pay a seed, a bolt or a bell; the task clock per world
+state/pod.ts              the reward pod: solved tasks pay a seed, a bolt, a bell or paint; the task clock per world
 state/balance.ts          each world's reward to spend, its word, and spending it
 state/garden/beds.ts      Kiskert seeds, beds and plots, tree and flower kinds (Magtár), the border
 state/garden/harvest.ts   care (thirst and fruit), the basket and Kamra recipes
@@ -113,6 +114,8 @@ state/garden/veg.ts       the Veteményes and the bee's pollen
 state/garden/visitors.ts  visitors and the way to the next one, gifts, decorations and snacks
 state/robotParts.ts       Robotépítő parts, buying and wearing them, robot friends and the way to the next one, battery and oil
 state/town.ts             the Kisváros: buildings, bells, the square's time of day
+state/gallery.ts          the Képtár: the easel, painting, mixing colours, frames and the wall
+state/galleryPictures.ts  the Képtár's themes and pictures, each with few or many parts
 state/stickers.ts         the album: sticker rows and level stickers (from the game definitions), worksheet pages, which stickers are new
 state/screenTime.ts       daily limit (per weekday too), play clock and 14-day history, bonus, rest now, play start, evening rest
 state/taskLog.ts          the last few solved tasks per game, for the parents' notes

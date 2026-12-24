@@ -36,6 +36,8 @@ export interface TraceResult {
 export const FINISHED = 0.8;
 /** How much darker than the printed sheet a pixel must be to be pencil. */
 const DARKER = 0.2;
+/** The softest photo (see softness in read.ts), in board units, where a pencil line still comes out about as dark as on the paper. */
+const SHARP = 5;
 
 /** The darkest (or with `light`, the lightest) value within `r` pixels of each pixel. */
 function widen(g: Gray, r: number, light = false): Gray {
@@ -93,12 +95,15 @@ function band(pts: P[], radius: number, w: number, h: number, unit: number): Uin
 /**
  * Pencil on the straightened task: pixels clearly darker than the sheet printed there. `template` is the task as
  * printed, on the same grid. Each printed shade is matched to how it came out in this photo first, so a printer's
- * light grey or a colour printed in grey does not count as pencil.
+ * light grey or a colour printed in grey does not count as pencil. `soft` is how many board units the photo smears an
+ * edge over: in a soft or small photo a thin line is blended with the paper beside it, so it is looked for paler, and
+ * the print's own blurred edges reach further.
  */
-export function findPencil(board: Gray, template: Gray, unit: number): Uint8Array {
+export function findPencil(board: Gray, template: Gray, unit: number, soft = 0): Uint8Array {
   const { w, h } = board;
+  const faint = Math.min(1, Math.max(0.35, SHARP / Math.max(1, soft)));
   const even = evenLight(board, Math.max(8, Math.round(48 / unit)));
-  const r = Math.max(1, Math.round(5 / unit));
+  const r = Math.max(1, Math.round(Math.min(14, Math.max(5, soft)) / unit));
   const darkest = widen(template, r);
   const lightest = widen(template, r, true);
   // How each printed shade came out in the photo, learnt where the print is even (paper, a filled road), not at the
@@ -129,7 +134,7 @@ export function findPencil(board: Gray, template: Gray, unit: number): Uint8Arra
     for (let x = margin; x < w - margin; x++) {
       const i = y * w + x;
       const shade = expect(darkest.data[i]);
-      if (even.data[i] < Math.min(0.82, shade - DARKER)) raw[i] = 1;
+      if (even.data[i] < Math.min(1 - 0.18 * faint, shade - DARKER * faint)) raw[i] = 1;
     }
   }
   // A lone dark pixel is paper grain or a speck of dust, not a line.

@@ -127,7 +127,7 @@
 .dots-guess__tile:focus-visible rect { stroke: #2e86de; stroke-width: 6; }
 .dots-guess__shape { fill: #8fa3b8; stroke: #10233a; stroke-width: 3; stroke-linejoin: round; }
 
-/* Gyöngyfűzés */
+/* Formamásoló */
 .copy__card { fill: #fffdfb; stroke: #d6b994; stroke-width: 4; }
 .copy__model { stroke: #10233a; stroke-width: 12; }
 .copy__model.is-faint { opacity: 0.25; }
@@ -137,7 +137,6 @@
 .copy__btn { cursor: pointer; }
 .copy__btn--erase > circle { fill: #fff4f6; stroke: #10233a; stroke-width: 3.5; }
 .copy__btn--done > circle { fill: #2f7d32; stroke: #10233a; stroke-width: 3.5; }
-.bead.is-moving { cursor: grabbing; }
 
 /* Útvesztő */
 .maze__floor { fill: #fff7ec; }
@@ -264,7 +263,6 @@
 .studio-fit.fit-box { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
 .studio-fit .fit-box__frame { position: relative; flex: none; }
 .studio-fit .fit-box__drawing { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-/* In Gyöngyfűzés the pattern card holds the top: the stars show over the empty tray. */
 .screen--gallery .guide-say { position: relative; z-index: 2; display: flex; justify-content: center; align-items: center; gap: 14px; padding: 6px 40px 0; }
 .screen--gallery .guide-say .bubble { font-size: 24px; }
 .screen--gallery { display: flex; flex-direction: column; }

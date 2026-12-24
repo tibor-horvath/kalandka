@@ -74,55 +74,91 @@ export function findSquares(photo: Gray): Blob[] {
     // Area over the squared reach from the middle: 2 for a square however it is turned, about 3.1 for a dot, and
     // far less for a ring, a digit or a pencil line. A photo's blur rounds a mark's corners, which shortens its reach:
     // a mark some 20 pixels wide in a slightly soft photo comes to 2.4–2.7, so only what is nearly round is left out.
+    // A mark some 7 to 16 pixels wide may lose its corners altogether, so there a round one is kept too: how the marks stand
+    // (see findTasks) tells them from anything else, and the sheets' own dots are far smaller than a mark.
     const solid = area / Math.max(1, far + 0.5);
-    if (solid < 1.55 || solid > 2.85) continue;
+    if (solid < 1.55 || solid > (area > 40 && area < 260 ? 3.4 : 2.85)) continue;
     out.push({ x: cx, y: cy, area });
   }
   return out;
 }
 
-/** The `count` marks among the squares found: the biggest ones of about one size (a QR code's small squares stay out). */
-export function pickMarks(blobs: Blob[], count: number): Blob[] | null {
-  if (blobs.length < count) return null;
-  const big = [...blobs].sort((a, b) => b.area - a.area);
-  const median = big[Math.floor((count - 1) / 2)].area;
-  const alike = big.filter((b) => b.area > median * 0.4 && b.area < median * 2.5);
-  return alike.length >= count ? alike.slice(0, count) : null;
+/** A task's four marks in a photo: top left, top right, bottom left, bottom right. */
+type Quad = [Blob, Blob, Blob, Blob];
+
+/** Four squares standing as a task's marks do: the way across and down it, its middle, and how far it is from a printed board seen straight on (0 is just like it). */
+interface Found {
+  quad: Quad;
+  mid: P;
+  across: P;
+  down: P;
+  off: number;
 }
 
-/** A point turned by a quarter turn `turns` times, around the origin. */
-function turn(p: P, turns: number): P {
-  switch (((turns % 4) + 4) % 4) {
-    case 1:
-      return { x: -p.y, y: p.x };
-    case 2:
-      return { x: -p.x, y: -p.y };
-    case 3:
-      return { x: p.y, y: -p.x };
-    default:
-      return p;
-  }
-}
+const size = (p: P) => Math.hypot(p.x, p.y);
 
-/** The page's tilt: the usual direction from a mark to its nearest neighbour lying roughly sideways of it. */
-function tilt(ps: P[]): number {
-  const angles: number[] = [];
-  for (const a of ps) {
-    let best: P | null = null;
-    let bestD = Infinity;
-    for (const b of ps) {
-      if (b === a) continue;
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      if (dx <= 0 || Math.abs(dy) > dx * 0.45) continue;
-      const d = dx * dx + dy * dy;
-      if (d < bestD) [best, bestD] = [b, d];
+/** Every four squares that stand as the marks of a `w`×`h` board do, as big as the marks would be on it, whichever way it is turned. */
+function findQuads(blobs: Blob[], w: number, h: number): Found[] {
+  const out: Found[] = [];
+  const [bw, bh] = [w - 2 * MARK_INSET, h - 2 * MARK_INSET];
+  const alike = (a: Blob, b: Blob) => a.area < b.area * 2 && b.area < a.area * 2;
+  // How many times too long or too short: a board taken at an angle is squeezed one way, so never exactly none.
+  const stretch = (got: number, want: number) => Math.abs(Math.log(got / want));
+  for (const tl of blobs) {
+    const unit = Math.sqrt(tl.area) / MARK_SIZE;
+    for (const tr of blobs) {
+      if (tr === tl || !alike(tl, tr)) continue;
+      const top = { x: tr.x - tl.x, y: tr.y - tl.y };
+      const wide = size(top);
+      const long = stretch(wide, bw * unit);
+      if (long > 0.45) continue;
+      for (const bl of blobs) {
+        if (bl === tl || bl === tr || !alike(tl, bl)) continue;
+        const left = { x: bl.x - tl.x, y: bl.y - tl.y };
+        const tall = size(left);
+        const shape = stretch(tall / wide, bh / bw);
+        if (shape > 0.4) continue;
+        // Down is a quarter turn clockwise from across, give or take the angle of the camera.
+        const square = (top.x * left.y - top.y * left.x) / (wide * tall);
+        if (square < 0.88) continue;
+        for (const br of blobs) {
+          if (br === tl || br === tr || br === bl || !alike(tl, br)) continue;
+          const open = Math.hypot(tr.x + left.x - br.x, tr.y + left.y - br.y) / tall;
+          if (open > 0.18) continue;
+          out.push({
+            quad: [tl, tr, bl, br],
+            mid: { x: (tl.x + tr.x + bl.x + br.x) / 4, y: (tl.y + tr.y + bl.y + br.y) / 4 },
+            across: { x: (tr.x - tl.x + br.x - bl.x) / 2, y: (tr.y - tl.y + br.y - bl.y) / 2 },
+            down: { x: (bl.x - tl.x + br.x - tr.x) / 2, y: (bl.y - tl.y + br.y - tr.y) / 2 },
+            off: open + shape + long / 2 + (1 - square)
+          });
+        }
+      }
     }
-    if (best) angles.push(Math.atan2(best.y - a.y, best.x - a.x));
   }
-  if (!angles.length) return 0;
-  angles.sort((x, y) => x - y);
-  return angles[Math.floor(angles.length / 2)];
+  return out;
+}
+
+/** The task next to `from` on the page, `right` of it or below it (or, with `back`, left of it or above it). */
+function nextTo(from: Found, all: Found[], used: Set<Blob>, right: boolean, back: boolean): Found | null {
+  const { across: u, down: v } = from;
+  const det = u.x * v.y - u.y * v.x;
+  let best: Found | null = null;
+  let bestCost = Infinity;
+  for (const f of all) {
+    if (f.quad.some((m) => used.has(m))) continue;
+    const d = { x: f.mid.x - from.mid.x, y: f.mid.y - from.mid.y };
+    // How many tasks across and down from `from` it stands. Two boards never overlap, so it is over one.
+    const a = (d.x * v.y - d.y * v.x) / det;
+    const b = (u.x * d.y - u.y * d.x) / det;
+    const along = (right ? a : b) * (back ? -1 : 1);
+    if (along < 1.04 || along > 2.2 || Math.abs(right ? b : a) > 0.2) continue;
+    // Neighbours are of about one size and stand the same way.
+    if (Math.hypot(f.across.x - u.x, f.across.y - u.y) > size(u) * 0.25 || Math.hypot(f.down.x - v.x, f.down.y - v.y) > size(v) * 0.25) continue;
+    const cost = along + 4 * f.off;
+    if (cost < bestCost) [best, bestCost] = [f, cost];
+  }
+  return best;
 }
 
 /** How many tasks stand in each row of a page of `tasks` laid out `cols` to a row. */
@@ -131,51 +167,46 @@ function rowSizes(tasks: number, cols: number): number[] {
 }
 
 /**
- * The marks of `tasks` tasks, one or two to a row (row by row, left to right), grouped into each task's corners
- * (top left, top right, bottom left, bottom right) as the page would stand after `turns` quarter turns. The page may
- * be a little tilted; how many tasks share a row is read from the marks: the layout whose rows of marks lie
- * straightest. Which way up the photo was taken is decided by the caller, by which grouping makes the task look like
- * itself.
+ * The ways the squares in a photo can be the marks of a page of `tasks` boards of `w`×`h`, one or two to a row: each
+ * task's corners (top left, top right, bottom left, bottom right), row by row. A photo has other dark squares too (the
+ * QR codes' corners, the weave of a placemat), some as big as a mark, so the marks are known by how they stand: four
+ * to a board, and the boards beside and below each other. Each board is found from its neighbour, so a page taken at
+ * an angle or not lying flat is followed too. Which way up the photo was taken is decided by the caller, by which one
+ * makes the tasks look like themselves.
  */
-export function cornersOf(marks: P[], tasks: number, turns: number): P[][] | null {
-  if (marks.length !== tasks * 4) return null;
-  const turned = marks.map((m) => turn(m, turns));
-  const a = -tilt(turned);
-  const [c, sn] = [Math.cos(a), Math.sin(a)];
-  const upright = turned.map((p, i) => ({ i, p: { x: p.x * c - p.y * sn, y: p.x * sn + p.y * c } }));
-  upright.sort((x, y) => x.p.y - y.p.y);
-
-  // Each layout cuts the marks, top to bottom, into rows of marks; the one whose rows are tight and well apart wins.
-  let best: { rows: (typeof upright)[]; sizes: number[]; score: number } | null = null;
-  for (const cols of tasks > 1 ? [1, 2] : [1]) {
-    const sizes = rowSizes(tasks, cols);
-    const rows: (typeof upright)[] = [];
-    let at = 0;
-    for (const n of sizes)
-      for (let k = 0; k < 2; k++) {
-        rows.push(upright.slice(at, at + 2 * n));
-        at += 2 * n;
+export function findTasks(blobs: Blob[], tasks: number, w: number, h: number): P[][][] {
+  // From the likeliest board on, so a page is grown from a true one before a chance one.
+  const quads = findQuads(blobs, w, h).sort((a, b) => a.off - b.off);
+  const seen = new Set<Found>();
+  const pages: { quads: P[][]; off: number }[] = [];
+  for (const seed of quads) {
+    if (seen.has(seed)) continue;
+    const cells = new Map<string, { f: Found; c: number; r: number }>([['0,0', { f: seed, c: 0, r: 0 }]]);
+    const queue = [...cells.values()];
+    const used = new Set<Blob>(seed.quad);
+    seen.add(seed);
+    while (queue.length && cells.size <= tasks) {
+      const { f, c, r } = queue.shift()!;
+      for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const key = `${c + dc},${r + dr}`;
+        if (cells.has(key)) continue;
+        const next = nextTo(f, quads, used, dc !== 0, dc + dr < 0);
+        if (!next) continue;
+        const cell = { f: next, c: c + dc, r: r + dr };
+        cells.set(key, cell);
+        queue.push(cell);
+        seen.add(next);
+        next.quad.forEach((m) => used.add(m));
       }
-    const spread = Math.max(...rows.map((r) => r[r.length - 1].p.y - r[0].p.y));
-    const gap = Math.min(...rows.slice(1).map((r, k) => r[0].p.y - rows[k][rows[k].length - 1].p.y));
-    const score = gap > 0 ? spread / gap : Infinity;
-    if (!best || score < best.score) best = { rows, sizes, score };
-  }
-  if (!best || !Number.isFinite(best.score)) return null;
-
-  const { rows, sizes } = best;
-  const out: P[][] = [];
-  for (let r = 0; r < sizes.length; r++) {
-    const top = [...rows[r * 2]].sort((x, y) => x.p.x - y.p.x);
-    const bottom = [...rows[r * 2 + 1]].sort((x, y) => x.p.x - y.p.x);
-    for (let j = 0; j < sizes[r]; j++) {
-      const [tl, tr, bl, br] = [top[2 * j], top[2 * j + 1], bottom[2 * j], bottom[2 * j + 1]];
-      // A task's two marks of a row are side by side, well apart.
-      const span = Math.abs(tr.p.x - tl.p.x);
-      const rise = Math.abs(tr.p.y - tl.p.y) + Math.abs(br.p.y - bl.p.y);
-      if (span === 0 || rise > span * 0.5) return null;
-      out.push([tl, tr, bl, br].map((m) => marks[m.i]));
     }
+    if (cells.size !== tasks) continue;
+    const list = [...cells.values()].sort((a, b) => a.r - b.r || a.c - b.c);
+    const c0 = Math.min(...list.map((q) => q.c));
+    const cols = Math.max(...list.map((q) => q.c)) - c0 + 1;
+    if (cols > 2) continue;
+    const want = rowSizes(tasks, cols).flatMap((n, r) => Array.from({ length: n }, (_, c) => ({ r, c })));
+    if (!list.every((q, i) => q.r - list[0].r === want[i].r && q.c - c0 === want[i].c)) continue;
+    pages.push({ quads: list.map((q) => q.f.quad.map(({ x, y }) => ({ x, y }))), off: list.reduce((sum, q) => sum + q.f.off, 0) });
   }
-  return out;
+  return pages.sort((a, b) => a.off - b.off).map((q) => q.quads);
 }

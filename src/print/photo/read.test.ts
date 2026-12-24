@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { homography, mapPoint, type P } from './homography';
-import { gray, type Gray } from './image';
-import { MARK_SIZE, cornersOf, findSquares, markCenters, pickMarks } from './markers';
+import { gray, halve, type Gray } from './image';
+import { MARK_SIZE, findSquares, findTasks, markCenters } from './markers';
 import { UNIT, likeness, readPage } from './read';
 import { findPencil, scoreTrace, type PhotoTrace } from './trace';
 
@@ -80,30 +80,39 @@ describe('photo check', () => {
     expect(found[0].x).toBeCloseTo(54.5, 0);
   });
 
+  /** Marks as findSquares gives them, all of a board's own size. */
+  const blobs = (ps: P[]) => ps.map((p) => ({ ...p, area: MARK_SIZE ** 2 }));
+  const only = (ps: P[]) => ps.map(({ x, y }) => ({ x: Math.round(x), y: Math.round(y) }));
+
   it('groups the marks of tasks one under the other, whichever way up', () => {
     const marks = [...markCenters(W, H), ...markCenters(W, H).map((p) => ({ x: p.x, y: p.y + 700 }))];
-    const quads = cornersOf(marks, 2, 0)!;
-    expect(quads[0][0]).toEqual({ x: 28, y: 28 });
-    expect(quads[1][3]).toEqual({ x: 972, y: 1232 });
-    // Turned a quarter, the same marks can only be grouped the other way.
+    // The marks alone fit the right way up and upside down; the tasks' pictures tell which.
+    const ways = findTasks(blobs(marks), 2, W, H);
+    expect(ways).toHaveLength(2);
+    expect(ways).toContainEqual([marks.slice(0, 4), marks.slice(4, 8)]);
+    expect(ways).toContainEqual([marks.slice(4, 8).reverse(), marks.slice(0, 4).reverse()]);
     const turned = marks.map((p) => ({ x: -p.y, y: p.x }));
-    expect(cornersOf(turned, 2, 3)).not.toBeNull();
-    expect(pickMarks(marks.map((p) => ({ ...p, area: 900 })).concat({ x: 1, y: 1, area: 60 }), 8)).toHaveLength(8);
+    expect(findTasks(blobs(turned), 2, W, H)).toContainEqual([turned.slice(0, 4), turned.slice(4, 8)]);
+    expect(findTasks(blobs(marks.slice(1)), 2, W, H)).toEqual([]);
   });
 
-  it('groups two tasks to a row, row by row, on a tilted page', () => {
+  it('groups two tasks to a row, row by row, on a tilted page, among other dark squares', () => {
     // Eight boards two to a row, as on a Sok, kisebb sheet: rows only a little apart.
-    const at = (t: number) => ({ x: (t % 2) * 1100, y: Math.floor(t / 2) * 640 });
+    const at = (t: number) => ({ x: (t % 2) * 1300, y: Math.floor(t / 2) * 660 });
     const marks = Array.from({ length: 8 }, (_, t) => markCenters(W, H).map((p) => ({ x: p.x + at(t).x, y: p.y + at(t).y }))).flat();
     const a = 0.07;
     const tilted = marks.map((p) => ({ x: p.x * Math.cos(a) - p.y * Math.sin(a), y: p.x * Math.sin(a) + p.y * Math.cos(a) }));
-    const shuffled = tilted.map((p, i) => ({ p, k: (i * 7919) % 32 })).sort((x, y) => x.k - y.k).map((x) => x.p);
-    const quads = cornersOf(shuffled, 8, 0)!;
-    expect(quads).toHaveLength(8);
-    quads.forEach((q, t) => expect(q).toEqual(tilted.slice(t * 4, t * 4 + 4)));
+    // A QR code's three corners above and below the tasks, as big as marks and bigger, and gaps in a placemat's weave.
+    const others = [
+      ...[[-150, -700], [100, -700], [-150, -450], [2300, 2750], [2550, 2750], [2300, 3000]].map(([x, y]) => ({ x, y, area: 2200 })),
+      ...Array.from({ length: 24 }, (_, i) => ({ x: -420 - ((i * 37) % 90), y: -600 + i * 151, area: 700 + ((i * 7919) % 2900) }))
+    ];
+    const shuffled = [...blobs(tilted), ...others].map((p, i) => ({ p, k: (i * 7919) % 62 })).sort((x, y) => x.k - y.k).map((x) => x.p);
+    const ways = findTasks(shuffled, 8, W, H).map((quads) => quads.map(only));
+    expect(ways).toContainEqual(Array.from({ length: 8 }, (_, t) => only(tilted.slice(t * 4, t * 4 + 4))));
     // Three tasks one under the other stay one to a row.
     const column = Array.from({ length: 3 }, (_, t) => markCenters(W, H).map((p) => ({ x: p.x, y: p.y + t * 640 }))).flat();
-    expect(cornersOf(column, 3, 0)).toEqual([column.slice(0, 4), column.slice(4, 8), column.slice(8, 12)]);
+    expect(findTasks(blobs(column), 3, W, H)).toContainEqual([column.slice(0, 4), column.slice(4, 8), column.slice(8, 12)]);
   });
 
   it('scores pencil inside the band as neat, and outside as not', () => {
@@ -147,7 +156,8 @@ describe('photo check', () => {
     if (upside.ok) expect(upside.tasks[0].result.right).toBe(true);
   });
 
-  it('reads a page of eight tasks two to a row, photographed whole and a little turned', () => {
+  // Drawing and blurring a photo of 4.3 million pixels takes seconds on a busy machine, so it gets more than the default 5.
+  it('reads a page of eight tasks two to a row, photographed whole and a little turned', { timeout: 30_000 }, () => {
     // A Sok, kisebb sheet as a phone sees it: the page fills a 1800×2400 photo, so a task's corner mark is only some
     // 20 pixels wide, its corners softened by the lens; the page is turned a little on the table.
     const board = template(1);
@@ -188,6 +198,41 @@ describe('photo check', () => {
     if (page.ok) {
       expect(page.tasks).toHaveLength(8);
       page.tasks.forEach((task) => expect(task.result.right).toBe(true));
+    }
+  });
+
+  it('reads a small photo with QR codes and a woven mat in it, and leaves the empty tasks empty', () => {
+    // As sent on in a chat app: 540×760, a mark not 6 pixels wide and a pencil line thinner than one.
+    const empty = template(1);
+    const drawn = template(1);
+    line(drawn, PATH, 3, 0.35);
+    const [k, a, ox, oy] = [0.32, 0.03, 200, 260];
+    const [c, s] = [Math.cos(a), Math.sin(a)];
+    const big = gray(1080, 1520, 0.55);
+    const block = (x0: number, y0: number, side: number) => {
+      for (let y = y0; y < y0 + side; y++) for (let x = x0; x < x0 + side; x++) big.data[y * big.w + x] = 0.08;
+    };
+    for (let y = 0; y < big.h; y++)
+      for (let x = 0; x < big.w; x++) {
+        const u = ((x - ox) * c + (y - oy) * s) / k;
+        const v = (-(x - ox) * s + (y - oy) * c) / k;
+        if (u < -200 || v < -600 || u > 2400 || v > 3100) continue;
+        const [col, row] = [Math.floor(u / 1300), Math.floor(v / 660)];
+        const [bx, by] = [Math.floor(u - col * 1300), Math.floor(v - row * 660)];
+        const on = col >= 0 && col < 2 && row >= 0 && row < 4 && bx < W && by < H;
+        // Every other task is drawn, the rest left empty; the paper has a little grain.
+        const board = (row * 2 + col) % 2 ? empty : drawn;
+        big.data[y * big.w + x] = (on ? board.data[by * W + bx] : 0.95) * (0.97 + 0.03 * Math.sin(x * 12.9898 + y * 78.233));
+      }
+    for (const [x, y] of [[190, 110], [250, 110], [190, 170], [860, 1170], [920, 1170], [860, 1230]]) block(x, y, 15);
+    for (let i = 0; i < 24; i++) block(8 + ((i * 37) % 70), 20 + i * 61, 10 + ((i * 7) % 9));
+
+    const t = template(UNIT);
+    const page = readPage(halve(big), Array(8).fill(t), Array(8).fill(TRACE));
+    expect(page.ok).toBe(true);
+    if (page.ok) {
+      expect(page.tasks.map((task) => task.result.right)).toEqual([true, false, true, false, true, false, true, false]);
+      expect(page.tasks[1].result.coverage).toBeLessThan(0.2);
     }
   });
 

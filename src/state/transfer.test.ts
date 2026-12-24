@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_PROGRESS } from './progress';
 import { addKid, applyUpdate, editKid, fromProgress, progressOf } from './profiles';
 import { PIECE_BYTES, collect, isComplete, merge, pack, toPieces, unpack, type Collected } from './transfer';
+import { WORLD_IDS } from './worlds';
 
 const family = () => {
   let s = addKid(fromProgress(DEFAULT_PROGRESS, 'a'), { name: 'Lili', avatar: 'ladybug', age: '5' }, 'b');
@@ -99,6 +100,13 @@ describe('merging a transfer', () => {
     expect(m.result.activeId).toBe('a');
     expect(progressOf(m.result, 'a').worlds.garden.earned).toBe(42);
     expect(m.result.progress.x).toBeUndefined();
+  });
+
+  it.each(WORLD_IDS)('keeps an unnamed profile that has earned something in %s only', (world) => {
+    const here = applyUpdate(fromProgress(DEFAULT_PROGRESS, 'x'), 'x', (p) => ({ ...p, worlds: { ...p.worlds, [world]: { ...p.worlds[world], earned: 1 } } }));
+    const m = merge(here, sent());
+    expect(m.result.kids.map((k) => k.id)).toContain('x');
+    expect(progressOf(m.result, 'x').worlds[world].earned).toBe(1);
   });
 
   it('updates a child who is already here and keeps the children only this device has', () => {
