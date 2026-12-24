@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useRef, useState, type CSSProperties, type K
 import { Bee, PatternFlower, RoundFlower, Seed, SmallPot, Sprout } from '../worlds/garden/art';
 import { Csepi } from '../components/Csepi';
 import { CodeArt, Csavar, FixArt, MirrorArt, PathArt, ScaleArt, SeqArt, SortArt } from '../worlds/robot/art';
-import { CopyArt, CutArt, DotsArt, LinesArt, Potty, RoadArt } from '../worlds/studio/art';
+import { ColourArt, CopyArt, CutArt, DotsArt, LinesArt, MazeArt, Potty, RoadArt } from '../worlds/studio/art';
 import { DayArt, DigiArt, Kakukk, ReadArt, SandArt, SeasonArt, SetArt, SleepArt } from '../worlds/tower/art';
 import type { Mood } from '../lib/types';
 import type { WorldId } from '../state/worlds';
@@ -109,7 +109,9 @@ const STUDIO_GAMES: [string, string, ReactNode][] = [
   ['Vonalvarázs', 'Írás előtti alapvonalak: hullám, cikcakk, hurok, csiga.', <LinesArt />],
   ['Ollócska', 'Vágás a vonalon: egyenes, hullámos, majd körbe.', <CutArt />],
   ['Pontról pontra', 'Számok sorban 20-ig, egyenes vonallal összekötve.', <DotsArt />],
-  ['Formamásoló', 'Kereszt, négyzet, háromszög: minta után, vezetővonal nélkül.', <CopyArt />]
+  ['Formamásoló', 'Kereszt, négyzet, háromszög: minta után, vezetővonal nélkül.', <CopyArt />],
+  ['Útvesztő', 'Előre tervezés: egy vonallal a festékes bödönig.', <MazeArt />],
+  ['Kifestő', 'Színezés a vonalon belül, egyre apróbb részekkel.', <ColourArt />]
 ];
 
 const HIGHLIGHTS = ['Internet nélkül is működik', 'Nincs szükség fiókra', 'Minden adat a készüléken marad'];

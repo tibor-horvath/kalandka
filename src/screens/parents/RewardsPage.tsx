@@ -198,7 +198,7 @@ export function RewardsPage() {
         <div>
           <h1 className="pa-h1">Jutalmak</h1>
           <p className="pa-lead">
-            Minden megoldott feladattal közelebb kerül egy maghoz, csavarhoz vagy haranghoz, és minden új szintért matricát kap. Itt látod, mi mennyit ér, mire jó,
+            Minden megoldott feladattal közelebb kerül egy maghoz, csavarhoz, haranghoz vagy festékhez, és minden új szintért matricát kap. Itt látod, mi mennyit ér, mire jó,
             és hol tart most.
           </p>
         </div>
