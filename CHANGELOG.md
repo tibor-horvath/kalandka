@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.24.1](https://github.com/tibor-horvath/kalandka/compare/v1.24.0...v1.24.1) (2026-12-24)
+
+
+### Fixed
+
+* photo check, profile import and Festőműhely gaps ([#135](https://github.com/tibor-horvath/kalandka/issues/135)) ([b5e0cb3](https://github.com/tibor-horvath/kalandka/commit/b5e0cb34983c93c521f9a74d670c78187bb374ca))
+
 ## [1.24.0](https://github.com/tibor-horvath/kalandka/compare/v1.23.3...v1.24.0) (2026-12-13)
 
 
